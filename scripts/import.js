@@ -2,7 +2,7 @@
 const fs = require("fs");
 
 /* ===== Réglages à modifier si besoin ===== */
-const JOURS = 14;   // nombre de jours à venir à importer
+const JOURS = 30;   // nombre de jours à venir à importer
 const MAX = 1500;   // nombre maximum d'événements gardés
 const SOURCE = "Que faire à Paris – Ville de Paris (opendata.paris.fr)";
 const URL_API = "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records";
@@ -29,6 +29,32 @@ const STYLE = {
 
 const txt = h => String(h ?? "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
   .replace(/&#39;|&rsquo;/g, "’").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
+
+/* ===== Filtre 18-25 ans : seuls les événements qui visent cette tranche d'âge sont gardés ===== */
+let nbJeunes = 0, nbEcartes = 0;
+
+function ciblesJeunes(texte) {
+  for (const m of texte.matchAll(/(\d{1,2})\s*(?:-|–|—|à|et)\s*(\d{1,2})\s*ans/gi)) {
+    const a = +m[1], b = +m[2];
+    if (a >= 15 && a <= 26 && b >= 24 && b <= 35) return true;
+  }
+  return /moins de (2[5-9]|30) ans|jeunes? adultes?|étudiant|etudiant|campus|universitaire/i.test(texte);
+}
+
+/* ===== Lien du site de l'activité (jamais celui de la Ville de Paris) ===== */
+const HOTES_A_EVITER = /(^|\.)(quefaire|opendata)\.paris\.fr$/i;
+const urlOk = v => {
+  try { const u = new URL(String(v ?? "").trim()); return /^https?:$/.test(u.protocol) && !HOTES_A_EVITER.test(u.hostname) ? u.href : ""; }
+  catch { return ""; }
+};
+function lienOfficiel(r) {
+  for (const k of ["access_link", "contact_url"]) { const u = urlOk(r[k]); if (u) return u; }
+  for (const [k, v] of Object.entries(r)) {
+    if (typeof v !== "string" || /cover|image|photo|facebook|twitter|instagram|youtube|mail|^url$|^id$/i.test(k)) continue;
+    const u = urlOk(v); if (u) return u;
+  }
+  return "";
+}
 
 async function recuperer() {
   const tous = [];
@@ -57,6 +83,10 @@ function convertir(r) {
   if (jFin < debut || jDebut > fin) return null;
   const h = heureParis(r.date_start);
   const tags = Array.isArray(r.tags) ? r.tags.join(" ") : txt(r.tags);
+  const texteCible = [r.audience, tags, r.title, r.lead_text, r.description].map(txt).join(" ");
+  const vise = ciblesJeunes(texteCible);
+  if (!vise) { nbEcartes++; return null; }
+  if (vise) nbJeunes++;
   const categorie = (CATEGORIES.find(([, re]) => re.test(tags + " " + r.title)) || ["Autres"])[0];
   const [emoji, c1, c2] = STYLE[categorie];
   const cp = txt(r.address_zipcode);
@@ -75,7 +105,7 @@ function convertir(r) {
     lieu: txt(r.address_name) || "Lieu précisé sur la fiche",
     adresse: [r.address_street, cp, r.address_city].map(txt).filter(Boolean).join(", "),
     quartier, prix, tarif: detail.slice(0, 200), emoji, c1, c2,
-    affiche, lien: r.url || "",
+    affiche, lien: lienOfficiel(r) || (/^https?:\/\//i.test(String(r.url ?? "")) ? String(r.url).trim() : ""), cible: "18-25",
     description: txt([r.lead_text, r.description].filter(Boolean).join(" ")).slice(0, 1500),
     source: SOURCE
   };
@@ -86,7 +116,10 @@ function convertir(r) {
   const unique = new Map();
   for (const r of brut) { const e = convertir(r); if (e && !unique.has(e.id)) unique.set(e.id, e); }
   const liste = [...unique.values()].sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure)).slice(0, MAX);
-  if (!liste.length) throw new Error("Aucun événement converti : les noms de champs ont peut-être changé.");
+  if (!liste.length) throw new Error("Aucun événement 18-25 ans trouvé sur la période : envoie le journal pour ajuster la détection.");
   fs.writeFileSync("evenements.json", JSON.stringify(liste));
   console.log(`${liste.length} événements enregistrés dans evenements.json`);
+  console.log(`${nbJeunes} événements visent les 18-25 ans (conservés), ${nbEcartes} écartés.`);
+  console.log("Exemples conservés :", liste.slice(0, 8).map(e => e.titre));
+  console.log("Avec site de l'activité :", liste.filter(e => e.lien).length, "sur", liste.length);
 })().catch(e => { console.error(e); process.exit(1); });
