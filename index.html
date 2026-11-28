@@ -294,7 +294,7 @@ function ouvrirEv(id) {
     <p class="meta">${quand(e)}${e.fin && e.fin !== e.date ? " – jusqu’au " + jour(e.fin) : ""}</p>
     <p><b>Lieu :</b> ${esc(e.lieu)}, ${esc(e.adresse)}<br><b>Tarif :</b> ${prix(e.prix)}${e.tarif ? " (" + esc(e.tarif) + ")" : ""}<br><b>Catégorie :</b> ${esc(e.categorie)}</p>
     <p>${esc(e.description)}</p>
-    ${e.lien ? `<p><a href="${esc(e.lien)}" target="_blank" rel="noopener">Infos et billets</a></p>` : ""}
+    ${e.lien && /^https?:/i.test(e.lien) ? `<p><a href="${esc(e.lien)}" target="_blank" rel="noopener noreferrer">${/(quefaire|opendata)\.paris\.fr/i.test(e.lien) ? "Fiche Que faire à Paris" : "Site de l’activité"}</a></p>` : ""}
     ${e.source ? `<p class="meta">Source : ${esc(e.source)}</p>` : ""}
     <h3>Rooms pour y aller ensemble</h3>
     ${roomsDe(id).map(roomLigne).join("") || `<p class="vide">Aucune room pour l’instant. Crée la première !</p>`}
@@ -406,7 +406,7 @@ const validerEvenements = d => {
     .map(e=>({...e,id:String(e.id),titre:String(e.titre).slice(0,180),categorie:String(e.categorie||"Autres"),date:e.date,
       heure:/^([01]\d|2[0-3]):[0-5]\d$/.test(String(e.heure||""))?e.heure:"",lieu:String(e.lieu||""),adresse:String(e.adresse||""),
       quartier:String(e.quartier||""),description:String(e.description||""),prix:e.prix===""||e.prix==null?null:(Number.isFinite(+e.prix)?+e.prix:null),
-      emoji:String(e.emoji||"🎉"),affiche:typeof e.affiche==="string"?e.affiche:"",lien:typeof e.lien==="string"?e.lien:""}));
+      emoji:String(e.emoji||"🎉"),affiche:typeof e.affiche==="string"?e.affiche:"",lien:typeof e.lien==="string"?e.lien:""})).filter(e=>e.cible==="18-25");
 };
 try{const cached=JSON.parse(localStorage.getItem(CACHE_EVENTS)||"null");if(cached&&Date.now()-cached.time<CACHE_TTL){const clean=validerEvenements(cached.data);if(clean.length)EVENEMENTS=clean;}}catch(err){console.warn("Cache événements ignoré :",err);}
 fetch("evenements.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("evenements.json : HTTP "+r.status);return r.json();})
