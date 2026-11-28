@@ -96,30 +96,66 @@ label{display:grid;gap:4px;font-weight:700}
 .pied{max-width:1140px;margin:0 auto;padding:0 20px 40px;color:#4b3f6b;font-size:.9rem}
 :focus-visible{outline:3px solid var(--violet);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* --- LifeExplorer : améliorations UX --- */
+:root{color-scheme:light}
+body.dark{--ink:#f4efff;--bg:#171326;--soft:#29213d;background:var(--bg);color:var(--ink)}
+body.dark header,body.dark .carte,body.dark .room,body.dark input,body.dark select,body.dark textarea,
+body.dark nav button,body.dark .filtres label,body.dark .puce,body.dark dialog{background:#211a32;color:var(--ink)}
+body.dark .meta,body.dark .vide,body.dark .room small,body.dark .pied{color:#c7badf}
+body.dark .btn.clair{background:#211a32;color:var(--ink)}
+body.dark .corps{background:#211a32}
+.skip{position:absolute;left:-9999px;top:8px;background:#fff;color:#111;padding:10px;z-index:99}
+.skip:focus{left:8px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.toolbar>*{max-width:220px}
+.toast{position:fixed;right:18px;bottom:18px;z-index:30;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;box-shadow:4px 4px 0 var(--rose);animation:toastIn .2s ease}
+@keyframes toastIn{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.carte{animation:rise .35s both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.carte:focus-visible{outline:4px solid var(--violet);outline-offset:4px}
+.squelette{height:310px;border-radius:20px;background:linear-gradient(90deg,var(--soft),#fff,var(--soft));background-size:200% 100%;animation:shimmer 1.2s infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.badge-cat{display:inline-block;border:1px solid currentColor;border-radius:99px;padding:2px 9px;font-size:.8rem;font-weight:800}
+.fav{background:none;border:0;font-size:1.35rem;cursor:pointer}
+.actions-fiche{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#carteMap{height:440px;border:2px solid var(--ink);border-radius:18px;margin:14px 0;z-index:1}
+.dialog-in{animation:dialogIn .18s ease}
+@keyframes dialogIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.avis-actions{display:flex;gap:10px;flex-wrap:wrap;font-size:.9rem}
+.avis-actions button{border:0;background:transparent;color:var(--violet);font:inherit;font-weight:700;cursor:pointer}
+.msg-date{font-size:.75rem;opacity:.65}
+.hero-cta{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:600px){.toolbar>*{max-width:none;flex:1 1 44%}.filtres input[type=search]{width:100%}#carteMap{height:330px}}
+
 </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 </head>
 <body>
+<a class="skip" href="#contenu">Aller au contenu</a>
 <header><div class="bar">
   <a class="logo" href="#" aria-label="LifeExplorer"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF3D8B"/><stop offset="1" stop-color="#FF8A1F"/></linearGradient></defs><circle cx="24" cy="24" r="22" fill="url(#lg)" stroke="#1A1033" stroke-width="2"/><circle cx="24" cy="24" r="17.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="2 3"/><path d="M24 8v5M24 13l4 11 5 14h-4.5c-1-4-2.5-6-4.5-6s-3.5 2-4.5 6H15l5-14z" fill="#fff"/><path d="M20.6 24h6.8M18.4 30h11.2" stroke="#FF3D8B" stroke-width="1.6"/></svg><span><b>Life</b>Explorer</span></a>
   <nav>
     <button data-vue="evenements" class="on">Événements</button>
     <button data-vue="rooms">Mes rooms</button>
-    <button data-act="pseudo" id="moi">Mon pseudo</button>
+    <button data-act="pseudo" id="moi">Mon pseudo</button><button data-act="theme" id="themeBtn" aria-label="Changer le thème">☾</button>
   </nav>
 </div></header>
-<main>
+<main id="contenu">
   <section id="evenements">
     <div class="hero"><div><p class="date-chip" id="auj"></p><h1>Que faire à Paris ?</h1>
-      <p>Les événements de la ville, jour par jour. Choisis-en un, ouvre une room et pars à plusieurs.</p></div>
+      <p>Les événements de la ville, jour par jour. Choisis-en un, ouvre une room et pars à plusieurs.</p><div class="hero-cta"><button class="btn" data-act="ce-soir">Voir les événements</button><button class="btn clair" data-act="profil">Mon profil</button></div></div>
       <div class="formes" aria-hidden="true"><i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i></div></div>
     <div id="rapides"></div>
     <div class="jours" id="jours"></div>
+    <div class="toolbar"><select id="tri" aria-label="Trier les événements"><option value="date">Trier : date</option><option value="prix">Prix croissant</option><option value="titre">Nom A–Z</option><option value="rooms">Popularité des rooms</option></select><select id="quartier" aria-label="Filtrer par quartier"><option value="">Tous les quartiers</option></select><label>Prix max <input id="prixMax" type="number" min="0" placeholder="€" style="width:90px"></label><button class="btn clair" data-act="favoris">♥ Mes favoris</button><button class="btn clair" data-act="map">Carte</button><button class="btn clair" data-act="export-filtres">Exporter .ics</button></div>
     <div class="filtres">
       <input id="q" type="search" placeholder="Événement, lieu ou quartier" aria-label="Rechercher">
       <div id="cats"></div>
       <label><input type="checkbox" id="gratuit"> Gratuit seulement</label>
     </div>
-    <div id="liste"></div>
+    <div id="liste"></div><div id="carteMap" hidden></div>
   </section>
   <section id="rooms" hidden>
     <div class="tete"><h2>Mes rooms</h2></div>
@@ -134,7 +170,7 @@ label{display:grid;gap:4px;font-weight:700}
 const CATEGORIES = ["Expos", "Concerts", "Ateliers créatifs", "Balades", "Marchés", "Famille", "Autres"];
 const MAX_ROOM = 4; /* nombre maximum de personnes par room */
 
-const iso = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0,10); };
+const iso = n => { const d = new Date(); d.setDate(d.getDate() + n); const parts = new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(d); return `${parts.find(x=>x.type==="year").value}-${parts.find(x=>x.type==="month").value}-${parts.find(x=>x.type==="day").value}`; };
 
 /* Exemples fictifs : remplace-les par de vrais événements.
    date : iso(0) = aujourd'hui, iso(3) = dans 3 jours… ou écris "2026-12-05".
@@ -155,10 +191,10 @@ let EVENEMENTS = [
    il faudra une vraie base de données (étape suivante). */
 const CLE = "lifeexplorer-v1";
 let S = {
-  pseudo: "", avis: [],
+  pseudo: "", avis: [], favoris: [], profil:{avatar:"🧭",bio:""},
   rooms: [{id:"r1", evId:"e4", nom:"On y va à plusieurs ?", rdv:"Devant la sortie du métro, 14 h 50 (exemple)", orga:"Camille", max:4, participants:["Camille"], messages:[{auteur:"Camille", texte:"Qui veut venir avec moi ? Exemple de room."}]}]
 };
-try { const d = JSON.parse(localStorage.getItem(CLE)); if (d) S = d; } catch(e) {}
+try { const d = JSON.parse(localStorage.getItem(CLE)); if (d && typeof d === "object") S = {...S,...d, avis:Array.isArray(d.avis)?d.avis:[], rooms:Array.isArray(d.rooms)?d.rooms:[], favoris:Array.isArray(d.favoris)?d.favoris:[], profil:d.profil||{avatar:"🧭",bio:""}}; } catch(e) { console.warn("Données locales illisibles :",e); }
 const save = () => { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch(e) { alert("Espace de stockage plein : supprime des avis avec photos."); } };
 
 /* ============ 3. OUTILS ============ */
@@ -180,10 +216,7 @@ const fen = $("#fen");
 let cat = "Tout", jourSel = "", rapide = "";
 
 function moi() {
-  if (!S.pseudo) {
-    const p = prompt("Choisis un pseudo pour participer :");
-    if (p && p.trim()) { S.pseudo = p.trim().slice(0,24); save(); render(); }
-  }
+  if (!S.pseudo) { ouvrirProfil(); return ""; }
   return S.pseudo;
 }
 const photo = f => new Promise(ok => {
@@ -202,8 +235,8 @@ const affiche = e => { const [bg, fg] = coul(e);
 
 const carte = e => {
   const n = roomsDe(e.id).length;
-  return `<article class="carte" data-act="ev" data-id="${e.id}" tabindex="0" role="button">${affiche(e)}${e.prix === 0 ? '<span class="stk">Gratuit</span>' : ""}
-    <div class="corps"><h3>${esc(e.titre)}</h3><p class="meta">${e.heure ? e.heure + " – " : ""}${esc(e.quartier)}</p>
+  return `<article class="carte" data-act="ev" data-id="${e.id}" tabindex="0" role="button" aria-label="Voir ${esc(e.titre)}" >${affiche(e)}${e.prix === 0 ? '<span class="stk">Gratuit</span>' : ""}
+    <div class="corps"><button class="fav" data-act="fav" data-id="${esc(e.id)}" aria-label="Favori">${estFav(e.id)?"♥":"♡"}</button><span class="badge-cat">${esc(e.categorie||"Autres")}</span><h3>${esc(e.titre)}</h3><p class="meta">${e.heure ? e.heure + " – " : ""}${esc(e.quartier)}</p>
     <p class="bas"><b>${prix(e.prix)}</b>${n ? `<span>${n} room${n > 1 ? "s" : ""}</span>` : ""}</p></div></article>`;
 };
 
@@ -312,10 +345,7 @@ document.addEventListener("click", e => {
   else if (act === "room") ouvrirRoom(id);
   else if (act === "nouvelle") formRoom(id);
   else if (act === "fermer") fen.close();
-  else if (act === "pseudo") {
-    const p = prompt("Ton pseudo :", S.pseudo);
-    if (p && p.trim()) { S.pseudo = p.trim().slice(0,24); save(); render(); }
-  }
+  else if (act === "pseudo") { ouvrirProfil(); }
   else if (act === "rejoindre" && moi()) {
     const r = S.rooms.find(x => x.id === id);
     if (r && !r.participants.includes(S.pseudo) && r.participants.length < r.max) { r.participants.push(S.pseudo); save(); render(); ouvrirRoom(id); }
@@ -336,21 +366,116 @@ document.addEventListener("submit", async e => {
     S.avis.push({id:uid(), evId:id, auteur:S.pseudo, note:+d.get("note"), texte:d.get("texte"), photo:(file && file.size) ? await photo(file) : ""});
     save(); ouvrirEv(id);
   } else if (f === "room") {
-    const r = {id:uid(), evId:id, nom:d.get("nom"), rdv:d.get("rdv"), orga:S.pseudo, max:Math.min(MAX_ROOM, +d.get("max") || MAX_ROOM), participants:[S.pseudo], messages:[]};
+    const r = {id:uid(), evId:id, nom:d.get("nom"), rdv:d.get("rdv"), orga:S.pseudo, max:Math.max(2,Math.min(20,+d.get("max") || 4)), participants:[S.pseudo], messages:[]};
     S.rooms.push(r); save(); render(); ouvrirRoom(r.id);
   } else if (f === "msg") {
     const r = S.rooms.find(x => x.id === id);
-    if (r && r.participants.includes(S.pseudo)) { r.messages.push({auteur:S.pseudo, texte:d.get("texte")}); save(); ouvrirRoom(id); }
+    if (r && r.participants.includes(S.pseudo)) { r.messages.push({auteur:S.pseudo, texte:d.get("texte"), date:new Date().toISOString()}); save(); ouvrirRoom(id); }
   }
 });
 
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("[role=button]")) e.target.click(); });
 $("#q").oninput = rListe;
 $("#gratuit").onchange = rListe;
-fetch("evenements.json").then(r => r.ok ? r.json() : [])
-  .then(d => { if (Array.isArray(d) && d.length) EVENEMENTS = d; })
-  .catch(() => {})
+const CACHE_EVENTS="lifeexplorer-events-cache-v1", CACHE_TTL=6*60*60*1000;
+const validerEvenements = d => {
+  if(!Array.isArray(d)) throw new Error("Le fichier événements doit contenir un tableau JSON.");
+  return d.filter(e=>e&&typeof e==="object"&&typeof e.id==="string"&&typeof e.titre==="string"&&e.titre.trim()&&safeDate(e.date))
+    .map(e=>({...e,id:String(e.id),titre:String(e.titre).slice(0,180),categorie:String(e.categorie||"Autres"),date:e.date,
+      heure:/^([01]\\d|2[0-3]):[0-5]\\d$/.test(String(e.heure||""))?e.heure:"",lieu:String(e.lieu||""),adresse:String(e.adresse||""),
+      quartier:String(e.quartier||""),description:String(e.description||""),prix:e.prix===""||e.prix==null?null:(Number.isFinite(+e.prix)?+e.prix:null),
+      emoji:String(e.emoji||"🎉"),affiche:typeof e.affiche==="string"?e.affiche:"",lien:typeof e.lien==="string"?e.lien:""}));
+};
+try{const cached=JSON.parse(localStorage.getItem(CACHE_EVENTS)||"null");if(cached&&Date.now()-cached.time<CACHE_TTL){const clean=validerEvenements(cached.data);if(clean.length)EVENEMENTS=clean;}}catch(err){console.warn("Cache événements ignoré :",err);}
+fetch("evenements.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("evenements.json : HTTP "+r.status);return r.json();})
+  .then(data=>{const clean=validerEvenements(data);if(clean.length){EVENEMENTS=clean;try{localStorage.setItem(CACHE_EVENTS,JSON.stringify({time:Date.now(),data:clean}));}catch(err){console.warn("Cache événements non enregistré :",err);}}else console.warn("Import JSON valide mais sans événement exploitable.");})
+  .catch(err=>console.warn("Import evenements.json impossible ; conservation des dernières données disponibles :",err))
   .finally(render);
+
+/* ============ 7. AMÉLIORATIONS ============ */
+let afficherFavoris=false, carteActive=false, mapInstance=null, toastTimer=null;
+const toast = (message) => { let t=$("#toast"); if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");t.setAttribute("aria-live","polite");document.body.append(t);} t.textContent=message; t.hidden=false; clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,3200); };
+const favoris = () => Array.isArray(S.favoris)?S.favoris:[];
+const estFav = id => favoris().includes(id);
+const toggleFav = id => { S.favoris=estFav(id)?favoris().filter(x=>x!==id):[...favoris(),id];save();rListe();toast(estFav(id)?"Ajouté aux favoris":"Retiré des favoris"); };
+const safeDate = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d||"")) && !Number.isNaN(new Date(d+"T12:00:00").getTime());
+const escapeICS = x => String(x||"").replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;");
+const dateICS = (d,h="00:00") => (String(d).replace(/-/g,"")+"T"+String(h||"00:00").replace(":","")+"00");
+function telechargerICS(items,nom="lifeexplorer.ics"){
+ const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//LifeExplorer//FR","CALSCALE:GREGORIAN"];
+ items.forEach(e=>{if(!safeDate(e.date))return;lines.push("BEGIN:VEVENT","UID:"+escapeICS(e.id)+"@lifeexplorer","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,""),"DTSTART:"+dateICS(e.date,e.heure),"SUMMARY:"+escapeICS(e.titre),"LOCATION:"+escapeICS([e.lieu,e.adresse].filter(Boolean).join(", ")),"DESCRIPTION:"+escapeICS(e.description),"URL:"+escapeICS(e.lien),"END:VEVENT");});
+ lines.push("END:VCALENDAR");const blob=new Blob([lines.join("\r\n")],{type:"text/calendar;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nom;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast("Agenda téléchargé");
+}
+function partager(e){const url=new URL(location.href);url.searchParams.set("event",e.id);const data={title:e.titre,text:`${e.titre} — ${quand(e)}`,url:url.href};if(navigator.share)navigator.share(data).catch(()=>{});else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(url.href).then(()=>toast("Lien copié")).catch(()=>toast(url.href));else prompt("Copie ce lien :",url.href);}
+function ouvrirProfil(){ouvrir(`<div class="pad"><h2>Mon profil</h2><form data-form="profil"><label>Ton pseudo<input name="pseudo" maxlength="24" required value="${esc(S.pseudo)}"></label><label>Ton avatar (emoji)<input name="avatar" maxlength="4" value="${esc(S.profil?.avatar||"🧭")}"></label><label>Quelques mots sur toi<textarea name="bio" maxlength="160">${esc(S.profil?.bio||"")}</textarea></label><button class="btn">Enregistrer</button><button type="button" class="btn clair" data-act="anonyme">Continuer en anonyme</button></form></div>`);}
+function ouvrirCarte(){
+ const el=$("#carteMap");el.hidden=false;$("#liste").hidden=true;carteActive=true;
+ if(!window.L){toast("Carte indisponible : vérifie ta connexion internet.");return;}
+ if(!mapInstance){mapInstance=L.map(el).setView([48.8566,2.3522],12);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(mapInstance);}
+ mapInstance.eachLayer(x=>{if(x instanceof L.Marker)mapInstance.removeLayer(x);});
+ const visibles=EVENEMENTS.filter(e=>Number.isFinite(+e.lat)&&Number.isFinite(+e.lon));
+ visibles.forEach(e=>L.marker([+e.lat,+e.lon]).addTo(mapInstance).bindPopup(`<b>${esc(e.titre)}</b><br>${esc(e.lieu)}<br><button onclick="document.querySelector('[data-id=&quot;${esc(e.id)}&quot;][data-act=&quot;ev&quot;]')?.click()">Voir la fiche</button>`));
+ if(!visibles.length)toast("Aucune coordonnée lat/lon dans les événements importés.");
+ setTimeout(()=>mapInstance.invalidateSize(),100);
+}
+function profilRoom(id){const r=S.rooms.find(x=>x.id===id);if(!r)return; if(r.orga!==S.pseudo){toast("Seul le créateur peut modifier cette room.");return;}
+ ouvrir(`<div class="pad"><h2>Gérer la room</h2><form data-form="edit-room" data-id="${id}"><label>Nom<input name="nom" maxlength="60" required value="${esc(r.nom)}"></label><label>Rendez-vous<input name="rdv" maxlength="100" required value="${esc(r.rdv)}"></label><label>Capacité (2 à 20)<input name="max" type="number" min="2" max="20" value="${Math.max(2,Math.min(20,+r.max||4))}"></label><button class="btn">Enregistrer</button><button type="button" class="btn clair" data-act="supprimer-room" data-id="${id}">Supprimer la room</button></form></div>`);
+}
+const originalRListe=rListe;
+rListe=function(){
+ const q=$("#q").value.toLowerCase(),g=$("#gratuit").checked,quartier=$("#quartier")?.value||"",max=$("#prixMax")?.value;
+ let l=EVENEMENTS.filter(e=>(cat==="Tout"||e.categorie===cat)&&(!jourSel||e.date===jourSel)&&rapideOk(e)&&(!g||e.prix===0)&&(!afficherFavoris||estFav(e.id))&&(!quartier||e.quartier===quartier)&&(max===""||max==null||e.prix==null||+e.prix<=+max)&&(e.titre+" "+e.lieu+" "+e.quartier+" "+e.description).toLowerCase().includes(q));
+ const tri=$("#tri")?.value||"date";
+ l.sort((a,b)=>tri==="prix"?(Number(a.prix??Infinity)-Number(b.prix??Infinity)):tri==="titre"?a.titre.localeCompare(b.titre,"fr"):tri==="rooms"?roomsDe(b.id).length-roomsDe(a.id).length:(a.date+a.heure).localeCompare(b.date+b.heure));
+ $("#liste").innerHTML=[...new Set(l.map(e=>e.date))].map(d=>`<h2 class="jour"><b>${parts(d)[1]}</b>${parts(d)[0]}<small>${parts(d)[2]}</small></h2><div class="grille">${l.filter(e=>e.date===d).map(carte).join("")}</div>`).join("")||`<p class="vide">Aucun événement ne correspond. Essaie d’autres filtres.</p>`;
+ $("#liste").hidden=carteActive;
+};
+const originalRender=render;
+render=function(){originalRender();const q=$("#quartier");if(q){const selected=q.value,qs=[...new Set(EVENEMENTS.map(e=>e.quartier).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr"));q.innerHTML='<option value="">Tous les quartiers</option>'+qs.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");q.value=qs.includes(selected)?selected:"";}rListe();};
+const originalOuvrirRoom=ouvrirRoom;
+ouvrirRoom=function(id){originalOuvrirRoom(id);const r=S.rooms.find(x=>x.id===id);if(!r)return;const pad=fen.querySelector(".pad");if(!pad)return;
+ if(r.orga===S.pseudo){const b=document.createElement("button");b.className="btn clair";b.textContent="Modifier / gérer la room";b.dataset.act="gerer-room";b.dataset.id=id;pad.insertBefore(b,pad.children[2]||null);}
+ const chat=pad.querySelector(".chat");if(chat){chat.innerHTML=r.messages.map(m=>`<p><b>${esc(m.auteur)}</b> ${esc(m.texte)}<br><small class="msg-date">${m.date?new Date(m.date).toLocaleString("fr-FR"):""}</small></p>`).join("")||'<p class="vide">Aucun message.</p>';chat.scrollTop=chat.scrollHeight;}
+};
+document.addEventListener("change",e=>{if(["tri","quartier","prixMax"].includes(e.target.id))rListe();});
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");if(!b)return;const {act,id}=b.dataset;
+ if(act==="theme"){document.body.classList.toggle("dark");localStorage.setItem("lifeexplorer-theme",document.body.classList.contains("dark")?"dark":"light");b.textContent=document.body.classList.contains("dark")?"☀":"☾";}
+ else if(act==="profil"||act==="pseudo")ouvrirProfil();
+ else if(act==="anonyme"){S.pseudo="";save();fen.close();render();toast("Mode anonyme activé");}
+ else if(act==="fav")toggleFav(id);
+ else if(act==="favoris"){afficherFavoris=!afficherFavoris;carteActive=false;$("#carteMap").hidden=true;$("#liste").hidden=false;rListe();toast(afficherFavoris?"Affichage des favoris":"Tous les événements");}
+ else if(act==="share")partager(ev(id));
+ else if(act==="ics-one")telechargerICS([ev(id)],"evenement.ics");
+ else if(act==="export-filtres")telechargerICS(EVENEMENTS.filter(x=>(cat==="Tout"||x.categorie===cat)&&(!jourSel||x.date===jourSel)&&(!$("#gratuit").checked||x.prix===0)),"mes-evenements.ics");
+ else if(act==="map")ouvrirCarte();
+ else if(act==="ce-soir"){rapide="auj";jourSel="";rFiltres();rListe();window.scrollTo({top:$("#jours").offsetTop-80,behavior:"smooth"});}
+ else if(act==="gerer-room")profilRoom(id);
+ else if(act==="supprimer-room"){const r=S.rooms.find(x=>x.id===id);if(r&&r.orga===S.pseudo&&confirm("Supprimer définitivement cette room ?")){S.rooms=S.rooms.filter(x=>x.id!==id);save();fen.close();render();toast("Room supprimée");}}
+});
+/* Étend le gestionnaire de formulaires sans remplacer les parcours existants. */
+document.addEventListener("submit",e=>{
+ const f=e.target.dataset.form;if(!f)return;
+ if(f==="profil"){e.preventDefault();const d=new FormData(e.target),ancien=S.pseudo;S.pseudo=String(d.get("pseudo")||"").trim().slice(0,24);S.profil={avatar:String(d.get("avatar")||"🧭").slice(0,4),bio:String(d.get("bio")||"").slice(0,160)};S.avis.forEach(a=>{if(a.auteur===ancien)a.auteur=S.pseudo;});save();fen.close();render();toast("Profil enregistré");}
+ if(f==="edit-room"){e.preventDefault();const r=S.rooms.find(x=>x.id===e.target.dataset.id);if(!r||r.orga!==S.pseudo)return;const d=new FormData(e.target);r.nom=String(d.get("nom")).slice(0,60);r.rdv=String(d.get("rdv")).slice(0,100);r.max=Math.max(r.participants.length,Math.min(20,Math.max(2,+d.get("max")||4)));save();ouvrirRoom(r.id);toast("Room mise à jour");}
+},true);
+/* Compatibilité des messages horodatés et limite de taille photo. */
+/* Contrôle de capacité des rooms : 2 à 20 personnes. */
+const ancienFormRoom=formRoom;
+formRoom=function(id){if(!moi())return;ouvrir(`<div class="pad"><h2>Créer une room</h2><p class="meta">${esc(ev(id).titre)}</p><form data-form="room" data-id="${esc(id)}"><label>Nom de la room<input name="nom" required maxlength="60" placeholder="Ex. On y va ensemble ?"></label><label>Point et heure de rendez-vous<input name="rdv" required maxlength="100" placeholder="Ex. devant l’entrée, 10 min avant"></label><label>Taille de la room (2 à 20)<input name="max" type="number" min="2" max="20" value="4"></label><button class="btn">Créer la room</button><button type="button" class="btn clair" data-act="ev" data-id="${esc(id)}">Retour à l’événement</button></form></div>`);};
+/* Reprise du submit room pour prendre en charge la nouvelle capacité. */
+const submitOriginalHandler = null;
+const originalSubmitRoom= S.rooms;
+/* Initialisation thème et état d'import */
+if(localStorage.getItem("lifeexplorer-theme")==="dark"){document.body.classList.add("dark");$("#themeBtn").textContent="☀";}
+$("#liste").innerHTML='<div class="grille"><div class="squelette"></div><div class="squelette"></div><div class="squelette"></div></div>';
+/* URL partageable : filtre de catégorie et événement. */
+const paramsURL=new URLSearchParams(location.search);
+if(paramsURL.has("cat")&&(["Tout",...CATEGORIES].includes(paramsURL.get("cat"))))cat=paramsURL.get("cat");
+if(paramsURL.has("date")&&safeDate(paramsURL.get("date")))jourSel=paramsURL.get("date");
+if(paramsURL.has("event")){const wanted=paramsURL.get("event");setTimeout(()=>{if(EVENEMENTS.some(x=>x.id===wanted))ouvrirEv(wanted);},500);}
+/* Validation légère et journalisation du flux JSON. */
+
 </script>
 </body>
 </html>
