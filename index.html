@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LifeExplorer</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<!--
+  GUIDE DÉBUTANT : où modifier
+  1. Couleurs et polices : le bloc ":root" ci-dessous.
+  2. Événements affichés : importés chaque nuit dans evenements.json ; la liste EVENEMENTS ne sert que d'exemples de secours.
+  3. Catégories : la liste CATEGORIES. Taille maximale d'une room : MAX_ROOM.
+  Pour tester : double-clique sur ce fichier. Pour modifier : ouvre-le avec Visual Studio Code, enregistre, recharge la page.
+-->
+<style>
+:root{
+  --papier:#F5F6FA; --encre:#16162A; --seine:#2B50E6; --tulipe:#FF4F7B; --voile:#E4E7F2; --blanc:#fff;
+  --titre:'Bricolage Grotesque',Georgia,serif; --texte:'DM Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papier);color:var(--encre);font:16px/1.55 var(--texte)}
+h1,h2,h3,.logo{font-family:var(--titre);line-height:1.1;margin:0}
+header{background:var(--blanc);border-bottom:1px solid var(--voile);position:sticky;top:0;z-index:5}
+.bar{max-width:1100px;margin:auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.5rem;color:var(--seine);text-decoration:none}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{font:inherit;font-weight:500;background:none;border:0;padding:8px 14px;border-radius:99px;cursor:pointer;color:var(--encre)}
+nav button.on{background:var(--encre);color:var(--blanc)}
+main{max-width:1100px;margin:auto;padding:0 20px 60px}
+.hero{padding:44px 0 20px}
+.hero h1{font-size:clamp(2.2rem,6vw,4.2rem);font-weight:800;max-width:15ch}
+.hero p{max-width:52ch;font-size:1.1rem;color:#4a4a63}
+input,select,textarea{font:inherit;padding:10px 12px;border:1px solid #c9cde0;border-radius:10px;background:#fff;color:inherit;width:100%}
+.filtres{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0 14px}
+.filtres input[type=search]{width:260px}
+.filtres label{display:flex;gap:6px;align-items:center}
+.filtres input[type=checkbox]{width:auto}
+#cats,.jours{display:flex;gap:8px;flex-wrap:wrap}
+.jours{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}
+.puce{font:inherit;border:1px solid #c9cde0;background:#fff;border-radius:99px;padding:6px 14px;cursor:pointer;white-space:nowrap}
+.puce.on{background:var(--seine);border-color:var(--seine);color:#fff}
+.jour{font-size:1.5rem;margin:32px 0 14px;text-transform:capitalize}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px}
+.carte{background:#fff;border:1px solid var(--voile);border-radius:18px;overflow:hidden;cursor:pointer}
+.carte:hover{border-color:var(--seine)}
+.aff{aspect-ratio:3/4;display:flex;flex-direction:column;justify-content:space-between;padding:16px;color:#fff}
+.aff span{font-size:3rem}
+.aff b{font:800 1.5rem/1.1 var(--titre)}
+dialog .aff{aspect-ratio:16/9}
+.corps{padding:12px 14px}
+.corps h3{font-size:1.1rem}
+.meta{color:#5b5b78;margin:4px 0;font-size:.95rem}
+.bas{display:flex;justify-content:space-between;margin:8px 0 0}
+.bas b{color:var(--tulipe)}
+.tete{padding:36px 0 16px}
+.tete h2{font-size:2rem}
+.btn{font:inherit;font-weight:700;background:var(--seine);color:#fff;border:0;border-radius:99px;padding:10px 20px;cursor:pointer}
+.btn.clair{background:var(--voile);color:var(--encre)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+dialog{border:0;border-radius:20px;padding:0;width:min(640px,94vw);max-height:90vh;overflow:auto}
+dialog::backdrop{background:rgba(22,22,42,.55)}
+.x{position:absolute;right:12px;top:12px;border:0;background:#fff;border-radius:50%;width:36px;height:36px;cursor:pointer}
+.pad{padding:22px}
+.pad h3{margin:24px 0 10px}
+form{display:grid;gap:12px;margin-top:16px}
+label{display:grid;gap:4px;font-weight:500}
+.ligne{grid-template-columns:1fr auto}
+.room{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--voile);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.room small{color:#5b5b78}
+.room .n{font:800 1.3rem var(--titre)}
+.avis{border-top:1px solid var(--voile);padding:10px 0}
+.avis img{max-width:100%;border-radius:12px;margin-top:6px}
+.avis span{color:var(--tulipe)}
+.chat{background:var(--papier);border-radius:12px;padding:8px 14px;max-height:220px;overflow:auto}
+.vide{color:#5b5b78}
+:focus-visible{outline:3px solid var(--tulipe);outline-offset:2px}
+.pied{max-width:1100px;margin:0 auto;padding:0 20px 40px;color:#5b5b78;font-size:.9rem}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="logo" href="#">LifeExplorer</a>
+  <nav>
+    <button data-vue="evenements" class="on">Événements</button>
+    <button data-vue="rooms">Mes rooms</button>
+    <button data-act="pseudo" id="moi">Mon pseudo</button>
+  </nav>
+</div></header>
+<main>
+  <section id="evenements">
+    <div class="hero"><h1>Tout ce qui se passe à Paris, jour par jour.</h1>
+      <p>Choisis un événement, puis crée ou rejoins une room pour y aller à plusieurs.</p></div>
+    <div class="jours" id="jours"></div>
+    <div class="filtres">
+      <input id="q" type="search" placeholder="Événement, lieu ou quartier" aria-label="Rechercher">
+      <div id="cats"></div>
+      <label><input type="checkbox" id="gratuit"> Gratuit seulement</label>
+    </div>
+    <div id="liste"></div>
+  </section>
+  <section id="rooms" hidden>
+    <div class="tete"><h2>Mes rooms</h2></div>
+    <div id="mesRooms"></div>
+  </section>
+</main>
+<footer class="pied">Événements : Que faire à Paris, Ville de Paris (opendata.paris.fr). Mise à jour chaque nuit.</footer>
+<dialog id="fen"></dialog>
+
+<script>
+/* ============ 1. TES CONTENUS (à modifier) ============ */
+const CATEGORIES = ["Expos", "Concerts", "Ateliers créatifs", "Balades", "Marchés", "Famille", "Autres"];
+const MAX_ROOM = 4; /* nombre maximum de personnes par room */
+
+const iso = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0,10); };
+
+/* Exemples fictifs : remplace-les par de vrais événements.
+   date : iso(0) = aujourd'hui, iso(3) = dans 3 jours… ou écris "2026-12-05".
+   affiche : adresse web de l'affiche, ou "" pour une affiche générée avec l'emoji et les couleurs. */
+let EVENEMENTS = [
+  {id:"e1", titre:"Lumières de Seine", categorie:"Expos", date:iso(0), heure:"11:00", lieu:"Galerie Exemple", adresse:"12 rue Exemple, 75011 Paris", quartier:"Bastille", prix:12, emoji:"💡", c1:"#1F3FBF", c2:"#6C5CE7", affiche:"", lien:"", description:"Une exposition immersive de photographies nocturnes de Paris. Visite libre d’environ 1 h 30, accessible à tous. Billets à réserver en ligne."},
+  {id:"e2", titre:"Soirée jazz en cave", categorie:"Concerts", date:iso(0), heure:"20:30", lieu:"Le Caveau Exemple", adresse:"4 rue Exemple, 75006 Paris", quartier:"Saint-Germain", prix:18, emoji:"🎷", c1:"#2A2A52", c2:"#B0305A", affiche:"", lien:"", description:"Trio live dans une cave voûtée, deux sets de 45 minutes. Petite salle : mieux vaut réserver."},
+  {id:"e3", titre:"Atelier poterie", categorie:"Ateliers créatifs", date:iso(1), heure:"14:00", lieu:"Atelier Terre Exemple", adresse:"8 rue Exemple, 75020 Paris", quartier:"Belleville", prix:45, emoji:"🏺", c1:"#C2410C", c2:"#BE185D", affiche:"", lien:"", description:"Modelage et tournage avec une céramiste, matériel fourni. Ta pièce est cuite et récupérable la semaine suivante."},
+  {id:"e4", titre:"Balade street art", categorie:"Balades", date:iso(2), heure:"15:00", lieu:"Métro Place d’Italie", adresse:"Place d’Italie, 75013 Paris", quartier:"Butte-aux-Cailles", prix:0, emoji:"🎨", c1:"#B45309", c2:"#DC2626", affiche:"", lien:"", description:"Parcours à pied de 2 heures entre les fresques du 13e arrondissement. Gratuit, sans réservation, chaussures confortables conseillées."},
+  {id:"e5", titre:"Marché de créateurs", categorie:"Marchés", date:iso(2), heure:"10:00", lieu:"Place Exemple", adresse:"Place Exemple, 75003 Paris", quartier:"République", prix:0, emoji:"🧺", c1:"#0F766E", c2:"#15803D", affiche:"", lien:"", description:"Bijoux, céramiques et illustrations vendus directement par leurs auteurs. Entrée libre toute la journée."},
+  {id:"e6", titre:"Ciné en plein air", categorie:"Famille", date:iso(4), heure:"21:00", lieu:"Prairie Exemple", adresse:"Parc Exemple, 75019 Paris", quartier:"La Villette", prix:0, emoji:"🎬", c1:"#7C2D12", c2:"#1E3A8A", affiche:"", lien:"", description:"Film familial projeté sur grand écran, sur l’herbe. Apporte ta couverture ; ouverture du site à 19 h 30."},
+  {id:"e7", titre:"Atelier linogravure", categorie:"Ateliers créatifs", date:iso(5), heure:"18:30", lieu:"Atelier Encre Exemple", adresse:"3 rue Exemple, 75004 Paris", quartier:"Le Marais", prix:35, emoji:"✂️", c1:"#047857", c2:"#1D4ED8", affiche:"", lien:"", description:"Dessine, grave et imprime ta propre carte. Aucun niveau requis, durée 2 h."},
+  {id:"e8", titre:"Portes ouvertes d’ateliers d’artistes", categorie:"Expos", date:iso(7), heure:"13:00", lieu:"Passage Exemple", adresse:"Passage Exemple, 75020 Paris", quartier:"Ménilmontant", prix:0, emoji:"🖼️", c1:"#5B21B6", c2:"#BE123C", affiche:"", lien:"", description:"Rencontre avec des peintres et sculpteurs du quartier dans leurs ateliers. Entrée libre de 13 h à 19 h."}
+];
+
+/* ============ 2. DONNÉES ENREGISTRÉES (dans ton navigateur) ============ */
+/* Tout est stocké dans le navigateur de chaque visiteur. Pour que tout le monde voie les mêmes rooms,
+   il faudra une vraie base de données (étape suivante). */
+const CLE = "lifeexplorer-v1";
+let S = {
+  pseudo: "", avis: [],
+  rooms: [{id:"r1", evId:"e4", nom:"On y va à plusieurs ?", rdv:"Devant la sortie du métro, 14 h 50 (exemple)", orga:"Camille", max:4, participants:["Camille"], messages:[{auteur:"Camille", texte:"Qui veut venir avec moi ? Exemple de room."}]}]
+};
+try { const d = JSON.parse(localStorage.getItem(CLE)); if (d) S = d; } catch(e) {}
+const save = () => { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch(e) { alert("Espace de stockage plein : supprime des avis avec photos."); } };
+
+/* ============ 3. OUTILS ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const prix = p => p === 0 ? "Gratuit" : p == null ? "Tarif sur la fiche de l’événement" : p + " €";
+const jour = d => new Date(d + "T12:00").toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"});
+const court = d => new Date(d + "T12:00").toLocaleDateString("fr-FR", {weekday:"short", day:"numeric"});
+const ev = id => EVENEMENTS.find(e => e.id === id) || {titre:"Événement", date:"2000-01-01", heure:""};
+const roomsDe = id => S.rooms.filter(r => r.evId === id);
+const quand = e => jour(e.date) + (e.heure ? " à " + e.heure : "");
+const img = u => encodeURI(u).replace(/'/g, "%27");
+const fen = $("#fen");
+let cat = "Tout", jourSel = "";
+
+function moi() {
+  if (!S.pseudo) {
+    const p = prompt("Choisis un pseudo pour participer :");
+    if (p && p.trim()) { S.pseudo = p.trim().slice(0,24); save(); render(); }
+  }
+  return S.pseudo;
+}
+const photo = f => new Promise(ok => {
+  const r = new FileReader();
+  r.onload = () => { const i = new Image();
+    i.onload = () => { const k = Math.min(1, 600 / i.width), c = document.createElement("canvas");
+      c.width = i.width * k; c.height = i.height * k; c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", .7)); };
+    i.onerror = () => ok(""); i.src = r.result; };
+  r.readAsDataURL(f);
+});
+
+/* ============ 4. CATALOGUE JOUR PAR JOUR ============ */
+const affiche = e => e.affiche
+  ? `<div class="aff" style="background:url('${esc(img(e.affiche))}') center/cover,linear-gradient(160deg,${e.c1},${e.c2})"></div>`
+  : `<div class="aff" style="background:linear-gradient(160deg,${e.c1},${e.c2})"><span>${e.emoji}</span><b>${esc(e.titre)}</b></div>`;
+
+const carte = e => {
+  const n = roomsDe(e.id).length;
+  return `<article class="carte" data-act="ev" data-id="${e.id}" tabindex="0" role="button">${affiche(e)}
+    <div class="corps"><h3>${esc(e.titre)}</h3><p class="meta">${e.heure ? e.heure + " – " : ""}${esc(e.quartier)}</p>
+    <p class="bas"><b>${prix(e.prix)}</b>${n ? `<span>${n} room${n > 1 ? "s" : ""}</span>` : ""}</p></div></article>`;
+};
+
+function rFiltres() {
+  const ds = [...new Set(EVENEMENTS.map(e => e.date))].sort();
+  $("#jours").innerHTML = [`<button class="puce${!jourSel ? " on" : ""}" data-act="jour" data-v="">Toutes les dates</button>`,
+    ...ds.map(d => `<button class="puce${d === jourSel ? " on" : ""}" data-act="jour" data-v="${d}">${court(d)}</button>`)].join("");
+  $("#cats").innerHTML = ["Tout", ...CATEGORIES].map(c => `<button class="puce${c === cat ? " on" : ""}" data-act="cat" data-v="${esc(c)}">${esc(c)}</button>`).join("");
+}
+
+function rListe() {
+  const q = $("#q").value.toLowerCase(), g = $("#gratuit").checked;
+  const l = EVENEMENTS.filter(e => (cat === "Tout" || e.categorie === cat) && (!jourSel || e.date === jourSel) && (!g || e.prix === 0)
+      && (e.titre + e.lieu + e.quartier + e.description).toLowerCase().includes(q))
+    .sort((a,b) => (a.date + a.heure).localeCompare(b.date + b.heure));
+  $("#liste").innerHTML = [...new Set(l.map(e => e.date))].map(d =>
+    `<h2 class="jour">${jour(d)}</h2><div class="grille">${l.filter(e => e.date === d).map(carte).join("")}</div>`).join("")
+    || `<p class="vide">Aucun événement ne correspond. Essaie d’autres filtres.</p>`;
+}
+
+/* ============ 5. FENÊTRES : ÉVÉNEMENT, ROOMS ============ */
+const ouvrir = h => { fen.innerHTML = `<button class="x" data-act="fermer" aria-label="Fermer">✕</button>` + h; if (!fen.open) fen.showModal(); };
+
+const roomLigne = r => `<div class="room"><div><b>${esc(r.nom)}</b><br><small>RDV : ${esc(r.rdv)} – par ${esc(r.orga)}</small></div>
+  <span class="n">${r.participants.length}/${r.max}</span><button class="btn clair" data-act="room" data-id="${r.id}">Ouvrir</button></div>`;
+
+const avisHtml = x => `<div class="avis"><b>${esc(x.auteur)}</b> <span>★ ${x.note}</span><p>${esc(x.texte)}</p>${x.photo ? `<img src="${x.photo}" alt="Photo partagée par ${esc(x.auteur)}">` : ""}</div>`;
+
+function ouvrirEv(id) {
+  const e = ev(id), av = S.avis.filter(x => x.evId === id).reverse();
+  ouvrir(`${affiche(e)}<div class="pad"><h2>${esc(e.titre)}</h2>
+    <p class="meta">${quand(e)}${e.fin && e.fin !== e.date ? " – jusqu’au " + jour(e.fin) : ""}</p>
+    <p><b>Lieu :</b> ${esc(e.lieu)}, ${esc(e.adresse)}<br><b>Tarif :</b> ${prix(e.prix)}${e.tarif ? " (" + esc(e.tarif) + ")" : ""}<br><b>Catégorie :</b> ${esc(e.categorie)}</p>
+    <p>${esc(e.description)}</p>
+    ${e.lien ? `<p><a href="${esc(e.lien)}" target="_blank" rel="noopener">Infos et billets</a></p>` : ""}
+    ${e.source ? `<p class="meta">Source : ${esc(e.source)}</p>` : ""}
+    <h3>Rooms pour y aller ensemble</h3>
+    ${roomsDe(id).map(roomLigne).join("") || `<p class="vide">Aucune room pour l’instant. Crée la première !</p>`}
+    <button class="btn" data-act="nouvelle" data-id="${id}">Créer une room</button>
+    <h3>Avis et photos</h3>
+    ${av.map(avisHtml).join("") || `<p class="vide">Pas encore d’avis.</p>`}
+    <form data-form="avis" data-id="${id}">
+      <label>Ta note<select name="note">${[5,4,3,2,1].map(n => `<option>${n}</option>`).join("")}</select></label>
+      <label>Ton expérience<textarea name="texte" required maxlength="500"></textarea></label>
+      <label>Une photo (facultatif)<input type="file" name="photo" accept="image/*"></label>
+      <button class="btn">Publier mon avis</button>
+    </form></div>`);
+}
+
+function formRoom(id) {
+  if (!moi()) return;
+  const opts = Array.from({length: MAX_ROOM - 1}, (_, i) => i + 2).map(n => `<option value="${n}"${n === MAX_ROOM ? " selected" : ""}>${n} personnes</option>`).join("");
+  ouvrir(`<div class="pad"><h2>Créer une room</h2><p class="meta">${esc(ev(id).titre)}</p>
+    <form data-form="room" data-id="${id}">
+      <label>Nom de la room<input name="nom" required maxlength="60" placeholder="Ex. On y va ensemble ?"></label>
+      <label>Point et heure de rendez-vous<input name="rdv" required maxlength="100" placeholder="Ex. devant l’entrée, 10 min avant"></label>
+      <label>Taille de la room<select name="max">${opts}</select></label>
+      <button class="btn">Créer la room</button>
+      <button type="button" class="btn clair" data-act="ev" data-id="${id}">Retour à l’événement</button>
+    </form></div>`);
+}
+
+function ouvrirRoom(id) {
+  const r = S.rooms.find(x => x.id === id); if (!r) return;
+  const dedans = r.participants.includes(S.pseudo), plein = r.participants.length >= r.max;
+  ouvrir(`<div class="pad"><h2>${esc(r.nom)}</h2>
+    <p class="meta">${esc(ev(r.evId).titre)} – ${quand(ev(r.evId))}</p>
+    <p>RDV : ${esc(r.rdv)}<br>Participants (${r.participants.length}/${r.max}) : ${r.participants.map(esc).join(", ")}</p>
+    ${dedans ? `<button class="btn clair" data-act="quitter" data-id="${id}">Quitter la room</button>`
+             : `<button class="btn" data-act="rejoindre" data-id="${id}"${plein ? " disabled" : ""}>${plein ? "Room complète" : "Rejoindre la room"}</button>`}
+    <button class="btn clair" data-act="ev" data-id="${r.evId}">Voir l’événement</button>
+    <h3>Discussion</h3>
+    ${dedans ? `<div class="chat">${r.messages.map(m => `<p><b>${esc(m.auteur)}</b> ${esc(m.texte)}</p>`).join("") || `<p class="vide">Aucun message.</p>`}</div>
+    <form data-form="msg" data-id="${id}" class="ligne"><input name="texte" required maxlength="300" placeholder="Écrire un message"><button class="btn">Envoyer</button></form>`
+    : `<p class="vide">Rejoins la room pour lire et écrire dans la discussion.</p>`}</div>`);
+}
+
+function rMesRooms() {
+  const l = S.rooms.filter(r => r.participants.includes(S.pseudo));
+  $("#mesRooms").innerHTML = !S.pseudo ? `<p class="vide">Choisis un pseudo pour voir tes rooms.</p>`
+    : l.map(r => `<div class="room"><div><b>${esc(r.nom)}</b><br><small>${esc(ev(r.evId).titre)} – ${jour(ev(r.evId).date)}</small></div><span class="n">${r.participants.length}/${r.max}</span><button class="btn clair" data-act="room" data-id="${r.id}">Ouvrir</button></div>`).join("")
+    || `<p class="vide">Tu n’as rejoint aucune room. Ouvre un événement pour en créer une ou en rejoindre une.</p>`;
+}
+
+/* ============ 6. ACTIONS ============ */
+function vue(v) {
+  document.querySelectorAll("main section").forEach(s => s.hidden = s.id !== v);
+  document.querySelectorAll("nav [data-vue]").forEach(b => b.classList.toggle("on", b.dataset.vue === v));
+}
+function render() {
+  rFiltres(); rListe(); rMesRooms();
+  $("#moi").textContent = S.pseudo ? "👤 " + S.pseudo : "Mon pseudo";
+}
+
+document.addEventListener("click", e => {
+  if (e.target === fen) { fen.close(); return; }
+  const el = e.target.closest("[data-act],[data-vue]"); if (!el) return;
+  const {act, id, v} = el.dataset;
+  if (el.dataset.vue) return vue(el.dataset.vue);
+  if (act === "cat") { cat = v; rFiltres(); rListe(); }
+  else if (act === "jour") { jourSel = v; rFiltres(); rListe(); }
+  else if (act === "ev") ouvrirEv(id);
+  else if (act === "room") ouvrirRoom(id);
+  else if (act === "nouvelle") formRoom(id);
+  else if (act === "fermer") fen.close();
+  else if (act === "pseudo") {
+    const p = prompt("Ton pseudo :", S.pseudo);
+    if (p && p.trim()) { S.pseudo = p.trim().slice(0,24); save(); render(); }
+  }
+  else if (act === "rejoindre" && moi()) {
+    const r = S.rooms.find(x => x.id === id);
+    if (r && !r.participants.includes(S.pseudo) && r.participants.length < r.max) { r.participants.push(S.pseudo); save(); render(); ouvrirRoom(id); }
+  }
+  else if (act === "quitter") {
+    const r = S.rooms.find(x => x.id === id);
+    if (r) { r.participants = r.participants.filter(p => p !== S.pseudo); save(); render(); ouvrirRoom(id); }
+  }
+});
+
+document.addEventListener("submit", async e => {
+  const f = e.target.dataset.form; if (!f) return;
+  e.preventDefault();
+  if (!moi()) return;
+  const d = new FormData(e.target), id = e.target.dataset.id;
+  if (f === "avis") {
+    const file = d.get("photo");
+    S.avis.push({id:uid(), evId:id, auteur:S.pseudo, note:+d.get("note"), texte:d.get("texte"), photo:(file && file.size) ? await photo(file) : ""});
+    save(); ouvrirEv(id);
+  } else if (f === "room") {
+    const r = {id:uid(), evId:id, nom:d.get("nom"), rdv:d.get("rdv"), orga:S.pseudo, max:Math.min(MAX_ROOM, +d.get("max") || MAX_ROOM), participants:[S.pseudo], messages:[]};
+    S.rooms.push(r); save(); render(); ouvrirRoom(r.id);
+  } else if (f === "msg") {
+    const r = S.rooms.find(x => x.id === id);
+    if (r && r.participants.includes(S.pseudo)) { r.messages.push({auteur:S.pseudo, texte:d.get("texte")}); save(); ouvrirRoom(id); }
+  }
+});
+
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("[role=button]")) e.target.click(); });
+$("#q").oninput = rListe;
+$("#gratuit").onchange = rListe;
+fetch("evenements.json").then(r => r.ok ? r.json() : [])
+  .then(d => { if (Array.isArray(d) && d.length) EVENEMENTS = d; })
+  .catch(() => {})
+  .finally(render);
+</script>
+</body>
+</html>
