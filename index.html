@@ -8,7 +8,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='22' fill='%23FF3D8B'/%3E%3Cpath d='M24 8v5M24 13l4 11 5 14h-4.5c-1-4-2.5-6-4.5-6s-3.5 2-4.5 6H15l5-14z' fill='white'/%3E%3C/svg%3E">
 <script>
-/* Applique le thème avant le rendu pour éviter un flash clair. */
 try{ const d=JSON.parse(localStorage.getItem("lifeexplorer-v1")||"{}"); if(d.theme==="dark") document.documentElement.dataset.theme="dark"; }catch(e){}
 </script>
 <!--
@@ -53,11 +52,15 @@ main{max-width:1140px;margin:auto;padding:0 20px 60px}
 .f4{width:140px;height:56px;border-radius:99px;background:var(--menthe);border:2px solid var(--ink);left:40px;top:30px;transform:rotate(-18deg)}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.formes{height:110px}.f1{width:80px;height:80px;right:60px;top:0}.f2{width:100px;height:50px;border-radius:100px 100px 0 0;bottom:0}.f3{width:64px;height:64px;left:auto;right:150px;bottom:0}.f4{width:90px;height:36px;left:0;top:20px}}
 
-/* Barre de statistiques */
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 6px}
 .stat{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:8px 14px;display:flex;gap:10px;align-items:center;font-weight:700}
 .stat b{font:800 1.3rem var(--titre);color:var(--violet)}
 .stat small{color:var(--muted);font-weight:600}
+
+/* Bandeau source des événements */
+.info-source{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;background:var(--citron);color:#1A1033;border:2px solid var(--ink);border-radius:12px;padding:8px 14px;margin:10px 0;font-weight:700;font-size:.9rem}
+.info-source.warn{background:var(--soleil);color:#1A1033}
+.info-source .ok{background:var(--menthe);border:2px solid var(--ink);border-radius:99px;padding:2px 10px;font-size:.8rem}
 
 input,select,textarea{font:inherit;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--card);color:inherit;width:100%}
 .filtres{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
@@ -129,20 +132,17 @@ label{display:grid;gap:4px;font-weight:700}
 .pied button{font:inherit;font-size:.85rem;background:transparent;border:2px solid var(--ink);border-radius:99px;padding:4px 12px;cursor:pointer;color:var(--ink)}
 :focus-visible{outline:3px solid var(--violet);outline-offset:2px}
 
-/* Toasts */
 .toast-wrap{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:200;align-items:center;pointer-events:none}
 .toast{background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;border:2px solid var(--ink);box-shadow:5px 5px 0 rgba(0,0,0,.18);display:flex;gap:14px;align-items:center;opacity:0;transform:translateY(14px);transition:opacity .25s,transform .25s;max-width:min(92vw,520px);pointer-events:auto;font-weight:600}
 .toast.show{opacity:1;transform:translateY(0)}
 .toast-act{font:inherit;font-weight:800;background:var(--citron);color:#1A1033;border:none;padding:6px 12px;border-radius:99px;cursor:pointer;white-space:nowrap}
 
-/* Intro / onboarding */
 .intro{max-width:540px;margin:auto;padding:26px}
 .intro h2{font-size:2rem;margin-bottom:6px}
 .intro ul{list-style:none;padding:0;display:grid;gap:10px;margin:16px 0}
 .intro li{background:var(--soft);padding:10px 14px;border-radius:12px;display:flex;gap:10px;align-items:flex-start;font-size:.98rem}
 .intro li span{font-size:1.3rem;line-height:1}
 
-/* Bouton remonter */
 .gotop{position:fixed;right:18px;bottom:18px;width:46px;height:46px;border-radius:50%;border:2px solid var(--ink);background:var(--card);color:var(--ink);font-size:1.2rem;cursor:pointer;box-shadow:4px 4px 0 var(--ink);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
 .gotop.show{opacity:1;pointer-events:auto}
 
@@ -165,6 +165,7 @@ label{display:grid;gap:4px;font-weight:700}
     <div class="hero"><div><p class="date-chip" id="auj"></p><h1>Que faire à Paris ?</h1>
       <p>Les événements de la ville, jour par jour. Choisis-en un, ouvre une room et pars à plusieurs.</p></div>
       <div class="formes" aria-hidden="true"><i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i></div></div>
+    <div id="infoSource" class="info-source" hidden></div>
     <div class="stats" id="stats"></div>
     <div id="rapides"></div>
     <div class="jours" id="jours"></div>
@@ -213,11 +214,12 @@ const MAX_ROOM = 4;
 
 const iso = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0,10); };
 
+/* Exemples fictifs de secours — remplacés automatiquement par evenements.json si disponible. */
 let EVENEMENTS = [
   {id:"e1", titre:"Lumières de Seine", categorie:"Expos", date:iso(0), heure:"11:00", lieu:"Galerie Exemple", adresse:"12 rue Exemple, 75011 Paris", quartier:"Bastille", prix:12, emoji:"💡", c1:"#1F3FBF", c2:"#6C5CE7", affiche:"", lien:"", description:"Une exposition immersive de photographies nocturnes de Paris. Visite libre d’environ 1 h 30, accessible à tous. Billets à réserver en ligne."},
   {id:"e2", titre:"Soirée jazz en cave", categorie:"Concerts", date:iso(0), heure:"20:30", lieu:"Le Caveau Exemple", adresse:"4 rue Exemple, 75006 Paris", quartier:"Saint-Germain", prix:18, emoji:"🎷", c1:"#2A2A52", c2:"#B0305A", affiche:"", lien:"", description:"Trio live dans une cave voûtée, deux sets de 45 minutes. Petite salle : mieux vaut réserver."},
   {id:"e3", titre:"Atelier poterie", categorie:"Ateliers créatifs", date:iso(1), heure:"14:00", lieu:"Atelier Terre Exemple", adresse:"8 rue Exemple, 75020 Paris", quartier:"Belleville", prix:45, emoji:"🏺", c1:"#C2410C", c2:"#BE185D", affiche:"", lien:"", description:"Modelage et tournage avec une céramiste, matériel fourni. Ta pièce est cuite et récupérable la semaine suivante."},
-  {id:"e4", titre:"Balade street art", categorie:"Balades", date:iso(2), heure:"15:00", lieu:"Métro Place d’Italie", adresse:"Place d’Italie, 75013 Paris", quartier:"Butte-aux-Cailles", prix:0, emoji:"🎨", c1:"#B45309", c2:"#DC2626", affiche:"", lien:"", description:"Parcours à pied de 2 heures entre les fresques du 13e arrondissement. Gratuit, sans réservation, chaussures confortables conseillées."},
+  {id:"e4", titre:"Balade street art", categorie:"Balades", date:iso(2), heure:"15:00", lieu:"Métro Place d’Italie", adresse:"Place d’Italie, 75013 Paris", quartier:"Butte-aux-Cailles", prix:0, emoji:"🎨", c1:"#B45309", c2:"#DC2626", affiche:"", lien:"", description:"Parcours à pied de 2 heures entre les fresques du 13e arrondissement. Gratuit, sans réservation."},
   {id:"e5", titre:"Marché de créateurs", categorie:"Marchés", date:iso(2), heure:"10:00", lieu:"Place Exemple", adresse:"Place Exemple, 75003 Paris", quartier:"République", prix:0, emoji:"🧺", c1:"#0F766E", c2:"#15803D", affiche:"", lien:"", description:"Bijoux, céramiques et illustrations vendus directement par leurs auteurs. Entrée libre toute la journée."},
   {id:"e6", titre:"Ciné en plein air", categorie:"Famille", date:iso(4), heure:"21:00", lieu:"Prairie Exemple", adresse:"Parc Exemple, 75019 Paris", quartier:"La Villette", prix:0, emoji:"🎬", c1:"#7C2D12", c2:"#1E3A8A", affiche:"", lien:"", description:"Film familial projeté sur grand écran, sur l’herbe. Apporte ta couverture ; ouverture du site à 19 h 30."},
   {id:"e7", titre:"Atelier linogravure", categorie:"Ateliers créatifs", date:iso(5), heure:"18:30", lieu:"Atelier Encre Exemple", adresse:"3 rue Exemple, 75004 Paris", quartier:"Le Marais", prix:35, emoji:"✂️", c1:"#047857", c2:"#1D4ED8", affiche:"", lien:"", description:"Dessine, grave et imprime ta propre carte. Aucun niveau requis, durée 2 h."},
@@ -226,12 +228,23 @@ let EVENEMENTS = [
 
 /* ============ 2. DONNÉES ENREGISTRÉES ============ */
 const CLE = "lifeexplorer-v1";
-let S = {
-  pseudo:"", avis:[], favoris:[], theme:"light",
-  rooms: [{id:"r1", evId:"e4", nom:"On y va à plusieurs ?", rdv:"Devant la sortie du métro, 14 h 50 (exemple)", orga:"Camille", max:4, participants:["Camille"], messages:[{auteur:"Camille", texte:"Qui veut venir avec moi ? Exemple de room."}]}]
-};
-try { const d = JSON.parse(localStorage.getItem(CLE)); if (d) S = { ...S, ...d, favoris: d.favoris || [] }; } catch(e) {}
-if (!S.theme) S.theme = "light";
+const SAMPLE_ROOMS = [{id:"r1", evId:"e4", nom:"On y va à plusieurs ?", rdv:"Devant la sortie du métro, 14 h 50 (exemple)", orga:"Camille", max:4, participants:["Camille"], messages:[{auteur:"Camille", texte:"Qui veut venir avec moi ? Exemple de room."}]}];
+let S = { pseudo:"", avis:[], favoris:[], theme:"light", rooms: SAMPLE_ROOMS.slice() };
+
+/* Fusion robuste : si d.rooms n'existe pas, on garde l'existant au lieu d'écraser par undefined. */
+try {
+  const d = JSON.parse(localStorage.getItem(CLE));
+  if (d && typeof d === "object") {
+    S = {
+      pseudo: typeof d.pseudo === "string" ? d.pseudo : S.pseudo,
+      avis: Array.isArray(d.avis) ? d.avis : S.avis,
+      favoris: Array.isArray(d.favoris) ? d.favoris : S.favoris,
+      rooms: Array.isArray(d.rooms) ? d.rooms : S.rooms,
+      theme: d.theme === "dark" ? "dark" : S.theme
+    };
+  }
+} catch(e) { console.warn("[LifeExplorer] Sauvegarde locale illisible :", e); }
+
 const save = () => {
   try { localStorage.setItem(CLE, JSON.stringify(S)); }
   catch(e) { toast("Espace de stockage plein : supprime des avis avec photos."); }
@@ -241,15 +254,26 @@ const save = () => {
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+
+/* Dates — tolérantes aux valeurs vides / invalides (évite un écran vide). */
+function parseDate(d) {
+  if (!d) return null;
+  const x = new Date(String(d) + "T12:00");
+  return isNaN(x.getTime()) ? null : x;
+}
 const prix = p => p === 0 ? "Gratuit" : p == null ? "Tarif sur la fiche" : p + " €";
-const jour = d => new Date(d + "T12:00").toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"});
-const court = d => new Date(d + "T12:00").toLocaleDateString("fr-FR", {weekday:"short", day:"numeric"});
-const parts = d => { const x = new Date(d + "T12:00"); return [x.toLocaleDateString("fr-FR", {weekday:"long"}), x.getDate(), x.toLocaleDateString("fr-FR", {month:"long"})]; };
+const jour = d => { const x = parseDate(d); return x ? x.toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"}) : "Date à confirmer"; };
+const court = d => { const x = parseDate(d); return x ? x.toLocaleDateString("fr-FR", {weekday:"short", day:"numeric"}) : "?"; };
+const parts = d => {
+  const x = parseDate(d);
+  if (!x) return ["Date à confirmer", "?", ""];
+  return [x.toLocaleDateString("fr-FR", {weekday:"long"}), x.getDate(), x.toLocaleDateString("fr-FR", {month:"long"})];
+};
 const COUL = {"Tout":["#1A1033","#fff"],"Concerts":["#FF3D8B","#fff"],"Expos":["#7B3FE4","#fff"],"Ateliers créatifs":["#FF8A1F","#1A1033"],"Balades":["#14C8A8","#1A1033"],"Marchés":["#FFD23F","#1A1033"],"Famille":["#2D9CFF","#fff"],"Autres":["#5B4B8A","#fff"]};
 const coul = e => COUL[e.categorie] || COUL["Autres"];
-const ev = id => EVENEMENTS.find(e => e.id === id) || {titre:"Événement", date:"2000-01-01", heure:"", categorie:"Autres"};
+const ev = id => EVENEMENTS.find(e => e.id === id) || {id, titre:"Événement", date:"", heure:"", categorie:"Autres"};
 const roomsDe = id => S.rooms.filter(r => r.evId === id);
-const quand = e => jour(e.date) + (e.heure ? " à " + e.heure : "");
+const quand = e => { const j = jour(e.date); return (j === "Date à confirmer" ? j : j) + (e.heure ? " à " + e.heure : ""); };
 const img = u => encodeURI(u).replace(/'/g, "%27");
 const estFavori = id => S.favoris.includes(id);
 const noteMoy = id => {
@@ -258,6 +282,8 @@ const noteMoy = id => {
   return (av.reduce((s,x) => s + x.note, 0) / av.length).toFixed(1);
 };
 const fen = $("#fen");
+const rapideOk = e => !rapide || (rapide === "auj" && e.date === iso(0)) || (rapide === "dem" && e.date === iso(1)) || (rapide === "we" && (() => { const d = parseDate(e.date); return d && [0,6].includes(d.getDay()); })());
+let cat = "Tout", jourSel = "", rapide = "";
 
 function moi() {
   if (!S.pseudo) {
@@ -275,7 +301,139 @@ const photo = f => new Promise(ok => {
   r.readAsDataURL(f);
 });
 
-/* ============ 3b. NOUVEAUX OUTILS (toast, partage, ics, confetti) ============ */
+/* ============ 3b. NORMALISATION DES ÉVÉNEMENTS IMPORTÉS ============ */
+/* Accepte plusieurs noms de champs (Que faire à Paris, DATAtourisme, OpenAgenda, etc.)
+   → évite l'écran vide quand evenements.json utilise "title" au lieu de "titre". */
+function normaliserEvenement(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const pick = (...keys) => {
+    for (const k of keys) {
+      if (raw[k] != null && raw[k] !== "") return raw[k];
+    }
+    // Recherche insensible à la casse
+    const lower = Object.keys(raw).reduce((acc, k) => { acc[k.toLowerCase()] = raw[k]; return acc; }, {});
+    for (const k of keys) { const v = lower[k.toLowerCase()]; if (v != null && v !== "") return v; }
+    return undefined;
+  };
+
+  const titre = pick("titre", "title", "name", "nom", "libelle", "label");
+  if (!titre) return null;
+
+  // ---- Date & heure ----
+  let dateRaw = pick("date", "date_start", "dateDebut", "startDate", "start_date", "date_debut", "dtstart", "start", "firstdate_begin", "date_debut_iso");
+  let heureRaw = pick("heure", "time", "start_time", "heure_debut", "startTime", "hour");
+  let date = "", heure = "";
+
+  if (dateRaw) {
+    const s = String(dateRaw).trim();
+    // Format ISO / datetime : YYYY-MM-DD[THH:MM...]
+    let m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{1,2}):(\d{2}))?/);
+    if (m) {
+      date = `${m[1]}-${m[2]}-${m[3]}`;
+      if (m[4]) heure = m[4].padStart(2,"0") + ":" + m[5];
+    } else {
+      // Format FR : DD/MM/YYYY [HH:MM]
+      m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T](\d{1,2}):(\d{2}))?/);
+      if (m) {
+        date = `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
+        if (m[4]) heure = m[4].padStart(2,"0") + ":" + m[5];
+      } else {
+        const d = new Date(s);
+        if (!isNaN(d.getTime())) {
+          date = d.toISOString().slice(0,10);
+          heure = d.toTimeString().slice(0,5);
+        }
+      }
+    }
+  }
+  if (!date) return null; // on ignore les événements sans date exploitable
+
+  if (heureRaw && !heure) {
+    const m = String(heureRaw).match(/(\d{1,2}):(\d{2})/);
+    if (m) heure = m[1].padStart(2,"0") + ":" + m[2];
+  }
+
+  // ---- Prix ----
+  let prix = pick("prix", "price", "price_min", "tarif", "tarif_min", "prix_min");
+  if (typeof prix === "string") {
+    if (/gratuit|free|entrée libre/i.test(prix)) prix = 0;
+    else {
+      const num = prix.match(/(\d+(?:[.,]\d+)?)/);
+      prix = num ? parseFloat(num[1].replace(",", ".")) : null;
+    }
+  }
+  if (prix === undefined || prix === null || (typeof prix === "number" && isNaN(prix))) prix = null;
+  if (typeof prix === "number") prix = Math.round(prix * 100) / 100;
+
+  // ---- Catégorie ----
+  const rawCat = pick("categorie", "category", "cat", "type", "type_manifestation", "themes");
+  let categorie = "Autres";
+  if (rawCat) {
+    const s = String(Array.isArray(rawCat) ? rawCat.join(" ") : rawCat).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const map = {
+      "concert":"Concerts", "musique":"Concerts", "festival":"Concerts", "spectacle":"Concerts",
+      "expo":"Expos", "exposition":"Expos", "musee":"Expos", "museum":"Expos", "galerie":"Expos",
+      "atelier":"Ateliers créatifs", "workshop":"Ateliers créatifs", "cours":"Ateliers créatifs", "stage":"Ateliers créatifs", "loisir creatif":"Ateliers créatifs",
+      "balade":"Balades", "visite":"Balades", "promenade":"Balades", "walk":"Balades", "rando":"Balades", "randonnee":"Balades",
+      "marche":"Marchés", "brocante":"Marchés", "market":"Marchés", "foire":"Marchés", "salon":"Marchés",
+      "famille":"Famille", "enfant":"Famille", "jeunesse":"Famille", "kids":"Famille", "jeune public":"Famille"
+    };
+    for (const [k, v] of Object.entries(map)) if (s.includes(k)) { categorie = v; break; }
+    const exact = CATEGORIES.find(c => c.toLowerCase() === s);
+    if (exact) categorie = exact;
+  }
+
+  // ---- Lieux ----
+  const lieu = pick("lieu", "place", "location", "venue", "nom_lieu", "address_name", "lieu_nom", "lieu.nom") || "";
+  const adresse = pick("adresse", "address", "address_street", "street", "lieu_adresse", "address.address_street") || "";
+  const quartier = pick("quartier", "district", "arrondissement", "neighborhood", "sector", "lieu_quartier") || "";
+
+  const affiche = pick("affiche", "image", "image_url", "poster", "picture", "img", "visuel", "illustration") || "";
+  const lien = pick("lien", "url", "link", "official_url", "site", "site_web", "url_source") || "";
+  const description = pick("description", "desc", "summary", "resume", "description_longue", "chapeau") || "";
+  const source = pick("source", "fournisseur", "provider") || "";
+  const id = raw.id || raw.idmanif || raw.identifier || raw.slug || uid();
+  const emoji = pick("emoji") || "✨";
+  const c1 = pick("c1") || "#7B3FE4";
+  const c2 = pick("c2") || "#FF3D8B";
+
+  return {
+    id: String(id),
+    titre: String(titre),
+    categorie,
+    date,
+    heure,
+    lieu: String(lieu),
+    adresse: String(adresse),
+    quartier: String(quartier),
+    prix,
+    emoji,
+    c1, c2,
+    affiche: String(affiche),
+    lien: String(lien),
+    description: String(description),
+    source: String(source)
+  };
+}
+
+let sourceInfo = { chargée: false, nb: 0, message: "" };
+
+function afficherSource() {
+  const el = $("#infoSource");
+  if (!el) return;
+  if (sourceInfo.chargée) {
+    el.className = "info-source";
+    el.innerHTML = `<span>✅ <b>${sourceInfo.nb} événements</b> chargés depuis evenements.json · mise à jour automatique chaque nuit.</span>`;
+    el.hidden = false;
+  } else {
+    el.className = "info-source warn";
+    el.innerHTML = `<span>⚠️ Impossible de charger <b>evenements.json</b> — affichage d’exemples de démonstration. Vérifie que le fichier est bien à la racine du dépôt et que l’import nocturne a réussi (onglet <b>Actions</b> sur GitHub).</span>
+      <button class="icon-btn" onclick="location.reload()">🔄 Recharger</button>`;
+    el.hidden = false;
+  }
+}
+
+/* ============ 3c. TOAST / PARTAGE / ICS / CONFETTI ============ */
 function toast(msg, opts = {}) {
   const wrap = $("#toasts");
   const t = document.createElement("div");
@@ -298,17 +456,14 @@ async function partager(url, titre) {
 function icsDate(dt) { return dt.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z"; }
 function telechargerIcs(e) {
   const start = new Date(e.date + "T" + (e.heure || "12:00") + ":00");
+  if (isNaN(start.getTime())) { toast("Date invalide pour cet événement"); return; }
   const end = new Date(start.getTime() + 2 * 3600 * 1000);
   const clean = s => String(s || "").replace(/[,;]/g, " ").replace(/\n/g, " ");
   const ics = [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//LifeExplorer//FR", "CALSCALE:GREGORIAN",
-    "BEGIN:VEVENT",
-    "UID:" + e.id + "@lifeexplorer",
-    "DTSTAMP:" + icsDate(new Date()),
-    "DTSTART:" + icsDate(start),
-    "DTEND:" + icsDate(end),
-    "SUMMARY:" + clean(e.titre),
-    "LOCATION:" + clean(e.lieu + ", " + e.adresse),
+    "BEGIN:VEVENT", "UID:" + e.id + "@lifeexplorer", "DTSTAMP:" + icsDate(new Date()),
+    "DTSTART:" + icsDate(start), "DTEND:" + icsDate(end),
+    "SUMMARY:" + clean(e.titre), "LOCATION:" + clean(e.lieu + ", " + e.adresse),
     "DESCRIPTION:" + clean(e.description).slice(0, 500),
     "END:VEVENT", "END:VCALENDAR"
   ].join("\r\n");
@@ -338,30 +493,19 @@ function confetti() {
   }
 }
 
-/* ============ 4. GESTION DES FENÊTRES + LIENS PROFONDS ============ */
+/* ============ 4. FENÊTRES ============ */
 let currentHash = null;
-
 function ouvrir(h, opts = {}) {
   fen.innerHTML = `<button class="x" data-act="fermer" aria-label="Fermer">✕</button>` + h;
   if (!fen.open) fen.showModal();
-  if (opts.hash) {
-    currentHash = opts.hash;
-    const target = "#/" + opts.hash;
-    if (location.hash !== target) history.replaceState(null, "", target);
-  } else {
-    currentHash = null;
-  }
-  setTimeout(() => {
-    const f = fen.querySelector("input:not([type=file]),textarea,select");
-    if (f) f.focus();
-  }, 40);
+  if (opts.hash) { currentHash = opts.hash; const t = "#/" + opts.hash; if (location.hash !== t) history.replaceState(null, "", t); }
+  else currentHash = null;
+  setTimeout(() => { const f = fen.querySelector("input:not([type=file]),textarea,select"); if (f) f.focus(); }, 40);
 }
-
 fen.addEventListener("close", () => {
   if (currentHash && location.hash.startsWith("#/")) history.replaceState(null, "", "#/");
   currentHash = null;
 });
-
 window.addEventListener("hashchange", () => {
   const m = location.hash.match(/^#\/(ev|room)\/([\w-]+)$/);
   if (!m) { if (fen.open) fen.close(); return; }
@@ -370,20 +514,18 @@ window.addEventListener("hashchange", () => {
   if (m[1] === "ev") ouvrirEv(m[2], true); else ouvrirRoom(m[2], true);
 });
 
-/* ============ 5. RENDU DU CATALOGUE ============ */
+/* ============ 5. RENDU CATALOGUE ============ */
 const affiche = e => { const [bg, fg] = coul(e);
   return e.affiche
     ? `<div class="aff" style="background:url('${esc(img(e.affiche))}') center/cover,${bg}"></div>`
     : `<div class="aff cut" style="background:${bg};color:${fg}"><span>${e.emoji || "✨"}</span><b>${esc(e.titre)}</b></div>`;
 };
-
 const badge = e => {
   if (e.date === iso(0)) return '<span class="stk today">Aujourd’hui</span>';
   if (e.date === iso(1)) return '<span class="stk soon">Demain</span>';
   if (e.prix === 0) return '<span class="stk">Gratuit</span>';
   return "";
 };
-
 const carte = e => {
   const n = roomsDe(e.id).length;
   const moyenne = noteMoy(e.id);
@@ -402,7 +544,7 @@ const carte = e => {
 };
 
 function rFiltres() {
-  const ds = [...new Set(EVENEMENTS.map(e => e.date))].sort();
+  const ds = [...new Set(EVENEMENTS.map(e => e.date).filter(Boolean))].sort();
   $("#jours").innerHTML = [`<button class="puce${!jourSel ? " on" : ""}" data-act="jour" data-v="">Toutes les dates</button>`,
     ...ds.map(d => `<button class="puce${d === jourSel ? " on" : ""}" data-act="jour" data-v="${d}">${court(d)}</button>`)].join("");
   $("#rapides").innerHTML = [["auj","Aujourd’hui"],["dem","Demain"],["we","Ce week-end"]]
@@ -425,9 +567,8 @@ function rStats() {
     <div class="stat"><b>${gratuits}</b><small>gratuits</small></div>
     <div class="stat"><b>${rooms}</b><small>room${rooms>1?"s":""} ouverte${rooms>1?"s":""}</small></div>
     <div class="stat"><b>${favs}</b><small>favori${favs>1?"s":""}</small></div>`;
-  const nbFav = S.favoris.length;
   const b = $("#navFav");
-  b.textContent = nbFav ? `Favoris (${nbFav})` : "Favoris";
+  b.textContent = favs ? `Favoris (${favs})` : "Favoris";
 }
 
 function filtrerListe() {
@@ -440,20 +581,19 @@ function filtrerListe() {
     (!jourSel || e.date === jourSel) && rapideOk(e) &&
     (!g || e.prix === 0) &&
     (!quartier || e.quartier === quartier) &&
-    (e.titre + " " + (e.lieu||"") + " " + (e.quartier||"") + " " + (e.description||"")).toLowerCase().includes(q)
+    ((e.titre||"") + " " + (e.lieu||"") + " " + (e.quartier||"") + " " + (e.description||"")).toLowerCase().includes(q)
   );
-  const roomsCount = id => roomsDe(id).length;
   l.sort((a,b) => {
-    if (tri === "prix-asc") return (a.prix ?? 9999) - (b.prix ?? 9999) || (a.date + a.heure).localeCompare(b.date + b.heure);
-    if (tri === "prix-desc") return (b.prix ?? -1) - (a.prix ?? -1) || (a.date + a.heure).localeCompare(b.date + b.heure);
-    if (tri === "popularite") return roomsCount(b.id) - roomsCount(a.id) || (a.date + a.heure).localeCompare(b.date + b.heure);
+    if (tri === "prix-asc") return (a.prix ?? 9999) - (b.prix ?? 9999) || (a.date + (a.heure||"")).localeCompare(b.date + (b.heure||""));
+    if (tri === "prix-desc") return (b.prix ?? -1) - (a.prix ?? -1) || (a.date + (a.heure||"")).localeCompare(b.date + (b.heure||""));
+    if (tri === "popularite") return roomsDe(b.id).length - roomsDe(a.id).length || (a.date + (a.heure||"")).localeCompare(b.date + (b.heure||""));
     return (a.date + (a.heure||"")).localeCompare(b.date + (b.heure||""));
   });
-  return { liste: l, tri };
+  return l;
 }
 
 function rListe() {
-  const { liste: l } = filtrerListe();
+  const l = filtrerListe();
   $("#compteur").textContent = `${l.length} résultat${l.length>1?"s":""}`;
   const filtresActifs = cat !== "Tout" || jourSel || rapide || $("#gratuit").checked || $("#quartier").value || $("#q").value;
   $("#resetFiltres").hidden = !filtresActifs;
@@ -502,7 +642,6 @@ function ouvrirEv(id, fromHash) {
   const av = S.avis.filter(x => x.evId === id).slice().reverse();
   const moyenne = noteMoy(id);
   const fav = estFavori(id);
-  const url = location.href.split("#")[0] + "#/ev/" + id;
   ouvrir(`${affiche(e)}<div class="pad">
     <h2>${esc(e.titre)}</h2>
     <p class="meta">${quand(e)}${e.fin && e.fin !== e.date ? " – jusqu’au " + jour(e.fin) : ""}</p>
@@ -532,7 +671,7 @@ function ouvrirEv(id, fromHash) {
       <button class="btn">Publier mon avis</button>
     </form>
   </div>`, { hash: fromHash ? null : "ev/" + id });
-  if (fromHash) { currentHash = "ev/" + id; }
+  if (fromHash) currentHash = "ev/" + id;
 }
 
 /* ============ 7. FENÊTRE ROOM ============ */
@@ -574,9 +713,8 @@ function ouvrirRoom(id, fromHash) {
          <form data-form="msg" data-id="${id}" class="ligne"><input name="texte" required maxlength="300" placeholder="Écrire un message"><button class="btn">Envoyer</button></form>`
       : `<p class="vide">Rejoins la room pour lire et écrire dans la discussion.</p>`}
   </div>`, { hash: fromHash ? null : "room/" + id });
-  if (fromHash) { currentHash = "room/" + id; }
-  const chat = $("#chat");
-  if (chat) chat.scrollTop = chat.scrollHeight;
+  if (fromHash) currentHash = "room/" + id;
+  const chat = $("#chat"); if (chat) chat.scrollTop = chat.scrollHeight;
 }
 
 function rMesRooms() {
@@ -601,7 +739,7 @@ function rMesRooms() {
       </div>`;
 }
 
-/* ============ 8. NAVIGATION & RENDU GLOBAL ============ */
+/* ============ 8. NAVIGATION & RENDU ============ */
 function vue(v) {
   document.querySelectorAll("main section").forEach(s => s.hidden = s.id !== v);
   document.querySelectorAll("nav [data-vue]").forEach(b => b.classList.toggle("on", b.dataset.vue === v));
@@ -611,14 +749,20 @@ function vue(v) {
 }
 
 function render() {
-  rStats();
-  rFiltres();
-  rListe();
-  rFavoris();
-  rMesRooms();
-  $("#auj").textContent = new Date().toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"});
-  $("#moi").textContent = S.pseudo ? "👤 " + S.pseudo : "Mon pseudo";
-  $("#themeBtn").textContent = S.theme === "dark" ? "☀️" : "🌙";
+  try {
+    afficherSource();
+    rStats();
+    rFiltres();
+    rListe();
+    rFavoris();
+    rMesRooms();
+    $("#auj").textContent = new Date().toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"});
+    $("#moi").textContent = S.pseudo ? "👤 " + S.pseudo : "Mon pseudo";
+    $("#themeBtn").textContent = S.theme === "dark" ? "☀️" : "🌙";
+  } catch(err) {
+    console.error("[LifeExplorer] Erreur de rendu :", err);
+    toast("Erreur d'affichage — ouvre la console (F12) pour voir.");
+  }
 }
 
 /* ============ 9. ACTIONS ============ */
@@ -660,9 +804,7 @@ document.addEventListener("click", e => {
     save(); render();
     if (fen.open) ouvrirEv(id);
   }
-  else if (act === "partager") {
-    partager(location.href.split("#")[0] + "#/ev/" + id, ev(id).titre);
-  }
+  else if (act === "partager") partager(location.href.split("#")[0] + "#/ev/" + id, ev(id).titre);
   else if (act === "calendrier") telechargerIcs(ev(id));
   else if (act === "carte") {
     const x = ev(id);
@@ -672,8 +814,7 @@ document.addEventListener("click", e => {
   else if (act === "surprise") {
     const l = EVENEMENTS.filter(e => e.date >= iso(0));
     const pick = l[Math.floor(Math.random()*l.length)];
-    if (pick) ouvrirEv(pick.id);
-    else toast("Aucun événement à venir.");
+    if (pick) ouvrirEv(pick.id); else toast("Aucun événement à venir.");
   }
   else if (act === "rejoindre" && moi()) {
     const r = S.rooms.find(x => x.id === id);
@@ -688,11 +829,8 @@ document.addEventListener("click", e => {
     if (r) {
       const i = r.participants.indexOf(S.pseudo);
       if (i >= 0) {
-        r.participants.splice(i,1); save(); render();
-        fen.close();
-        toast("Tu as quitté la room", { action: "Annuler", onAction: () => {
-          r.participants.push(S.pseudo); save(); render(); ouvrirRoom(id);
-        }});
+        r.participants.splice(i,1); save(); render(); fen.close();
+        toast("Tu as quitté la room", { action:"Annuler", onAction:()=>{ r.participants.push(S.pseudo); save(); render(); ouvrirRoom(id); }});
       }
     }
   }
@@ -723,7 +861,7 @@ document.addEventListener("click", e => {
   else if (act === "reset-data") {
     if (confirm("Effacer toutes tes données locales (pseudo, rooms, avis, favoris) ?")) {
       localStorage.removeItem(CLE);
-      S = { pseudo:"", avis:[], favoris:[], theme:S.theme, rooms:[...S.rooms] };
+      S = { pseudo:"", avis:[], favoris:[], theme:S.theme, rooms: SAMPLE_ROOMS.slice() };
       render(); fen.close();
       toast("Données locales réinitialisées");
     }
@@ -740,13 +878,11 @@ document.addEventListener("submit", async e => {
   if (f === "avis") {
     const file = d.get("photo");
     S.avis.push({ id:uid(), evId:id, auteur:S.pseudo, note:+d.get("note"), texte:d.get("texte"), photo:(file && file.size) ? await photo(file) : "" });
-    save(); render();
-    ouvrirEv(id);
+    save(); render(); ouvrirEv(id);
     toast("Merci pour ton avis ⭐");
   } else if (f === "room") {
     const r = { id:uid(), evId:id, nom:d.get("nom"), rdv:d.get("rdv"), orga:S.pseudo, max:Math.min(MAX_ROOM, +d.get("max") || MAX_ROOM), participants:[S.pseudo], messages:[] };
-    S.rooms.push(r); save(); render();
-    ouvrirRoom(r.id);
+    S.rooms.push(r); save(); render(); ouvrirRoom(r.id);
     confetti();
     toast("Room créée 🎉 Partage le lien pour inviter !");
   } else if (f === "msg") {
@@ -757,25 +893,20 @@ document.addEventListener("submit", async e => {
 
 document.addEventListener("keydown", e => {
   if (e.key === "Enter" && e.target.matches("[role=button]") && !e.target.closest("form")) e.target.click();
-  if (e.key === "/" && !/input|textarea|select/i.test(e.target.tagName) && !fen.open) {
-    e.preventDefault(); $("#q").focus();
-  }
-  if (e.key === "Escape" && fen.open) { /* dialog gère déjà */ }
+  if (e.key === "/" && !/input|textarea|select/i.test(e.target.tagName) && !fen.open) { e.preventDefault(); $("#q").focus(); }
 });
 
-/* Filtres live */
 let debounce;
 $("#q").oninput = () => { clearTimeout(debounce); debounce = setTimeout(rListe, 120); };
 $("#gratuit").onchange = rListe;
 $("#quartier").onchange = rListe;
 $("#tri").onchange = rListe;
 
-/* Scroll-to-top */
 window.addEventListener("scroll", () => {
   document.querySelector(".gotop").classList.toggle("show", window.scrollY > 500);
 }, { passive:true });
 
-/* ============ 10. AIDE / ONBOARDING ============ */
+/* ============ 10. AIDE ============ */
 function intro(force) {
   if (!force && localStorage.getItem(CLE + "-seen")) return;
   ouvrir(`<div class="intro">
@@ -786,9 +917,9 @@ function intro(force) {
       <li><span>❤️</span><div><b>Mets en favori</b> ceux qui te tentent : retrouve-les dans l’onglet <b>Favoris</b>.</div></li>
       <li><span>👥</span><div><b>Ouvre une room</b> pour proposer un rendez-vous à plusieurs (4 personnes max) et discuter.</div></li>
       <li><span>⭐</span><div><b>Laisse un avis</b> et une photo après l’événement.</div></li>
-      <li><span>📤</span><div><b>Partage</b> un événement ou une room via le bouton prévu, ou <b>ajoute-le à ton calendrier</b>.</div></li>
+      <li><span>📤</span><div><b>Partage</b> un événement ou une room, ou <b>ajoute-le à ton calendrier</b>.</div></li>
     </ul>
-    <p class="meta">Astuce : appuie sur <kbd>/</kbd> pour aller à la recherche, <kbd>Échap</kbd> ferme une fenêtre. Le bouton 🌙 bascule le thème.</p>
+    <p class="meta">Astuce : appuie sur <kbd>/</kbd> pour la recherche. <kbd>Échap</kbd> ferme une fenêtre. 🌙 = thème.</p>
     <button class="btn" data-act="intro-ok">C’est parti !</button>
   </div>`);
 }
@@ -814,7 +945,13 @@ function importer() {
       try {
         const d = JSON.parse(r.result);
         if (!d || typeof d !== "object") throw new Error();
-        S = { ...S, ...d, favoris: d.favoris || [], avis: d.avis || [], rooms: d.rooms || S.rooms };
+        S = {
+          pseudo: typeof d.pseudo === "string" ? d.pseudo : S.pseudo,
+          avis: Array.isArray(d.avis) ? d.avis : S.avis,
+          favoris: Array.isArray(d.favoris) ? d.favoris : S.favoris,
+          rooms: Array.isArray(d.rooms) ? d.rooms : S.rooms,
+          theme: d.theme === "dark" ? "dark" : S.theme
+        };
         save(); render();
         toast("Données restaurées ✅");
       } catch(e) { toast("Fichier invalide"); }
@@ -824,16 +961,41 @@ function importer() {
   input.click();
 }
 
-/* ============ 12. INITIALISATION ============ */
-fetch("evenements.json").then(r => r.ok ? r.json() : [])
-  .then(d => { if (Array.isArray(d) && d.length) EVENEMENTS = d; })
-  .catch(() => {})
+/* ============ 12. CHARGEMENT DES ÉVÉNEMENTS ============ */
+function afficherListe(d) {
+  /* Accepte : tableau direct, ou objet {events: [...]}, {data: [...]}, {results: [...]}, {items: [...]} */
+  if (Array.isArray(d)) return d;
+  if (d && typeof d === "object") {
+    for (const k of ["events","evenements","événements","data","results","items","records"]) {
+      if (Array.isArray(d[k])) return d[k];
+    }
+  }
+  return null;
+}
+
+fetch("evenements.json", { cache: "no-store" })
+  .then(r => {
+    if (!r.ok) throw new Error("HTTP " + r.status + " (fichier absent ou inaccessible)");
+    return r.json();
+  })
+  .then(raw => {
+    const arr = afficherListe(raw);
+    if (!arr || !arr.length) throw new Error("Structure ou contenu inattendu");
+    const normalises = arr.map(normaliserEvenement).filter(Boolean);
+    if (!normalises.length) throw new Error("Aucun événement exploitable après normalisation");
+    EVENEMENTS = normalises;
+    sourceInfo = { chargée: true, nb: normalises.length, message: "" };
+    console.log("[LifeExplorer] " + normalises.length + " événements chargés depuis evenements.json");
+  })
+  .catch(err => {
+    console.warn("[LifeExplorer] Chargement d'evenements.json impossible :", err.message);
+    console.warn("[LifeExplorer] Affichage des événements d'exemple à la place.");
+    sourceInfo = { chargée: false, nb: 0, message: err.message };
+  })
   .finally(() => {
     render();
-    /* Restaure une vue profonde (#/ev/xxx ou #/room/xxx) */
     const m = location.hash.match(/^#\/(ev|room)\/([\w-]+)$/);
-    if (m) { if (m[1] === "ev") ouvrirEv(m[2]); else ouvrirRoom(m[2]); }
-    /* Aide au premier lancement */
+    if (m) { if (m[1] === "ev") ouvrirEv(m[2], true); else ouvrirRoom(m[2], true); }
     intro(false);
   });
 </script>
