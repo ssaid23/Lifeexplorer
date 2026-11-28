@@ -14,144 +14,165 @@
   Pour tester : double-clique sur ce fichier. Pour modifier : ouvre-le avec Visual Studio Code, enregistre, recharge la page.
 -->
 <style>
-:root{
-  --ink:#1A1033; --bg:#FBF9FF; --soft:#EFE9FF;
-  --rose:#FF3D8B; --violet:#7B3FE4; --soleil:#FF8A1F; --citron:#FFD23F; --menthe:#14C8A8; --ciel:#2D9CFF;
-  --titre:'Bricolage Grotesque',Georgia,serif; --texte:'Figtree',system-ui,sans-serif;
-}
+:root{--bg:#F2F0FA;--side:#fff;--panel:#fff;--line:#E3DEF3;--txt:#1A1033;--mut:#6A6190;--ink:var(--txt);--soft:#EEE9FB;
+--rose:#FF3D6E;--violet:#7B5CFF;--soleil:#FF8A1F;--citron:#FFD23F;--menthe:#14C8A8;--ciel:#2D9CFF;
+--titre:'Bricolage Grotesque',Georgia,serif;--texte:'Figtree',system-ui,sans-serif}
+body.dark{--bg:#0F111C;--side:#141726;--panel:#1A1E2E;--line:#262B40;--txt:#F2F0FF;--mut:#9A9CB8;--soft:#232840}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--texte)}
-h1,h2,h3,.logo{font-family:var(--titre);line-height:1.05;margin:0}
-header{position:sticky;top:0;z-index:5;background:rgba(251,249,255,.94);border-bottom:2px solid var(--ink)}
-.bar{max-width:1140px;margin:auto;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-size:1.5rem;font-weight:600}
-.logo svg{width:44px;height:44px}
-.logo b{font-weight:800;color:var(--violet)}
-nav{display:flex;gap:8px;flex-wrap:wrap}
-nav button{font:inherit;font-weight:700;background:#fff;border:2px solid var(--ink);padding:7px 16px;border-radius:99px;cursor:pointer;color:var(--ink)}
-nav button.on{background:var(--ink);color:#fff}
-main{max-width:1140px;margin:auto;padding:0 20px 60px}
-.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:center;padding:40px 0 16px}
-.date-chip{display:inline-block;margin:0 0 14px;background:var(--citron);border:2px solid var(--ink);border-radius:99px;padding:4px 14px;font-weight:700;text-transform:capitalize}
-.hero h1{font-size:clamp(2.6rem,7vw,5rem);font-weight:800}
-.hero p{max-width:46ch;font-size:1.15rem}
-.formes{position:relative;height:260px}
-.formes i{position:absolute;display:block}
-.f1{width:150px;height:150px;border-radius:50%;background:var(--rose);border:2px solid var(--ink);right:90px;top:10px}
-.f2{width:170px;height:85px;border-radius:170px 170px 0 0;background:var(--soleil);border:2px solid var(--ink);right:0;bottom:30px}
-.f3{width:110px;height:110px;background:var(--citron);left:20px;bottom:10px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
-.f4{width:140px;height:56px;border-radius:99px;background:var(--menthe);border:2px solid var(--ink);left:40px;top:30px;transform:rotate(-18deg)}
-@media(max-width:760px){.hero{grid-template-columns:1fr}.formes{height:110px}.f1{width:80px;height:80px;right:60px;top:0}.f2{width:100px;height:50px;border-radius:100px 100px 0 0;bottom:0}.f3{width:64px;height:64px;left:auto;right:150px;bottom:0}.f4{width:90px;height:36px;left:0;top:20px}}
-input,select,textarea{font:inherit;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:inherit;width:100%}
-.filtres{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
-.filtres input[type=search]{width:250px}
-.filtres label{display:flex;gap:6px;align-items:center;font-weight:700;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:5px 14px;cursor:pointer}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 var(--texte)}
+h1,h2,h3,.logo{font-family:var(--titre);line-height:1.1;margin:0}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+.col{min-width:0}
+.side{position:sticky;top:0;height:100vh;background:var(--side);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:26px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--txt);font-size:1.35rem;font-weight:600}
+.logo svg{width:42px;height:42px;flex:none}
+.logo b{font-weight:800;color:var(--rose)}
+.menu{display:flex;flex-direction:column;gap:4px}
+.menu button{font:inherit;font-weight:600;text-align:left;background:none;border:0;color:var(--mut);padding:11px 14px;border-radius:12px;cursor:pointer}
+.menu button:hover,.menu button.on{background:var(--soft);color:var(--txt)}
+.theme{margin-top:auto;display:flex;align-items:center;justify-content:space-between;color:var(--mut);font-weight:600}
+.sw{border:0;border-radius:99px;background:var(--violet);color:#fff;width:54px;height:28px;cursor:pointer}
+.top{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:16px;padding:14px 28px;background:var(--bg)}
+.top input{flex:1;max-width:420px;border-radius:99px;padding:11px 18px}
+.liens{display:flex;gap:6px;margin-left:auto}
+.liens button{font:inherit;font-weight:600;background:none;border:0;color:var(--mut);padding:8px 12px;border-radius:99px;cursor:pointer}
+.liens button:hover{color:var(--txt);background:var(--soft)}
+.avatar{width:42px;height:42px;border-radius:50%;border:2px solid var(--rose);background:var(--soft);font-size:1.3rem;cursor:pointer}
+main{padding:0 28px 60px;max-width:1280px}
+.entete{padding:8px 0 0}
+.entete h1{font-size:clamp(2rem,4vw,2.8rem);font-weight:800}
+.date-chip{display:inline-block;margin:0 0 8px;background:var(--rose);color:#fff;border-radius:99px;padding:3px 14px;font-weight:700;font-size:.9rem;text-transform:capitalize}
+.bloc-t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:32px 0 14px}
+.st{font-size:1.25rem;font-weight:800}
+.sous{color:var(--mut);font-size:.9rem}
+.rail{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity}
+.rc{position:relative;flex:0 0 190px;height:250px;border-radius:16px;overflow:hidden;cursor:pointer;scroll-snap-align:start;background:var(--panel)}
+.rc .info,.carte .corps{color:#fff}
+.rc .info{position:absolute;inset:auto 0 0 0;padding:40px 12px 12px;background:linear-gradient(transparent,rgba(8,10,24,.92))}
+.rc h3{font-size:1rem}
+.rc small{display:block;opacity:.8;font-size:.8rem}
+.dbadge{position:absolute;right:10px;top:10px;z-index:2;background:rgba(15,17,28,.78);color:#fff;border-radius:99px;padding:3px 10px;font-size:.78rem;font-weight:800}
+.dbadge.auj{background:var(--rose)}
+.rc .add{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);opacity:0;z-index:2;padding:7px 16px}
+.rc:hover .add,.rc:focus-within .add{opacity:1}
+.pouls{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 14px;overflow-x:auto}
+.pouls svg{min-width:680px;width:100%;display:block}
+.pouls text{fill:var(--mut);font:600 12px var(--texte)}
+.pin{cursor:pointer}.pin circle{stroke:var(--panel);stroke-width:3}
+.duo{display:grid;grid-template-columns:2fr 1fr;gap:24px}
+.top2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.top2 .carte{aspect-ratio:16/10}
+.jour{display:flex;align-items:baseline;gap:10px;margin:30px 0 14px;font-size:1.15rem;text-transform:capitalize}
+.jour b{font-size:2.6rem;font-weight:800;color:var(--rose);line-height:.9}
+.jour small{font:600 1rem var(--texte);color:var(--mut)}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.carte{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;cursor:pointer;background:var(--panel);transition:transform .15s}
+.carte:hover{transform:translateY(-3px)}
+.aff{display:flex;flex-direction:column;justify-content:space-between;padding:16px;position:relative;overflow:hidden}
+.aff span{font-size:3rem;position:relative}
+.aff b{font:800 1.6rem/1.05 var(--titre);position:relative}
+.cut::before{content:"";position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.22);right:-18%;top:-12%}
+.carte .aff,.rc .aff{position:absolute;inset:0}
+.carte .aff b,.rc .aff b{display:none}
+.carte .aff span,.rc .aff span{font-size:3.4rem}
+dialog .aff{aspect-ratio:16/9}
+.carte .corps{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;background:linear-gradient(transparent 40%,rgba(8,10,24,.92))}
+.corps h3{font-size:1.05rem;margin-top:4px}
+.carte .meta{color:rgba(255,255,255,.8);margin:2px 0}
+.carte .fav{position:absolute;right:8px;top:8px;color:#fff;background:rgba(15,17,28,.55);border-radius:50%;width:36px;height:36px;padding:0}
+.stk{position:absolute;left:10px;top:10px;z-index:1;background:var(--citron);color:#1A1033;border-radius:99px;padding:2px 12px;font-weight:800;font-size:.85rem}
+.badge-cat{align-self:flex-start;border-radius:99px;padding:2px 9px;font-size:.78rem;font-weight:800;background:rgba(255,255,255,.2);color:#fff}
+.bas{display:flex;justify-content:space-between;align-items:center;margin:6px 0 0;font-weight:700}
+.bas span{background:rgba(255,255,255,.2);border-radius:99px;padding:0 10px;font-size:.82rem}
+.meta{color:var(--mut);margin:4px 0;font-size:.95rem}
+.tete{padding:20px 0 10px}.tete h2{font-size:2rem;font-weight:800}
+input,select,textarea{font:inherit;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--txt);width:100%}
+.filtres,.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.toolbar>*{max-width:210px}.toolbar select,.toolbar input{width:auto}
+.filtres label,.toolbar label{display:flex;gap:6px;align-items:center;font-weight:600;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:5px 14px;cursor:pointer}
 .filtres input[type=checkbox]{width:auto;accent-color:var(--rose)}
 #cats,#rapides,.jours{display:flex;gap:8px;flex-wrap:wrap}
 #rapides{margin:8px 0}
-.jours{flex-wrap:nowrap;overflow-x:auto;padding:4px 4px 10px}
-.puce{font:inherit;font-weight:700;border:2px solid var(--ink);background:#fff;border-radius:99px;padding:5px 14px;cursor:pointer;white-space:nowrap;color:var(--ink)}
-.puce.on{background:var(--c,var(--ink));color:var(--fg,#fff)}
-.pt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;border:2px solid var(--ink)}
-.jour{display:flex;align-items:baseline;gap:10px;margin:36px 0 16px;font-size:1.3rem;text-transform:capitalize}
-.jour b{font-size:3.4rem;font-weight:800;color:var(--violet);line-height:.9}
-.jour small{font:600 1.1rem var(--texte);opacity:.7}
-.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}
-.carte{position:relative;background:#fff;border:2px solid var(--ink);border-radius:20px;overflow:hidden;cursor:pointer;box-shadow:5px 5px 0 var(--ink);transition:transform .12s,box-shadow .12s}
-.carte:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
-.aff{aspect-ratio:3/4;display:flex;flex-direction:column;justify-content:space-between;padding:16px;position:relative;overflow:hidden;border-bottom:2px solid var(--ink)}
-.aff span{font-size:3rem;position:relative}
-.aff b{font:800 1.6rem/1.05 var(--titre);position:relative}
-.cut::before{content:"";position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.28);right:-18%;top:-12%}
-dialog .aff{aspect-ratio:16/9}
-.stk{position:absolute;left:12px;top:12px;background:var(--citron);border:2px solid var(--ink);border-radius:99px;padding:2px 12px;font-weight:800;transform:rotate(-4deg);z-index:1}
-.corps{padding:12px 14px}
-.corps h3{font-size:1.1rem}
-.meta{color:#4b3f6b;margin:4px 0;font-size:.95rem}
-.bas{display:flex;justify-content:space-between;align-items:center;margin:8px 0 0;font-weight:700}
-.bas b{color:var(--violet)}
-.bas span{background:var(--soft);border:2px solid var(--ink);border-radius:99px;padding:0 10px;font-size:.85rem}
-.tete{padding:36px 0 16px}
-.tete h2{font-size:2.4rem;font-weight:800}
-.btn{font:inherit;font-weight:800;background:var(--rose);color:#fff;border:2px solid var(--ink);border-radius:99px;padding:10px 22px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
-.btn.clair{background:#fff;color:var(--ink)}
+.jours{flex-wrap:nowrap;overflow-x:auto;padding:2px 2px 10px}
+.puce{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--txt);border-radius:99px;padding:6px 14px;cursor:pointer;white-space:nowrap}
+.puce.on{background:var(--c,var(--violet));color:var(--fg,#fff);border-color:transparent}
+.pt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.btn{font:inherit;font-weight:700;background:linear-gradient(135deg,var(--rose),var(--violet));color:#fff;border:0;border-radius:99px;padding:10px 20px;cursor:pointer}
+.btn.clair{background:var(--soft);color:var(--txt)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-dialog{border:2px solid var(--ink);border-radius:24px;padding:0;width:min(660px,94vw);max-height:90vh;overflow:auto;background:var(--bg)}
-dialog::backdrop{background:rgba(26,16,51,.6)}
-.x{position:absolute;right:12px;top:12px;border:2px solid var(--ink);background:#fff;border-radius:50%;width:38px;height:38px;cursor:pointer;z-index:2}
-.pad{padding:22px}
-.pad h2{font-size:2rem}
-.pad h3{margin:24px 0 10px;font-size:1.3rem}
+.fav{background:none;border:0;font-size:1.3rem;cursor:pointer;color:var(--rose)}
+dialog{border:1px solid var(--line);border-radius:22px;padding:0;width:min(660px,94vw);max-height:90vh;overflow:auto;background:var(--panel);color:var(--txt)}
+dialog::backdrop{background:rgba(8,10,24,.7)}
+.x{position:absolute;right:12px;top:12px;border:0;background:var(--panel);color:var(--txt);border-radius:50%;width:38px;height:38px;cursor:pointer;z-index:2}
+.pad{padding:22px}.pad h2{font-size:2rem}.pad h3{margin:24px 0 10px;font-size:1.25rem}
+.pad a{color:var(--violet)}
 form{display:grid;gap:12px;margin-top:16px}
-label{display:grid;gap:4px;font-weight:700}
+label{display:grid;gap:4px;font-weight:600}
 .ligne{grid-template-columns:1fr auto}
-.room{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:12px 14px;margin-bottom:10px}
-.room small{color:#4b3f6b}
-.room .n{font:800 1.4rem var(--titre);color:var(--rose)}
-.avis{border-top:2px dashed #cfc3f5;padding:10px 0}
-.avis img{max-width:100%;border-radius:12px;margin-top:6px;border:2px solid var(--ink)}
+.room{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.room small{color:var(--mut)}.room .n{font:800 1.3rem var(--titre);color:var(--rose)}
+.avis{border-top:1px solid var(--line);padding:10px 0}
+.avis img{max-width:100%;border-radius:12px;margin-top:6px}
 .avis span{color:var(--soleil)}
-.chat{background:var(--soft);border-radius:14px;padding:8px 14px;max-height:220px;overflow:auto}
-.vide{color:#4b3f6b}
-.pied{max-width:1140px;margin:0 auto;padding:0 20px 40px;color:#4b3f6b;font-size:.9rem}
-:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-
-/* --- LifeExplorer : améliorations UX --- */
-:root{color-scheme:light}
-body.dark{--ink:#f4efff;--bg:#171326;--soft:#29213d;background:var(--bg);color:var(--ink)}
-body.dark header,body.dark .carte,body.dark .room,body.dark input,body.dark select,body.dark textarea,
-body.dark nav button,body.dark .filtres label,body.dark .puce,body.dark dialog{background:#211a32;color:var(--ink)}
-body.dark .meta,body.dark .vide,body.dark .room small,body.dark .pied{color:#c7badf}
-body.dark .btn.clair{background:#211a32;color:var(--ink)}
-body.dark .corps{background:#211a32}
-.skip{position:absolute;left:-9999px;top:8px;background:#fff;color:#111;padding:10px;z-index:99}
-.skip:focus{left:8px}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.toolbar>*{max-width:220px}
-.toast{position:fixed;right:18px;bottom:18px;z-index:30;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;box-shadow:4px 4px 0 var(--rose);animation:toastIn .2s ease}
-@keyframes toastIn{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
-.carte{animation:rise .35s both}
-@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.carte:focus-visible{outline:4px solid var(--violet);outline-offset:4px}
-.squelette{height:310px;border-radius:20px;background:linear-gradient(90deg,var(--soft),#fff,var(--soft));background-size:200% 100%;animation:shimmer 1.2s infinite}
-@keyframes shimmer{to{background-position:-200% 0}}
-.badge-cat{display:inline-block;border:1px solid currentColor;border-radius:99px;padding:2px 9px;font-size:.8rem;font-weight:800}
-.fav{background:none;border:0;font-size:1.35rem;cursor:pointer}
-.actions-fiche{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-#carteMap{height:440px;border:2px solid var(--ink);border-radius:18px;margin:14px 0;z-index:1}
-.dialog-in{animation:dialogIn .18s ease}
-@keyframes dialogIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
 .avis-actions{display:flex;gap:10px;flex-wrap:wrap;font-size:.9rem}
 .avis-actions button{border:0;background:transparent;color:var(--violet);font:inherit;font-weight:700;cursor:pointer}
+.actions-fiche{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chat{background:var(--soft);border-radius:14px;padding:8px 14px;max-height:220px;overflow:auto}
 .msg-date{font-size:.75rem;opacity:.65}
-.hero-cta{display:flex;gap:8px;flex-wrap:wrap}
-@media(max-width:600px){.toolbar>*{max-width:none;flex:1 1 44%}.filtres input[type=search]{width:100%}#carteMap{height:330px}}
-
+.vide{color:var(--mut)}
+#carteMap{height:440px;border-radius:18px;margin:14px 0;z-index:1}
+.pied{padding:0 28px 40px;color:var(--mut);font-size:.9rem}
+.skip{position:absolute;left:-9999px;top:8px;background:#fff;color:#111;padding:10px;z-index:99}.skip:focus{left:8px}
+.toast{position:fixed;right:18px;bottom:18px;z-index:30;background:var(--txt);color:var(--bg);padding:12px 18px;border-radius:14px;animation:toastIn .2s ease}
+@keyframes toastIn{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.squelette{aspect-ratio:3/4;border-radius:16px;background:linear-gradient(90deg,var(--soft),var(--panel),var(--soft));background-size:200% 100%;animation:shimmer 1.2s infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+@media(max-width:1000px){.duo{grid-template-columns:1fr}}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;align-items:center;gap:12px;padding:10px 14px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.menu{flex-direction:row}.menu button{white-space:nowrap}.theme{margin:0 0 0 auto}.theme span,.liens{display:none}main{padding:0 16px 50px}.top{padding:10px 16px}}
+@media(max-width:600px){.toolbar>*{max-width:none;flex:1 1 44%}#carteMap{height:330px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
-<header><div class="bar">
-  <a class="logo" href="#" aria-label="LifeExplorer"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF3D8B"/><stop offset="1" stop-color="#FF8A1F"/></linearGradient></defs><circle cx="24" cy="24" r="22" fill="url(#lg)" stroke="#1A1033" stroke-width="2"/><circle cx="24" cy="24" r="17.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="2 3"/><path d="M24 8v5M24 13l4 11 5 14h-4.5c-1-4-2.5-6-4.5-6s-3.5 2-4.5 6H15l5-14z" fill="#fff"/><path d="M20.6 24h6.8M18.4 30h11.2" stroke="#FF3D8B" stroke-width="1.6"/></svg><span><b>Life</b>Explorer</span></a>
-  <nav>
-    <button data-vue="evenements" class="on">Événements</button>
-    <button data-vue="rooms">Mes rooms</button>
-    <button data-act="pseudo" id="moi">Mon pseudo</button><button data-act="theme" id="themeBtn" aria-label="Changer le thème">☾</button>
+<div class="app">
+<aside class="side">
+  <a class="logo" href="#" aria-label="LifeExplorer"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF3D8B"/><stop offset="1" stop-color="#FF8A1F"/></linearGradient></defs><circle cx="24" cy="24" r="22" fill="url(#lg)" stroke="none"/><circle cx="24" cy="24" r="17.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="2 3"/><path d="M24 8v5M24 13l4 11 5 14h-4.5c-1-4-2.5-6-4.5-6s-3.5 2-4.5 6H15l5-14z" fill="#fff"/><path d="M20.6 24h6.8M18.4 30h11.2" stroke="#FF3D8B" stroke-width="1.6"/></svg><span><b>Life</b>Explorer</span></a>
+  <nav class="menu" aria-label="Navigation">
+    <button data-vue="evenements" class="on">▦ Découvrir</button>
+    <button data-act="rapide" data-v="auj">☀ Aujourd’hui</button>
+    <button data-act="favoris">♥ Mes favoris</button>
+    <button data-vue="rooms">💬 Mes rooms</button>
+    <button data-act="map">⌖ Carte</button>
+    <button data-act="pseudo" id="moi">Mon profil</button>
   </nav>
-</div></header>
+  <div class="theme"><span>Thème</span><button class="sw" data-act="theme" id="themeBtn" aria-label="Changer le thème">☾</button></div>
+</aside>
+<div class="col">
+<header class="top">
+  <input id="q" type="search" placeholder="Chercher un événement, un lieu, un quartier" aria-label="Rechercher">
+  <nav class="liens"><button data-act="rapide" data-v="dem">Demain</button><button data-act="rapide" data-v="we">Ce week-end</button><button data-act="export-filtres">Exporter .ics</button></nav>
+  <button class="avatar" id="avatar" data-act="profil" aria-label="Mon profil">🧭</button>
+</header>
 <main id="contenu">
   <section id="evenements">
-    <div class="hero"><div><p class="date-chip" id="auj"></p><h1>Que faire à Paris ?</h1>
-      <p>Les événements de la ville, jour par jour. Choisis-en un, ouvre une room et pars à plusieurs.</p><div class="hero-cta"><button class="btn" data-act="ce-soir">Voir les événements</button><button class="btn clair" data-act="profil">Mon profil</button></div></div>
-      <div class="formes" aria-hidden="true"><i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i></div></div>
+    <div class="entete"><p class="date-chip" id="auj"></p><h1>Que faire à Paris ?</h1></div>
+    <div class="bloc-t"><h2 class="st">Bientôt près de toi</h2></div>
+    <div class="rail" id="rail"></div>
+    <div class="bloc-t"><h2 class="st">Le pouls de Paris</h2><span class="sous">Événements par jour, sur 14 jours</span></div>
+    <div class="pouls" id="pouls"></div>
+    <div class="duo">
+      <div><div class="bloc-t"><h2 class="st">Les plus attendus</h2></div><div class="top2" id="top2"></div></div>
+      <div><div class="bloc-t"><h2 class="st">Rooms ouvertes</h2></div><div id="panelRooms"></div></div>
+    </div>
+    <div class="bloc-t" id="agenda"><h2 class="st">Tout l’agenda, jour par jour</h2></div>
     <div id="rapides"></div>
     <div class="jours" id="jours"></div>
     <div class="toolbar"><select id="tri" aria-label="Trier les événements"><option value="date">Trier : date</option><option value="prix">Prix croissant</option><option value="titre">Nom A–Z</option><option value="rooms">Popularité des rooms</option></select><select id="quartier" aria-label="Filtrer par quartier"><option value="">Tous les quartiers</option></select><label>Prix max <input id="prixMax" type="number" min="0" placeholder="€" style="width:90px"></label><button class="btn clair" data-act="favoris">♥ Mes favoris</button><button class="btn clair" data-act="map">Carte</button><button class="btn clair" data-act="export-filtres">Exporter .ics</button></div>
     <div class="filtres">
-      <input id="q" type="search" placeholder="Événement, lieu ou quartier" aria-label="Rechercher">
       <div id="cats"></div>
       <label><input type="checkbox" id="gratuit"> Gratuit seulement</label>
     </div>
@@ -163,6 +184,7 @@ body.dark .corps{background:#211a32}
   </section>
 </main>
 <footer class="pied">Événements : Que faire à Paris, Ville de Paris (opendata.paris.fr). Mise à jour chaque nuit.</footer>
+</div></div>
 <dialog id="fen"></dialog>
 
 <script>
@@ -375,14 +397,14 @@ document.addEventListener("submit", async e => {
 });
 
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("[role=button]")) e.target.click(); });
-$("#q").oninput = rListe;
-$("#gratuit").onchange = rListe;
+$("#q").oninput = () => rListe();
+$("#gratuit").onchange = () => rListe();
 const CACHE_EVENTS="lifeexplorer-events-cache-v1", CACHE_TTL=6*60*60*1000;
 const validerEvenements = d => {
   if(!Array.isArray(d)) throw new Error("Le fichier événements doit contenir un tableau JSON.");
   return d.filter(e=>e&&typeof e==="object"&&typeof e.id==="string"&&typeof e.titre==="string"&&e.titre.trim()&&safeDate(e.date))
     .map(e=>({...e,id:String(e.id),titre:String(e.titre).slice(0,180),categorie:String(e.categorie||"Autres"),date:e.date,
-      heure:/^([01]\\d|2[0-3]):[0-5]\\d$/.test(String(e.heure||""))?e.heure:"",lieu:String(e.lieu||""),adresse:String(e.adresse||""),
+      heure:/^([01]\d|2[0-3]):[0-5]\d$/.test(String(e.heure||""))?e.heure:"",lieu:String(e.lieu||""),adresse:String(e.adresse||""),
       quartier:String(e.quartier||""),description:String(e.description||""),prix:e.prix===""||e.prix==null?null:(Number.isFinite(+e.prix)?+e.prix:null),
       emoji:String(e.emoji||"🎉"),affiche:typeof e.affiche==="string"?e.affiche:"",lien:typeof e.lien==="string"?e.lien:""}));
 };
@@ -390,7 +412,7 @@ try{const cached=JSON.parse(localStorage.getItem(CACHE_EVENTS)||"null");if(cache
 fetch("evenements.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("evenements.json : HTTP "+r.status);return r.json();})
   .then(data=>{const clean=validerEvenements(data);if(clean.length){EVENEMENTS=clean;try{localStorage.setItem(CACHE_EVENTS,JSON.stringify({time:Date.now(),data:clean}));}catch(err){console.warn("Cache événements non enregistré :",err);}}else console.warn("Import JSON valide mais sans événement exploitable.");})
   .catch(err=>console.warn("Import evenements.json impossible ; conservation des dernières données disponibles :",err))
-  .finally(render);
+  .finally(() => render());
 
 /* ============ 7. AMÉLIORATIONS ============ */
 let afficherFavoris=false, carteActive=false, mapInstance=null, toastTimer=null;
@@ -467,7 +489,7 @@ formRoom=function(id){if(!moi())return;ouvrir(`<div class="pad"><h2>Créer une r
 const submitOriginalHandler = null;
 const originalSubmitRoom= S.rooms;
 /* Initialisation thème et état d'import */
-if(localStorage.getItem("lifeexplorer-theme")==="dark"){document.body.classList.add("dark");$("#themeBtn").textContent="☀";}
+if(localStorage.getItem("lifeexplorer-theme")!=="light"){document.body.classList.add("dark");$("#themeBtn").textContent="☀";}
 $("#liste").innerHTML='<div class="grille"><div class="squelette"></div><div class="squelette"></div><div class="squelette"></div></div>';
 /* URL partageable : filtre de catégorie et événement. */
 const paramsURL=new URLSearchParams(location.search);
@@ -476,6 +498,40 @@ if(paramsURL.has("date")&&safeDate(paramsURL.get("date")))jourSel=paramsURL.get(
 if(paramsURL.has("event")){const wanted=paramsURL.get("event");setTimeout(()=>{if(EVENEMENTS.some(x=>x.id===wanted))ouvrirEv(wanted);},500);}
 /* Validation légère et journalisation du flux JSON. */
 
+
+/* ============ 8. TABLEAU DE BORD : à venir, pouls de Paris, plus attendus, rooms ============ */
+const badgeJour = d => d === iso(0) ? "Aujourd’hui" : new Date(d + "T12:00").toLocaleDateString("fr-FR", {day:"numeric", month:"short"});
+const aVenir = () => EVENEMENTS.filter(e => e.date >= iso(0)).sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure));
+
+function rRail() {
+  $("#rail").innerHTML = aVenir().slice(0, 10).map(e => `<article class="rc" data-act="ev" data-id="${esc(e.id)}" tabindex="0" role="button" aria-label="Voir ${esc(e.titre)}">${affiche(e)}<span class="dbadge${e.date === iso(0) ? " auj" : ""}">${badgeJour(e.date)}</span><button class="btn add" data-act="ics-one" data-id="${esc(e.id)}">+ Agenda</button><div class="info"><h3>${esc(e.titre)}</h3><small>${esc(e.lieu)}</small><small>${e.heure ? e.heure + " · " : ""}${prix(e.prix)}</small></div></article>`).join("") || `<p class="vide">Aucun événement à venir pour l’instant.</p>`;
+}
+
+function rPouls() {
+  const jours = Array.from({length: 14}, (_, i) => iso(i)), n = d => EVENEMENTS.filter(e => e.date === d).length;
+  const max = Math.max(1, ...jours.map(n)), W = 1000, H = 190, dx = W / jours.length;
+  const pts = jours.map((d, i) => [dx * (i + .5), 140 - (n(d) / max) * 100]);
+  let path = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], m = (x0 + x1) / 2; path += ` C${m} ${y0} ${m} ${y1} ${x1} ${y1}`; }
+  const pins = jours.map((d, i) => { const c = n(d); if (!c) return ""; const [bg] = coul(EVENEMENTS.find(e => e.date === d));
+    return `<g class="pin" data-act="jour" data-v="${d}" tabindex="0" role="button" aria-label="${c} événements le ${jour(d)}"><circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="${12 + Math.min(c, 30) / 3}" fill="${bg}"/><text x="${pts[i][0]}" y="${pts[i][1] + 4}" text-anchor="middle" style="fill:#fff;font-weight:800">${c > 99 ? "99+" : c}</text></g>`; }).join("");
+  const axes = jours.map((d, i) => `<text x="${pts[i][0]}" y="${H - 8}" text-anchor="middle">${court(d)}</text>`).join("");
+  $("#pouls").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Nombre d’événements par jour sur 14 jours"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#FF3D6E"/><stop offset=".5" stop-color="#7B5CFF"/><stop offset="1" stop-color="#14C8A8"/></linearGradient></defs><path d="${path}" fill="none" stroke="url(#pg)" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round"/>${pins}${axes}</svg>`;
+}
+
+function rTop() {
+  $("#top2").innerHTML = aVenir().sort((a, b) => roomsDe(b.id).length - roomsDe(a.id).length).slice(0, 2).map(carte).join("");
+  $("#panelRooms").innerHTML = S.rooms.slice(-4).reverse().map(r => `<div class="room"><div><b>${esc(r.nom)}</b><br><small>${esc(ev(r.evId).titre)} · ${badgeJour(ev(r.evId).date)}</small></div><span class="n">${r.participants.length}/${r.max}</span><button class="btn clair" data-act="room" data-id="${r.id}">Ouvrir</button></div>`).join("") || `<p class="vide">Aucune room pour l’instant. Ouvre un événement pour en créer une.</p>`;
+}
+
+const renderBase = render;
+render = function () { renderBase(); rRail(); rPouls(); rTop(); $("#avatar").textContent = (S.profil && S.profil.avatar) || "🧭"; };
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  if (["favoris", "map", "rapide", "jour", "export-filtres"].includes(b.dataset.act) && $("#evenements").hidden) vue("evenements");
+  if (b.closest(".pin")) $("#agenda").scrollIntoView({behavior: "smooth"});
+});
 </script>
 </body>
 </html>
