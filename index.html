@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LifeExplorer</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='22' fill='%23FF3D8B'/%3E%3Cpath d='M24 8v5M24 13l4 11 5 14h-4.5c-1-4-2.5-6-4.5-6s-3.5 2-4.5 6H15l5-14z' fill='white'/%3E%3C/svg%3E">
 <!--
   GUIDE DÉBUTANT : où modifier
   1. Couleurs et polices : le bloc ":root" ci-dessous.
@@ -14,72 +15,92 @@
 -->
 <style>
 :root{
-  --papier:#F5F6FA; --encre:#16162A; --seine:#2B50E6; --tulipe:#FF4F7B; --voile:#E4E7F2; --blanc:#fff;
-  --titre:'Bricolage Grotesque',Georgia,serif; --texte:'DM Sans',system-ui,sans-serif;
+  --ink:#1A1033; --bg:#FBF9FF; --soft:#EFE9FF;
+  --rose:#FF3D8B; --violet:#7B3FE4; --soleil:#FF8A1F; --citron:#FFD23F; --menthe:#14C8A8; --ciel:#2D9CFF;
+  --titre:'Bricolage Grotesque',Georgia,serif; --texte:'Figtree',system-ui,sans-serif;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--papier);color:var(--encre);font:16px/1.55 var(--texte)}
-h1,h2,h3,.logo{font-family:var(--titre);line-height:1.1;margin:0}
-header{background:var(--blanc);border-bottom:1px solid var(--voile);position:sticky;top:0;z-index:5}
-.bar{max-width:1100px;margin:auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.logo{font-weight:800;font-size:1.5rem;color:var(--seine);text-decoration:none}
-nav{display:flex;gap:6px;flex-wrap:wrap}
-nav button{font:inherit;font-weight:500;background:none;border:0;padding:8px 14px;border-radius:99px;cursor:pointer;color:var(--encre)}
-nav button.on{background:var(--encre);color:var(--blanc)}
-main{max-width:1100px;margin:auto;padding:0 20px 60px}
-.hero{padding:44px 0 20px}
-.hero h1{font-size:clamp(2.2rem,6vw,4.2rem);font-weight:800;max-width:15ch}
-.hero p{max-width:52ch;font-size:1.1rem;color:#4a4a63}
-input,select,textarea{font:inherit;padding:10px 12px;border:1px solid #c9cde0;border-radius:10px;background:#fff;color:inherit;width:100%}
-.filtres{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0 14px}
-.filtres input[type=search]{width:260px}
-.filtres label{display:flex;gap:6px;align-items:center}
-.filtres input[type=checkbox]{width:auto}
-#cats,.jours{display:flex;gap:8px;flex-wrap:wrap}
-.jours{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}
-.puce{font:inherit;border:1px solid #c9cde0;background:#fff;border-radius:99px;padding:6px 14px;cursor:pointer;white-space:nowrap}
-.puce.on{background:var(--seine);border-color:var(--seine);color:#fff}
-.jour{font-size:1.5rem;margin:32px 0 14px;text-transform:capitalize}
-.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px}
-.carte{background:#fff;border:1px solid var(--voile);border-radius:18px;overflow:hidden;cursor:pointer}
-.carte:hover{border-color:var(--seine)}
-.aff{aspect-ratio:3/4;display:flex;flex-direction:column;justify-content:space-between;padding:16px;color:#fff}
-.aff span{font-size:3rem}
-.aff b{font:800 1.5rem/1.1 var(--titre)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--texte)}
+h1,h2,h3,.logo{font-family:var(--titre);line-height:1.05;margin:0}
+header{position:sticky;top:0;z-index:5;background:rgba(251,249,255,.94);border-bottom:2px solid var(--ink)}
+.bar{max-width:1140px;margin:auto;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-size:1.5rem;font-weight:600}
+.logo svg{width:44px;height:44px}
+.logo b{font-weight:800;color:var(--violet)}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button{font:inherit;font-weight:700;background:#fff;border:2px solid var(--ink);padding:7px 16px;border-radius:99px;cursor:pointer;color:var(--ink)}
+nav button.on{background:var(--ink);color:#fff}
+main{max-width:1140px;margin:auto;padding:0 20px 60px}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:center;padding:40px 0 16px}
+.date-chip{display:inline-block;margin:0 0 14px;background:var(--citron);border:2px solid var(--ink);border-radius:99px;padding:4px 14px;font-weight:700;text-transform:capitalize}
+.hero h1{font-size:clamp(2.6rem,7vw,5rem);font-weight:800}
+.hero p{max-width:46ch;font-size:1.15rem}
+.formes{position:relative;height:260px}
+.formes i{position:absolute;display:block}
+.f1{width:150px;height:150px;border-radius:50%;background:var(--rose);border:2px solid var(--ink);right:90px;top:10px}
+.f2{width:170px;height:85px;border-radius:170px 170px 0 0;background:var(--soleil);border:2px solid var(--ink);right:0;bottom:30px}
+.f3{width:110px;height:110px;background:var(--citron);left:20px;bottom:10px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.f4{width:140px;height:56px;border-radius:99px;background:var(--menthe);border:2px solid var(--ink);left:40px;top:30px;transform:rotate(-18deg)}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.formes{height:110px}.f1{width:80px;height:80px;right:60px;top:0}.f2{width:100px;height:50px;border-radius:100px 100px 0 0;bottom:0}.f3{width:64px;height:64px;left:auto;right:150px;bottom:0}.f4{width:90px;height:36px;left:0;top:20px}}
+input,select,textarea{font:inherit;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:inherit;width:100%}
+.filtres{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.filtres input[type=search]{width:250px}
+.filtres label{display:flex;gap:6px;align-items:center;font-weight:700;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:5px 14px;cursor:pointer}
+.filtres input[type=checkbox]{width:auto;accent-color:var(--rose)}
+#cats,#rapides,.jours{display:flex;gap:8px;flex-wrap:wrap}
+#rapides{margin:8px 0}
+.jours{flex-wrap:nowrap;overflow-x:auto;padding:4px 4px 10px}
+.puce{font:inherit;font-weight:700;border:2px solid var(--ink);background:#fff;border-radius:99px;padding:5px 14px;cursor:pointer;white-space:nowrap;color:var(--ink)}
+.puce.on{background:var(--c,var(--ink));color:var(--fg,#fff)}
+.pt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;border:2px solid var(--ink)}
+.jour{display:flex;align-items:baseline;gap:10px;margin:36px 0 16px;font-size:1.3rem;text-transform:capitalize}
+.jour b{font-size:3.4rem;font-weight:800;color:var(--violet);line-height:.9}
+.jour small{font:600 1.1rem var(--texte);opacity:.7}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}
+.carte{position:relative;background:#fff;border:2px solid var(--ink);border-radius:20px;overflow:hidden;cursor:pointer;box-shadow:5px 5px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.carte:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+.aff{aspect-ratio:3/4;display:flex;flex-direction:column;justify-content:space-between;padding:16px;position:relative;overflow:hidden;border-bottom:2px solid var(--ink)}
+.aff span{font-size:3rem;position:relative}
+.aff b{font:800 1.6rem/1.05 var(--titre);position:relative}
+.cut::before{content:"";position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.28);right:-18%;top:-12%}
 dialog .aff{aspect-ratio:16/9}
+.stk{position:absolute;left:12px;top:12px;background:var(--citron);border:2px solid var(--ink);border-radius:99px;padding:2px 12px;font-weight:800;transform:rotate(-4deg);z-index:1}
 .corps{padding:12px 14px}
 .corps h3{font-size:1.1rem}
-.meta{color:#5b5b78;margin:4px 0;font-size:.95rem}
-.bas{display:flex;justify-content:space-between;margin:8px 0 0}
-.bas b{color:var(--tulipe)}
+.meta{color:#4b3f6b;margin:4px 0;font-size:.95rem}
+.bas{display:flex;justify-content:space-between;align-items:center;margin:8px 0 0;font-weight:700}
+.bas b{color:var(--violet)}
+.bas span{background:var(--soft);border:2px solid var(--ink);border-radius:99px;padding:0 10px;font-size:.85rem}
 .tete{padding:36px 0 16px}
-.tete h2{font-size:2rem}
-.btn{font:inherit;font-weight:700;background:var(--seine);color:#fff;border:0;border-radius:99px;padding:10px 20px;cursor:pointer}
-.btn.clair{background:var(--voile);color:var(--encre)}
+.tete h2{font-size:2.4rem;font-weight:800}
+.btn{font:inherit;font-weight:800;background:var(--rose);color:#fff;border:2px solid var(--ink);border-radius:99px;padding:10px 22px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.btn.clair{background:#fff;color:var(--ink)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-dialog{border:0;border-radius:20px;padding:0;width:min(640px,94vw);max-height:90vh;overflow:auto}
-dialog::backdrop{background:rgba(22,22,42,.55)}
-.x{position:absolute;right:12px;top:12px;border:0;background:#fff;border-radius:50%;width:36px;height:36px;cursor:pointer}
+dialog{border:2px solid var(--ink);border-radius:24px;padding:0;width:min(660px,94vw);max-height:90vh;overflow:auto;background:var(--bg)}
+dialog::backdrop{background:rgba(26,16,51,.6)}
+.x{position:absolute;right:12px;top:12px;border:2px solid var(--ink);background:#fff;border-radius:50%;width:38px;height:38px;cursor:pointer;z-index:2}
 .pad{padding:22px}
-.pad h3{margin:24px 0 10px}
+.pad h2{font-size:2rem}
+.pad h3{margin:24px 0 10px;font-size:1.3rem}
 form{display:grid;gap:12px;margin-top:16px}
-label{display:grid;gap:4px;font-weight:500}
+label{display:grid;gap:4px;font-weight:700}
 .ligne{grid-template-columns:1fr auto}
-.room{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--voile);border-radius:14px;padding:12px 14px;margin-bottom:8px}
-.room small{color:#5b5b78}
-.room .n{font:800 1.3rem var(--titre)}
-.avis{border-top:1px solid var(--voile);padding:10px 0}
-.avis img{max-width:100%;border-radius:12px;margin-top:6px}
-.avis span{color:var(--tulipe)}
-.chat{background:var(--papier);border-radius:12px;padding:8px 14px;max-height:220px;overflow:auto}
-.vide{color:#5b5b78}
-:focus-visible{outline:3px solid var(--tulipe);outline-offset:2px}
-.pied{max-width:1100px;margin:0 auto;padding:0 20px 40px;color:#5b5b78;font-size:.9rem}
+.room{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.room small{color:#4b3f6b}
+.room .n{font:800 1.4rem var(--titre);color:var(--rose)}
+.avis{border-top:2px dashed #cfc3f5;padding:10px 0}
+.avis img{max-width:100%;border-radius:12px;margin-top:6px;border:2px solid var(--ink)}
+.avis span{color:var(--soleil)}
+.chat{background:var(--soft);border-radius:14px;padding:8px 14px;max-height:220px;overflow:auto}
+.vide{color:#4b3f6b}
+.pied{max-width:1140px;margin:0 auto;padding:0 20px 40px;color:#4b3f6b;font-size:.9rem}
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header><div class="bar">
-  <a class="logo" href="#">LifeExplorer</a>
+  <a class="logo" href="#" aria-label="LifeExplorer"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF3D8B"/><stop offset="1" stop-color="#FF8A1F"/></linearGradient></defs><circle cx="24" cy="24" r="22" fill="url(#lg)" stroke="#1A1033" stroke-width="2"/><circle cx="24" cy="24" r="17.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="2 3"/><path d="M24 8v5M24 13l4 11 5 14h-4.5c-1-4-2.5-6-4.5-6s-3.5 2-4.5 6H15l5-14z" fill="#fff"/><path d="M20.6 24h6.8M18.4 30h11.2" stroke="#FF3D8B" stroke-width="1.6"/></svg><span><b>Life</b>Explorer</span></a>
   <nav>
     <button data-vue="evenements" class="on">Événements</button>
     <button data-vue="rooms">Mes rooms</button>
@@ -88,8 +109,10 @@ label{display:grid;gap:4px;font-weight:500}
 </div></header>
 <main>
   <section id="evenements">
-    <div class="hero"><h1>Tout ce qui se passe à Paris, jour par jour.</h1>
-      <p>Choisis un événement, puis crée ou rejoins une room pour y aller à plusieurs.</p></div>
+    <div class="hero"><div><p class="date-chip" id="auj"></p><h1>Que faire à Paris ?</h1>
+      <p>Les événements de la ville, jour par jour. Choisis-en un, ouvre une room et pars à plusieurs.</p></div>
+      <div class="formes" aria-hidden="true"><i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i></div></div>
+    <div id="rapides"></div>
     <div class="jours" id="jours"></div>
     <div class="filtres">
       <input id="q" type="search" placeholder="Événement, lieu ou quartier" aria-label="Rechercher">
@@ -145,12 +168,16 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6
 const prix = p => p === 0 ? "Gratuit" : p == null ? "Tarif sur la fiche de l’événement" : p + " €";
 const jour = d => new Date(d + "T12:00").toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"});
 const court = d => new Date(d + "T12:00").toLocaleDateString("fr-FR", {weekday:"short", day:"numeric"});
+const COUL = {"Tout":["#1A1033","#fff"],"Concerts":["#FF3D8B","#fff"],"Expos":["#7B3FE4","#fff"],"Ateliers créatifs":["#FF8A1F","#1A1033"],"Balades":["#14C8A8","#1A1033"],"Marchés":["#FFD23F","#1A1033"],"Famille":["#2D9CFF","#fff"],"Autres":["#5B4B8A","#fff"]};
+const coul = e => COUL[e.categorie] || COUL["Autres"];
+const parts = d => { const x = new Date(d + "T12:00"); return [x.toLocaleDateString("fr-FR", {weekday:"long"}), x.getDate(), x.toLocaleDateString("fr-FR", {month:"long"})]; };
+const rapideOk = e => !rapide || (rapide === "auj" && e.date === iso(0)) || (rapide === "dem" && e.date === iso(1)) || (rapide === "we" && [0, 6].includes(new Date(e.date + "T12:00").getDay()));
 const ev = id => EVENEMENTS.find(e => e.id === id) || {titre:"Événement", date:"2000-01-01", heure:""};
 const roomsDe = id => S.rooms.filter(r => r.evId === id);
 const quand = e => jour(e.date) + (e.heure ? " à " + e.heure : "");
 const img = u => encodeURI(u).replace(/'/g, "%27");
 const fen = $("#fen");
-let cat = "Tout", jourSel = "";
+let cat = "Tout", jourSel = "", rapide = "";
 
 function moi() {
   if (!S.pseudo) {
@@ -169,13 +196,13 @@ const photo = f => new Promise(ok => {
 });
 
 /* ============ 4. CATALOGUE JOUR PAR JOUR ============ */
-const affiche = e => e.affiche
-  ? `<div class="aff" style="background:url('${esc(img(e.affiche))}') center/cover,linear-gradient(160deg,${e.c1},${e.c2})"></div>`
-  : `<div class="aff" style="background:linear-gradient(160deg,${e.c1},${e.c2})"><span>${e.emoji}</span><b>${esc(e.titre)}</b></div>`;
+const affiche = e => { const [bg, fg] = coul(e);
+  return e.affiche ? `<div class="aff" style="background:url('${esc(img(e.affiche))}') center/cover,${bg}"></div>`
+    : `<div class="aff cut" style="background:${bg};color:${fg}"><span>${e.emoji}</span><b>${esc(e.titre)}</b></div>`; };
 
 const carte = e => {
   const n = roomsDe(e.id).length;
-  return `<article class="carte" data-act="ev" data-id="${e.id}" tabindex="0" role="button">${affiche(e)}
+  return `<article class="carte" data-act="ev" data-id="${e.id}" tabindex="0" role="button">${affiche(e)}${e.prix === 0 ? '<span class="stk">Gratuit</span>' : ""}
     <div class="corps"><h3>${esc(e.titre)}</h3><p class="meta">${e.heure ? e.heure + " – " : ""}${esc(e.quartier)}</p>
     <p class="bas"><b>${prix(e.prix)}</b>${n ? `<span>${n} room${n > 1 ? "s" : ""}</span>` : ""}</p></div></article>`;
 };
@@ -184,16 +211,17 @@ function rFiltres() {
   const ds = [...new Set(EVENEMENTS.map(e => e.date))].sort();
   $("#jours").innerHTML = [`<button class="puce${!jourSel ? " on" : ""}" data-act="jour" data-v="">Toutes les dates</button>`,
     ...ds.map(d => `<button class="puce${d === jourSel ? " on" : ""}" data-act="jour" data-v="${d}">${court(d)}</button>`)].join("");
-  $("#cats").innerHTML = ["Tout", ...CATEGORIES].map(c => `<button class="puce${c === cat ? " on" : ""}" data-act="cat" data-v="${esc(c)}">${esc(c)}</button>`).join("");
+  $("#rapides").innerHTML = [["auj", "Aujourd’hui"], ["dem", "Demain"], ["we", "Ce week-end"]].map(([k, t]) => `<button class="puce${k === rapide ? " on" : ""}" data-act="rapide" data-v="${k}">${t}</button>`).join("");
+  $("#cats").innerHTML = ["Tout", ...CATEGORIES].map(c => { const [bg, fg] = coul({categorie: c}); return `<button class="puce${c === cat ? " on" : ""}" style="--c:${bg};--fg:${fg}" data-act="cat" data-v="${esc(c)}"><i class="pt" style="background:${bg}"></i>${esc(c)}</button>`; }).join("");
 }
 
 function rListe() {
   const q = $("#q").value.toLowerCase(), g = $("#gratuit").checked;
-  const l = EVENEMENTS.filter(e => (cat === "Tout" || e.categorie === cat) && (!jourSel || e.date === jourSel) && (!g || e.prix === 0)
+  const l = EVENEMENTS.filter(e => (cat === "Tout" || e.categorie === cat) && (!jourSel || e.date === jourSel) && rapideOk(e) && (!g || e.prix === 0)
       && (e.titre + e.lieu + e.quartier + e.description).toLowerCase().includes(q))
     .sort((a,b) => (a.date + a.heure).localeCompare(b.date + b.heure));
   $("#liste").innerHTML = [...new Set(l.map(e => e.date))].map(d =>
-    `<h2 class="jour">${jour(d)}</h2><div class="grille">${l.filter(e => e.date === d).map(carte).join("")}</div>`).join("")
+    `<h2 class="jour"><b>${parts(d)[1]}</b>${parts(d)[0]}<small>${parts(d)[2]}</small></h2><div class="grille">${l.filter(e => e.date === d).map(carte).join("")}</div>`).join("")
     || `<p class="vide">Aucun événement ne correspond. Essaie d’autres filtres.</p>`;
 }
 
@@ -268,6 +296,7 @@ function vue(v) {
 }
 function render() {
   rFiltres(); rListe(); rMesRooms();
+  $("#auj").textContent = new Date().toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"});
   $("#moi").textContent = S.pseudo ? "👤 " + S.pseudo : "Mon pseudo";
 }
 
@@ -277,7 +306,8 @@ document.addEventListener("click", e => {
   const {act, id, v} = el.dataset;
   if (el.dataset.vue) return vue(el.dataset.vue);
   if (act === "cat") { cat = v; rFiltres(); rListe(); }
-  else if (act === "jour") { jourSel = v; rFiltres(); rListe(); }
+  else if (act === "jour") { jourSel = v; rapide = ""; rFiltres(); rListe(); }
+  else if (act === "rapide") { rapide = rapide === v ? "" : v; jourSel = ""; rFiltres(); rListe(); }
   else if (act === "ev") ouvrirEv(id);
   else if (act === "room") ouvrirRoom(id);
   else if (act === "nouvelle") formRoom(id);
