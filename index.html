@@ -230,7 +230,19 @@ const court = d => new Date(d + "T12:00").toLocaleDateString("fr-FR", {weekday:"
 const COUL = {"Tout":["#1A1033","#fff"],"Concerts":["#FF3D8B","#fff"],"Expos":["#7B3FE4","#fff"],"Ateliers créatifs":["#FF8A1F","#1A1033"],"Balades":["#14C8A8","#1A1033"],"Marchés":["#FFD23F","#1A1033"],"Famille":["#2D9CFF","#fff"],"Autres":["#5B4B8A","#fff"]};
 const coul = e => COUL[e.categorie] || COUL["Autres"];
 const parts = d => { const x = new Date(d + "T12:00"); return [x.toLocaleDateString("fr-FR", {weekday:"long"}), x.getDate(), x.toLocaleDateString("fr-FR", {month:"long"})]; };
-const rapideOk = e => !rapide || (rapide === "auj" && e.date === iso(0)) || (rapide === "dem" && e.date === iso(1)) || (rapide === "we" && [0, 6].includes(new Date(e.date + "T12:00").getDay()));
+function rapideOk(e, aujourdHui = iso(0), demain = iso(1)) {
+  if (!rapide) return true;
+  if (rapide === "auj") return e.date === aujourdHui;
+  if (rapide === "dem") return e.date === demain;
+  if (rapide === "soir-budget") return e.date === aujourdHui && e.heure >= "17:00" && e.prix != null && e.prix < 15;
+  const samedi = new Date(aujourdHui + "T12:00");
+  const jour = samedi.getDay();
+  samedi.setDate(samedi.getDate() + (jour === 0 ? -1 : 6 - jour));
+  const dimanche = new Date(samedi);
+  dimanche.setDate(dimanche.getDate() + 1);
+  const weekEnd = [samedi, dimanche].some(d => d.toLocaleDateString("sv-SE") === e.date);
+  return weekEnd && (rapide !== "we-gratuit" || e.prix === 0);
+}
 const ev = id => EVENEMENTS.find(e => e.id === id) || {titre:"Événement", date:"2000-01-01", heure:""};
 const roomsDe = id => S.rooms.filter(r => r.evId === id);
 const quand = e => jour(e.date) + (e.heure ? " à " + e.heure : "");
@@ -274,7 +286,7 @@ function rFiltres() {
   $("#jours").replaceChildren(new Option("Toutes les dates", ""), ...ds.map(d => new Option(court(d), d)));
   if (jourSel && !ds.includes(jourSel)) $("#jours").add(new Option(court(jourSel), jourSel));
   $("#jours").value = jourSel;
-  $("#rapides").innerHTML = [["auj", "Aujourd’hui"], ["dem", "Demain"], ["we", "Ce week-end"]].map(([k, t]) => `<button class="puce${k === rapide ? " on" : ""}" data-act="rapide" data-v="${k}">${t}</button>`).join("");
+  $("#rapides").innerHTML = [["auj", "Aujourd’hui"], ["dem", "Demain"], ["we", "Ce week-end"], ["we-gratuit", "Gratuit ce week-end"], ["soir-budget", "Ce soir à moins de 15 €"]].map(([k, t]) => `<button class="puce${k === rapide ? " on" : ""}" data-act="rapide" data-v="${k}">${t}</button>`).join("");
   $("#cats").innerHTML = ["Tout", ...CATEGORIES].map(c => { const [bg, fg] = coul({categorie: c}); return `<button class="puce${c === cat ? " on" : ""}" style="--c:${bg};--fg:${fg}" data-act="cat" data-v="${esc(c)}"><i class="pt" style="background:${bg}"></i>${esc(c)}</button>`; }).join("");
 }
 
@@ -476,7 +488,7 @@ document.addEventListener("click",e=>{
  else if(act==="favoris"){afficherFavoris=!afficherFavoris;carteActive=false;$("#carteMap").hidden=true;$("#liste").hidden=false;rListe();toast(afficherFavoris?"Affichage des favoris":"Tous les événements");}
  else if(act==="share")partager(ev(id));
  else if(act==="ics-one")telechargerICS([ev(id)],"evenement.ics");
- else if(act==="export-filtres")telechargerICS(EVENEMENTS.filter(x=>(cat==="Tout"||x.categorie===cat)&&(!jourSel||x.date===jourSel)&&(!$("#gratuit").checked||x.prix===0)),"mes-evenements.ics");
+ else if(act==="export-filtres")telechargerICS(EVENEMENTS.filter(x=>(cat==="Tout"||x.categorie===cat)&&(!jourSel||x.date===jourSel)&&rapideOk(x)&&(!$("#gratuit").checked||x.prix===0)),"mes-evenements.ics");
  else if(act==="map")ouvrirCarte();
  else if(act==="ce-soir"){rapide="auj";jourSel="";rFiltres();rListe();window.scrollTo({top:$("#jours").offsetTop-80,behavior:"smooth"});}
  else if(act==="gerer-room")profilRoom(id);
