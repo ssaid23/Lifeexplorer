@@ -16,7 +16,7 @@ test("ouvre le catalogue au tout public et conserve le contrat", () => {
   assert.equal(e.lat, 48.85);
   assert.equal(e.raisons.length, 6);
   assert.equal(e.raisons.reduce((sum, r) => sum + r.maximum, 0), 100);
-  assert.ok(e.score >= 57);
+  assert.ok(e.score >= 60);
   assert.equal(convertir({...event, lat_lon: "91,2"}).lat, undefined);
 });
 
