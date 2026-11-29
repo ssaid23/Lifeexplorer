@@ -10,8 +10,6 @@ const account = document.querySelector("#bouton-compte");
 const profileLink = dialog.querySelector("#social-lien");
 const publicId = new URLSearchParams(location.search).get("profil");
 let user = null;
-let selected = null;
-let visits = [];
 
 const redirectTo = location.origin + location.pathname;
 function show(message = "") {
@@ -77,8 +75,7 @@ async function loadAccount() {
   fields.is_public.checked = Boolean(p.data?.is_public);
   profileLink.href = redirectTo + "?profil=" + encodeURIComponent(id);
   profileLink.hidden = !p.data?.is_public;
-  visits = v.data;
-  renderVisits(visits, true);
+  renderVisits(v.data, true);
 }
 
 async function run(action) {
@@ -86,6 +83,8 @@ async function run(action) {
 }
 
 function mode(value) {
+  history.parentElement.hidden = value === "connexion";
+  history.replaceChildren();
   for (const element of dialog.querySelectorAll("[data-mode]")) {
     element.hidden = element.dataset.mode !== value;
   }
@@ -155,8 +154,6 @@ profile.addEventListener("submit", event => {
 dialog.querySelector("#social-deconnexion").addEventListener("click", () => run(async () => {
   const {error} = await client.auth.signOut();
   if (error) throw error;
-  selected = null;
-  visits = [];
   profile.reset();
   history.replaceChildren();
   mode("connexion");
@@ -166,7 +163,7 @@ dialog.querySelector("#social-deconnexion").addEventListener("click", () => run(
 document.addEventListener("click", event => {
   const button = event.target.closest("[data-sortie-faite]");
   if (!button) return;
-  selected = {event_id: button.dataset.sortieFaite, title: button.dataset.sortieTitre, event_date: button.dataset.sortieDate || null};
+  const selected = {event_id: button.dataset.sortieFaite, title: button.dataset.sortieTitre, event_date: button.dataset.sortieDate || null};
   run(async () => {
     if (!user) return openAccount();
     const {error} = await client.from("event_visits").upsert({user_id: user.id, ...selected}, {ignoreDuplicates: true});
