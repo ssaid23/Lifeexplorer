@@ -30,7 +30,7 @@ const txt = h => String(h ?? "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " "
   .replace(/&#39;|&rsquo;/g, "’").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
 
 const normal = value => txt(value).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-const SEUIL = 57;
+const SEUIL = 60;
 function pertinence(r, prix, heure, gps) {
   const publicCible = normal(r.audience);
   const titre = normal(r.title);
