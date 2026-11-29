@@ -139,6 +139,15 @@ label{display:grid;gap:4px;font-weight:600}
 #compte-social #social-sorties{display:grid;gap:12px;padding:0;list-style:none}
 #compte-social #social-sorties li{padding:12px;border:1px solid #d9d1e8;border-radius:12px}
 #compte-social input[type=checkbox]{width:auto}
+.catalogue-etat{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;margin:12px 0}
+.catalogue-etat p{margin:0;font-weight:700}
+#prixMax{width:5rem;min-width:0}
+:where(button,a,input,select,summary):focus-visible{outline:3px solid #7b5cff;outline-offset:3px}
+@media(max-width:600px){
+  .toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .toolbar>*{width:100%;min-width:0;min-height:44px;margin:0}
+  #jours{min-height:44px}
+}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -160,7 +169,7 @@ label{display:grid;gap:4px;font-weight:600}
 <div class="col">
 <header class="top">
   <input id="q" type="search" placeholder="Chercher un événement, un lieu, un quartier" aria-label="Rechercher">
-  <nav class="liens"><button data-act="rapide" data-v="dem">Demain</button><button data-act="rapide" data-v="we">Ce week-end</button><button data-act="export-filtres">Exporter .ics</button></nav>
+  <nav class="liens"><button data-act="rapide" data-v="dem">Demain</button><button data-act="rapide" data-v="we">Ce week-end</button></nav>
   <a class="btn clair" id="bouton-compte" href="?mon-profil=1">Se connecter</a>
 </header>
 <main id="contenu">
@@ -177,11 +186,12 @@ label{display:grid;gap:4px;font-weight:600}
     <div class="bloc-t" id="agenda"><h2 class="st">Tout l’agenda, jour par jour</h2></div>
     <div id="rapides"></div>
     <div class="jours"><label for="jours">Date</label><select class="puce" id="jours"><option value="">Toutes les dates</option></select></div>
-    <div class="toolbar"><select id="tri" aria-label="Trier les événements"><option value="date">Trier : date</option><option value="prix">Prix croissant</option><option value="titre">Nom A–Z</option><option value="rooms">Popularité des rooms</option></select><select id="quartier" aria-label="Filtrer par quartier"><option value="">Tous les quartiers</option></select><label>Prix connu, max <input id="prixMax" type="number" min="0" placeholder="€" style="width:90px"></label><button class="btn clair" data-act="favoris">♥ Mes favoris</button><button class="btn clair" data-act="map">Carte</button><button class="btn clair" data-act="export-filtres">Exporter .ics</button></div>
+    <div class="toolbar"><select id="tri" aria-label="Trier les événements"><option value="date">Trier : date</option><option value="prix">Prix croissant</option><option value="titre">Nom A–Z</option><option value="rooms">Popularité des rooms</option></select><select id="quartier" aria-label="Filtrer par quartier"><option value="">Tous les quartiers</option></select><label>Budget max. <input id="prixMax" type="number" min="0" step="0.01" placeholder="€" aria-label="Budget maximum en euros"></label><button class="btn clair" data-act="favoris">♥ Mes favoris</button><button class="btn clair" data-act="map">Carte</button></div>
     <div class="filtres">
       <div id="cats"></div>
       <label><input type="checkbox" id="gratuit"> Gratuit seulement</label>
     </div>
+    <div class="catalogue-etat"><p id="resultats" role="status"></p><button type="button" class="btn clair" id="effacer-filtres" hidden>Effacer les filtres</button></div>
     <div id="liste"></div><div id="carteMap" hidden></div>
   </section>
   <section id="rooms" hidden>
@@ -436,19 +446,23 @@ fetch("evenements.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("e
   .finally(() => render());
 
 /* ============ 7. AMÉLIORATIONS ============ */
+$("#effacer-filtres").addEventListener("click", () => {
+  cat = "Tout";
+  jourSel = rapide = "";
+  afficherFavoris = false;
+  $("#q").value = $("#quartier").value = $("#prixMax").value = "";
+  $("#gratuit").checked = false;
+  $("#tri").value = "date";
+  rFiltres();
+  rListe();
+});
 let afficherFavoris=false, carteActive=false, mapInstance=null, toastTimer=null;
 const toast = (message) => { let t=$("#toast"); if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");t.setAttribute("aria-live","polite");document.body.append(t);} t.textContent=message; t.hidden=false; clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,3200); };
 const favoris = () => Array.isArray(S.favoris)?S.favoris:[];
 const estFav = id => favoris().includes(id);
 const toggleFav = id => { S.favoris=estFav(id)?favoris().filter(x=>x!==id):[...favoris(),id];save();rListe();toast(estFav(id)?"Ajouté aux favoris":"Retiré des favoris"); };
 const safeDate = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d||"")) && !Number.isNaN(new Date(d+"T12:00:00").getTime());
-const escapeICS = x => String(x||"").replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;");
-const dateICS = (d,h="00:00") => (String(d).replace(/-/g,"")+"T"+String(h||"00:00").replace(":","")+"00");
-function telechargerICS(items,nom="lifeexplorer.ics"){
- const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//LifeExplorer//FR","CALSCALE:GREGORIAN"];
- items.forEach(e=>{if(!safeDate(e.date))return;lines.push("BEGIN:VEVENT","UID:"+escapeICS(e.id)+"@lifeexplorer","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,""),"DTSTART:"+dateICS(e.date,e.heure),"SUMMARY:"+escapeICS(e.titre),"LOCATION:"+escapeICS([e.lieu,e.adresse].filter(Boolean).join(", ")),"DESCRIPTION:"+escapeICS(e.description),"URL:"+escapeICS(e.lien),"END:VEVENT");});
- lines.push("END:VCALENDAR");const blob=new Blob([lines.join("\r\n")],{type:"text/calendar;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nom;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast("Agenda téléchargé");
-}
+
 function partager(e){const url=new URL(location.href);url.searchParams.set("event",e.id);const data={title:e.titre,text:`${e.titre} — ${quand(e)}`,url:url.href};if(navigator.share)navigator.share(data).catch(()=>{});else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(url.href).then(()=>toast("Lien copié")).catch(()=>toast(url.href));else prompt("Copie ce lien :",url.href);}
 function ouvrirCarte(){
  const el=$("#carteMap");el.hidden=false;$("#liste").hidden=true;carteActive=true;
@@ -469,7 +483,14 @@ rListe=function(){
  let l=EVENEMENTS.filter(e=>(cat==="Tout"||e.categorie===cat)&&(!jourSel||e.date===jourSel)&&rapideOk(e)&&(!g||e.prix===0)&&(!afficherFavoris||estFav(e.id))&&(!quartier||e.quartier===quartier)&&(max===""||max==null||(e.prix!=null&&e.prix<=+max))&&(e.titre+" "+e.lieu+" "+e.quartier+" "+e.description).toLowerCase().includes(q));
  const tri=$("#tri")?.value||"date";
  l.sort((a,b)=>tri==="prix"?(Number(a.prix??Infinity)-Number(b.prix??Infinity)):tri==="titre"?a.titre.localeCompare(b.titre,"fr"):tri==="rooms"?roomsDe(b.id).length-roomsDe(a.id).length:(a.date+a.heure).localeCompare(b.date+b.heure));
- $("#liste").innerHTML=[...new Set(l.map(e=>e.date))].map(d=>`<h2 class="jour"><b>${parts(d)[1]}</b>${parts(d)[0]}<small>${parts(d)[2]}</small></h2><div class="grille">${l.filter(e=>e.date===d).map(carte).join("")}</div>`).join("")||`<p class="vide">Aucun événement ne correspond. Essaie d’autres filtres.</p>`;
+ $("#resultats").textContent = l.length.toLocaleString("fr-FR") + (l.length === 1 ? " sortie" : " sorties");
+ $("#effacer-filtres").hidden = !(q || g || quartier || max || afficherFavoris || jourSel || rapide || cat !== "Tout" || $("#tri").value !== "date");
+ const groupes = new Map();
+ for (const evenement of l) {
+   if (!groupes.has(evenement.date)) groupes.set(evenement.date, []);
+   groupes.get(evenement.date).push(evenement);
+ }
+ $("#liste").innerHTML=[...groupes].map(([d,groupe])=>`<h2 class="jour"><b>${parts(d)[1]}</b>${parts(d)[0]}<small>${parts(d)[2]}</small></h2><div class="grille">${groupe.map(carte).join("")}</div>`).join("")||`<p class="vide">Aucun événement ne correspond. Essaie d’autres filtres.</p>`;
  $("#liste").hidden=carteActive;
 };
 const originalRender=render;
@@ -486,8 +507,6 @@ document.addEventListener("click",e=>{
  else if(act==="fav")toggleFav(id);
  else if(act==="favoris"){afficherFavoris=!afficherFavoris;carteActive=false;$("#carteMap").hidden=true;$("#liste").hidden=false;rListe();toast(afficherFavoris?"Affichage des favoris":"Tous les événements");}
  else if(act==="share")partager(ev(id));
- else if(act==="ics-one")telechargerICS([ev(id)],"evenement.ics");
- else if(act==="export-filtres")telechargerICS(EVENEMENTS.filter(x=>(cat==="Tout"||x.categorie===cat)&&(!jourSel||x.date===jourSel)&&rapideOk(x)&&(!$("#gratuit").checked||x.prix===0)),"mes-evenements.ics");
  else if(act==="map")ouvrirCarte();
  else if(act==="ce-soir"){rapide="auj";jourSel="";rFiltres();rListe();window.scrollTo({top:$("#jours").offsetTop-80,behavior:"smooth"});}
  else if(act==="gerer-room")profilRoom(id);
@@ -521,7 +540,7 @@ const badgeJour = d => d === iso(0) ? "Aujourd’hui" : new Date(d + "T12:00").t
 const aVenir = () => EVENEMENTS.filter(e => e.date >= iso(0)).sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure));
 
 function rRail() {
-  $("#rail").innerHTML = aVenir().slice(0, 10).map(e => `<article class="rc" data-act="ev" data-id="${esc(e.id)}" tabindex="0" role="button" aria-label="Voir ${esc(e.titre)}">${affiche(e)}<span class="dbadge${e.date === iso(0) ? " auj" : ""}">${badgeJour(e.date)}</span><button class="btn add" data-act="ics-one" data-id="${esc(e.id)}">+ Agenda</button><div class="info"><h3>${esc(e.titre)}</h3><small>${esc(e.lieu)}</small><small>${e.heure ? e.heure + " · " : ""}${prix(e.prix)}</small></div></article>`).join("") || `<p class="vide">Aucun événement à venir pour l’instant.</p>`;
+  $("#rail").innerHTML = aVenir().slice(0, 10).map(e => `<article class="rc" data-act="ev" data-id="${esc(e.id)}" tabindex="0" role="button" aria-label="Voir ${esc(e.titre)}">${affiche(e)}<span class="dbadge${e.date === iso(0) ? " auj" : ""}">${badgeJour(e.date)}</span><div class="info"><h3>${esc(e.titre)}</h3><small>${esc(e.lieu)}</small><small>${e.heure ? e.heure + " · " : ""}${prix(e.prix)}</small></div></article>`).join("") || `<p class="vide">Aucun événement à venir pour l’instant.</p>`;
 }
 
 function rPouls() {
