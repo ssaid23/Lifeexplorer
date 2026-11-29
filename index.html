@@ -93,7 +93,8 @@ input,select,textarea{font:inherit;padding:10px 14px;border:1px solid var(--line
 .filtres input[type=checkbox]{width:auto;accent-color:var(--rose)}
 #cats,#rapides,.jours{display:flex;gap:8px;flex-wrap:wrap}
 #rapides{margin:8px 0}
-.jours{flex-wrap:nowrap;overflow-x:auto;padding:2px 2px 10px}
+.jours{align-items:center;padding:2px 2px 10px}
+#jours{max-width:100%;cursor:pointer}
 .puce{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--txt);border-radius:99px;padding:6px 14px;cursor:pointer;white-space:nowrap}
 .puce.on{background:var(--c,var(--violet));color:var(--fg,#fff);border-color:transparent}
 .pt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
@@ -132,6 +133,55 @@ label{display:grid;gap:4px;font-weight:600}
 @media(max-width:900px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;align-items:center;gap:12px;padding:10px 14px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.menu{flex-direction:row}.menu button{white-space:nowrap}.theme{margin:0 0 0 auto}.theme span,.liens{display:none}main{padding:0 16px 50px}.top{padding:10px 16px}}
 @media(max-width:600px){.toolbar>*{max-width:none;flex:1 1 44%}#carteMap{height:330px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#compte-social{width:min(680px,calc(100% - 24px));max-height:85vh}
+#compte-social .profil-entete{display:flex;align-items:center;gap:16px;margin:20px 0}
+#compte-social .profil-avatar{font-size:2rem;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#eee9ff}
+#compte-social #social-sorties{display:grid;gap:12px;padding:0;list-style:none}
+#compte-social #social-sorties li{padding:12px;border:1px solid #d9d1e8;border-radius:12px}
+#compte-social input[type=checkbox]{width:auto}
+.catalogue-etat{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;margin:12px 0}
+.catalogue-etat p{margin:0;font-weight:700}
+#prixMax{width:5rem;min-width:0}
+:where(button,a,input,select,summary):focus-visible{outline:3px solid #7b5cff;outline-offset:3px}
+@media(max-width:600px){
+  .toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .toolbar>*{width:100%;min-width:0;min-height:44px;margin:0}
+  #jours{min-height:44px}
+}
+.agenda-filtres>label{min-width:0}
+.agenda-filtres select{min-width:0;max-width:100%}
+.agenda-options{margin:8px 0}
+.agenda-options summary{cursor:pointer;font-weight:700;padding:8px 0}
+#favoris h1{margin:18px 0}
+.repere-vignette{position:relative;display:grid;place-items:center;width:46px;height:42px;border:2px solid white;border-radius:9px;background:#6d3ee2;color:white;box-shadow:0 2px 8px #21143780;font-size:1.2rem}
+.repere-vignette::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:8px solid transparent;border-top:11px solid white}
+.repere-vignette img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:7px}
+.repere-vignette small{position:absolute;top:-7px;right:-7px;background:#211437;border-radius:12px;padding:2px 5px;color:white}
+.repere-sortie:focus-visible{outline:3px solid #6d3ee2;outline-offset:2px}
+.repere-sortie-groupe .repere-vignette{box-shadow:3px 3px 0 #c9b3ff,6px 6px 0 #6d3ee2,0 5px 12px #21143780}
+.popup-sorties .leaflet-popup-content{margin:14px;max-width:calc(100vw - 94px)}
+.sorties-carte header{padding:0 14px 10px 0}
+.sorties-carte header strong{font-size:1rem;color:#211437}
+.sorties-carte header p{margin:3px 0 0;color:#625370;overflow-wrap:anywhere}
+.sorties-carte-liste{display:grid;gap:6px;max-height:230px;overflow-y:auto;padding:2px}
+.bouton-sortie-carte{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:9px;width:100%;text-align:left;padding:6px;border:1px solid #e8e0f1;border-radius:10px;background:#faf7ff;color:#211437;cursor:pointer;line-height:1.25}
+.bouton-sortie-carte:hover,.bouton-sortie-carte:focus-visible{background:#eee5ff}
+.bouton-sortie-carte strong,.bouton-sortie-carte small{display:block;overflow-wrap:anywhere}
+.bouton-sortie-carte small{margin-top:3px;color:#625370}
+.sortie-carte-photo{position:relative;display:grid;place-items:center;width:42px;height:42px;overflow:hidden;border-radius:7px;background:#e9dfff;font-size:1.2rem}
+.sortie-carte-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#compte-social:has([data-mode="connexion"]:not([hidden])){width:min(450px,calc(100% - 24px))}
+.auth-intro{margin:12px 0 20px}
+.auth-intro h2{margin:0 0 6px}
+.auth-intro p{margin:0}
+.auth-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;border:1px solid #c7c2d0;border-radius:12px;background:white;color:#24212a;font-weight:700;cursor:pointer}
+.auth-separateur{display:flex;align-items:center;gap:12px;margin:16px 0;font-size:.9rem}
+.auth-separateur::before,.auth-separateur::after{content:"";height:1px;background:var(--line);flex:1}
+.auth-choix{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
+.auth-choix button{min-height:38px;border:0;border-radius:8px;background:transparent;color:inherit;cursor:pointer;font-weight:700}
+.auth-choix button[aria-pressed="true"]{background:#6d3ee2;color:white}
+#social-email-action{width:100%;min-height:44px}
+.auth-lien{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;padding:8px 0}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -143,40 +193,43 @@ label{display:grid;gap:4px;font-weight:600}
   <a class="logo" href="#" aria-label="LifeExplorer"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF3D8B"/><stop offset="1" stop-color="#FF8A1F"/></linearGradient></defs><circle cx="24" cy="24" r="22" fill="url(#lg)" stroke="none"/><circle cx="24" cy="24" r="17.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="2 3"/><path d="M24 8v5M24 13l4 11 5 14h-4.5c-1-4-2.5-6-4.5-6s-3.5 2-4.5 6H15l5-14z" fill="#fff"/><path d="M20.6 24h6.8M18.4 30h11.2" stroke="#FF3D8B" stroke-width="1.6"/></svg><span><b>Life</b>Explorer</span></a>
   <nav class="menu" aria-label="Navigation">
     <button data-vue="evenements" class="on">▦ Découvrir</button>
-    <button data-act="rapide" data-v="auj">☀ Aujourd’hui</button>
-    <button data-act="favoris">♥ Mes favoris</button>
+    <button data-vue="favoris">♥ Mes favoris</button>
     <button data-vue="rooms">💬 Mes rooms</button>
-    <button data-act="map">⌖ Carte</button>
-    <button data-act="pseudo" id="moi">Mon profil</button>
   </nav>
   <div class="theme"><span>Thème</span><button class="sw" data-act="theme" id="themeBtn" aria-label="Changer le thème">☾</button></div>
 </aside>
 <div class="col">
 <header class="top">
   <input id="q" type="search" placeholder="Chercher un événement, un lieu, un quartier" aria-label="Rechercher">
-  <nav class="liens"><button data-act="rapide" data-v="dem">Demain</button><button data-act="rapide" data-v="we">Ce week-end</button><button data-act="export-filtres">Exporter .ics</button></nav>
-  <button class="avatar" id="avatar" data-act="profil" aria-label="Mon profil">🧭</button>
+  <a class="btn clair" id="bouton-compte" href="?mon-profil=1">Se connecter</a>
 </header>
 <main id="contenu">
   <section id="evenements">
     <div class="entete"><p class="date-chip" id="auj"></p><h1>Que faire à Paris ?</h1></div>
-    <div class="bloc-t"><h2 class="st">Bientôt près de toi</h2></div>
-    <div class="rail" id="rail"></div>
     <div class="bloc-t"><h2 class="st">Le pouls de Paris</h2><span class="sous">Événements par jour, sur 14 jours</span></div>
     <div class="pouls" id="pouls"></div>
-    <div class="duo">
-      <div><div class="bloc-t"><h2 class="st">Les plus attendus</h2></div><div class="top2" id="top2"></div></div>
-      <div><div class="bloc-t"><h2 class="st">Rooms ouvertes</h2></div><div id="panelRooms"></div></div>
-    </div>
     <div class="bloc-t" id="agenda"><h2 class="st">Tout l’agenda, jour par jour</h2></div>
-    <div id="rapides"></div>
-    <div class="jours" id="jours"></div>
-    <div class="toolbar"><select id="tri" aria-label="Trier les événements"><option value="date">Trier : date</option><option value="prix">Prix croissant</option><option value="titre">Nom A–Z</option><option value="rooms">Popularité des rooms</option></select><select id="quartier" aria-label="Filtrer par quartier"><option value="">Tous les quartiers</option></select><label>Prix max <input id="prixMax" type="number" min="0" placeholder="€" style="width:90px"></label><button class="btn clair" data-act="favoris">♥ Mes favoris</button><button class="btn clair" data-act="map">Carte</button><button class="btn clair" data-act="export-filtres">Exporter .ics</button></div>
-    <div class="filtres">
-      <div id="cats"></div>
-      <label><input type="checkbox" id="gratuit"> Gratuit seulement</label>
+    <div class="toolbar agenda-filtres">
+      <label>Date <select id="jours" aria-label="Date"><option value="">Toutes les dates</option></select></label>
+      <label>Catégorie <select id="cats" aria-label="Catégorie"></select></label>
+      <button type="button" class="btn clair" data-act="map" id="bouton-carte" aria-pressed="false">Carte</button>
     </div>
-    <div id="liste"></div><div id="carteMap" hidden></div>
+    <details class="agenda-options">
+      <summary>Plus de filtres</summary>
+      <div class="toolbar">
+        <select id="tri" aria-label="Trier les événements"><option value="date">Trier par date</option><option value="prix">Prix croissant</option><option value="titre">Nom A–Z</option></select>
+        <select id="quartier" aria-label="Filtrer par quartier"><option value="">Tous les quartiers</option></select>
+        <label>Budget max. <input id="prixMax" type="number" min="0" step="0.01" placeholder="€" aria-label="Budget maximum en euros"></label>
+        <label><input type="checkbox" id="gratuit"> Gratuit seulement</label>
+      </div>
+    </details>
+    <div class="catalogue-etat"><p id="resultats" role="status"></p><button type="button" class="btn clair" id="effacer-filtres" hidden>Effacer les filtres</button></div>
+    <div id="liste"></div><div id="carteMap" hidden></div><p id="etat-carte" role="status" hidden></p>
+  </section>
+  <section id="favoris" hidden>
+    
+    <h1 id="titre-favoris" tabindex="-1">Mes favoris</h1>
+    <div class="grille" id="liste-favoris"></div>
   </section>
   <section id="rooms" hidden>
     <div class="tete"><h2>Mes rooms</h2></div>
@@ -192,7 +245,21 @@ label{display:grid;gap:4px;font-weight:600}
 const CATEGORIES = ["Expos", "Concerts", "Ateliers créatifs", "Balades", "Marchés", "Famille", "Autres"];
 const MAX_ROOM = 4; /* nombre maximum de personnes par room */
 
-const iso = n => { const d = new Date(); d.setDate(d.getDate() + n); const parts = new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(d); return `${parts.find(x=>x.type==="year").value}-${parts.find(x=>x.type==="month").value}-${parts.find(x=>x.type==="day").value}`; };
+const dateParis = new Intl.DateTimeFormat("fr-CA", {timeZone:"Europe/Paris", year:"numeric", month:"2-digit", day:"2-digit"});
+function decalerJour(date, n) {
+  const d = new Date(date + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+function iso(n, maintenant = new Date()) {
+  const parts = Object.fromEntries(dateParis.formatToParts(maintenant).map(({type, value}) => [type, value]));
+  return decalerJour(parts.year + "-" + parts.month + "-" + parts.day, n);
+}
+function datesWeekend(aujourdHui) {
+  const jour = new Date(aujourdHui + "T12:00:00Z").getUTCDay();
+  const samedi = decalerJour(aujourdHui, 6 - jour);
+  return [samedi, decalerJour(samedi, 1)];
+}
 
 /* Exemples fictifs : remplace-les par de vrais événements.
    date : iso(0) = aujourd'hui, iso(3) = dans 3 jours… ou écris "2026-12-05".
@@ -229,17 +296,33 @@ const court = d => new Date(d + "T12:00").toLocaleDateString("fr-FR", {weekday:"
 const COUL = {"Tout":["#1A1033","#fff"],"Concerts":["#FF3D8B","#fff"],"Expos":["#7B3FE4","#fff"],"Ateliers créatifs":["#FF8A1F","#1A1033"],"Balades":["#14C8A8","#1A1033"],"Marchés":["#FFD23F","#1A1033"],"Famille":["#2D9CFF","#fff"],"Autres":["#5B4B8A","#fff"]};
 const coul = e => COUL[e.categorie] || COUL["Autres"];
 const parts = d => { const x = new Date(d + "T12:00"); return [x.toLocaleDateString("fr-FR", {weekday:"long"}), x.getDate(), x.toLocaleDateString("fr-FR", {month:"long"})]; };
-const rapideOk = e => !rapide || (rapide === "auj" && e.date === iso(0)) || (rapide === "dem" && e.date === iso(1)) || (rapide === "we" && [0, 6].includes(new Date(e.date + "T12:00").getDay()));
+function rapideOk(e, aujourdHui = iso(0), demain = iso(1)) {
+  if (rapide === "auj") return e.date === aujourdHui;
+  if (rapide === "dem") return e.date === demain;
+  if (rapide === "we") return datesWeekend(aujourdHui).includes(e.date);
+  return true;
+}
 const ev = id => EVENEMENTS.find(e => e.id === id) || {titre:"Événement", date:"2000-01-01", heure:""};
 const roomsDe = id => S.rooms.filter(r => r.evId === id);
 const quand = e => jour(e.date) + (e.heure ? " à " + e.heure : "");
 const img = u => encodeURI(u).replace(/'/g, "%27");
 const fen = $("#fen");
 let cat = "Tout", jourSel = "", rapide = "";
+$("#jours").addEventListener("change", event => {
+  const valeur = event.target.value;
+  rapide = valeur.startsWith(":") ? valeur.slice(1) : "";
+  jourSel = rapide ? "" : valeur;
+  rFiltres();
+  rListe();
+});
 
+$("#cats").addEventListener("change", event => {
+  cat = event.target.value;
+  rListe();
+});
 function moi() {
-  if (!S.pseudo) { ouvrirProfil(); return ""; }
-  return S.pseudo;
+  toast("La publication des rooms et des avis sera disponible après leur raccordement aux comptes.");
+  return "";
 }
 const photo = f => new Promise(ok => {
   const r = new FileReader();
@@ -263,11 +346,23 @@ const carte = e => {
 };
 
 function rFiltres() {
-  const ds = [...new Set(EVENEMENTS.map(e => e.date))].sort();
-  $("#jours").innerHTML = [`<button class="puce${!jourSel ? " on" : ""}" data-act="jour" data-v="">Toutes les dates</button>`,
-    ...ds.map(d => `<button class="puce${d === jourSel ? " on" : ""}" data-act="jour" data-v="${d}">${court(d)}</button>`)].join("");
-  $("#rapides").innerHTML = [["auj", "Aujourd’hui"], ["dem", "Demain"], ["we", "Ce week-end"]].map(([k, t]) => `<button class="puce${k === rapide ? " on" : ""}" data-act="rapide" data-v="${k}">${t}</button>`).join("");
-  $("#cats").innerHTML = ["Tout", ...CATEGORIES].map(c => { const [bg, fg] = coul({categorie: c}); return `<button class="puce${c === cat ? " on" : ""}" style="--c:${bg};--fg:${fg}" data-act="cat" data-v="${esc(c)}"><i class="pt" style="background:${bg}"></i>${esc(c)}</button>`; }).join("");
+  const aujourdHui = iso(0), demain = iso(1);
+  const ds = [...new Set(EVENEMENTS.map(e => e.date))]
+    .filter(date => date !== aujourdHui && date !== demain).sort();
+  const datesRapides = [
+    ["auj", "Aujourd’hui"],
+    ["dem", "Demain"],
+    ["we", "Ce week-end"]
+  ];
+  $("#jours").replaceChildren(new Option("Toutes les dates", ""),
+    ...datesRapides.map(([id, label]) => new Option(label, ":" + id)),
+    ...ds.map(d => new Option(court(d), d)));
+  if (jourSel && jourSel !== aujourdHui && jourSel !== demain && !ds.includes(jourSel)) {
+    $("#jours").add(new Option(court(jourSel), jourSel));
+  }
+  $("#jours").value = rapide ? ":" + rapide : jourSel === aujourdHui ? ":auj" : jourSel === demain ? ":dem" : jourSel;
+  $("#cats").replaceChildren(new Option("Toutes les catégories", "Tout"), ...CATEGORIES.map(c => new Option(c, c)));
+  $("#cats").value = cat;
 }
 
 function rListe() {
@@ -296,6 +391,7 @@ function ouvrirEv(id) {
     <p>${esc(e.description)}</p>
     ${e.lien && /^https?:/i.test(e.lien) ? `<p><a href="${esc(e.lien)}" target="_blank" rel="noopener noreferrer">${/(quefaire|opendata)\.paris\.fr/i.test(e.lien) ? "Fiche Que faire à Paris" : "Site de l’activité"}</a></p>` : ""}
     ${e.source ? `<p class="meta">Source : ${esc(e.source)}</p>` : ""}
+    <button class="btn clair" type="button" data-sortie-faite="${esc(id)}" data-sortie-titre="${esc(e.titre)}" data-sortie-date="${esc(e.date)}">J’y suis allé</button>
     <h3>Rooms pour y aller ensemble</h3>
     ${roomsDe(id).map(roomLigne).join("") || `<p class="vide">Aucune room pour l’instant. Crée la première !</p>`}
     <button class="btn" data-act="nouvelle" data-id="${id}">Créer une room</button>
@@ -324,7 +420,7 @@ function formRoom(id) {
 
 function ouvrirRoom(id) {
   const r = S.rooms.find(x => x.id === id); if (!r) return;
-  const dedans = r.participants.includes(S.pseudo), plein = r.participants.length >= r.max;
+  const dedans = false, plein = r.participants.length >= r.max;
   ouvrir(`<div class="pad"><h2>${esc(r.nom)}</h2>
     <p class="meta">${esc(ev(r.evId).titre)} – ${quand(ev(r.evId))}</p>
     <p>RDV : ${esc(r.rdv)}<br>Participants (${r.participants.length}/${r.max}) : ${r.participants.map(esc).join(", ")}</p>
@@ -339,9 +435,7 @@ function ouvrirRoom(id) {
 
 function rMesRooms() {
   const l = S.rooms.filter(r => r.participants.includes(S.pseudo));
-  $("#mesRooms").innerHTML = !S.pseudo ? `<p class="vide">Choisis un pseudo pour voir tes rooms.</p>`
-    : l.map(r => `<div class="room"><div><b>${esc(r.nom)}</b><br><small>${esc(ev(r.evId).titre)} – ${jour(ev(r.evId).date)}</small></div><span class="n">${r.participants.length}/${r.max}</span><button class="btn clair" data-act="room" data-id="${r.id}">Ouvrir</button></div>`).join("")
-    || `<p class="vide">Tu n’as rejoint aucune room. Ouvre un événement pour en créer une ou en rejoindre une.</p>`;
+  $("#mesRooms").innerHTML = '<p class="vide">Les rooms liées au compte seront disponibles ultérieurement.</p>';
 }
 
 /* ============ 6. ACTIONS ============ */
@@ -352,22 +446,25 @@ function vue(v) {
 function render() {
   rFiltres(); rListe(); rMesRooms();
   $("#auj").textContent = new Date().toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"});
-  $("#moi").textContent = S.pseudo ? "👤 " + S.pseudo : "Mon pseudo";
 }
 
 document.addEventListener("click", e => {
   if (e.target === fen) { fen.close(); return; }
   const el = e.target.closest("[data-act],[data-vue]"); if (!el) return;
   const {act, id, v} = el.dataset;
-  if (el.dataset.vue) return vue(el.dataset.vue);
+  if (el.dataset.vue) {
+    if (location.hash === "#favoris") history.replaceState(null, "", location.pathname + location.search);
+    vue(el.dataset.vue);
+    if (el.dataset.vue === "favoris") rFavoris();
+    window.scrollTo(0, 0);
+    return;
+  }
   if (act === "cat") { cat = v; rFiltres(); rListe(); }
-  else if (act === "jour") { jourSel = v; rapide = ""; rFiltres(); rListe(); }
   else if (act === "rapide") { rapide = rapide === v ? "" : v; jourSel = ""; rFiltres(); rListe(); }
   else if (act === "ev") ouvrirEv(id);
   else if (act === "room") ouvrirRoom(id);
   else if (act === "nouvelle") formRoom(id);
   else if (act === "fermer") fen.close();
-  else if (act === "pseudo") { ouvrirProfil(); }
   else if (act === "rejoindre" && moi()) {
     const r = S.rooms.find(x => x.id === id);
     if (r && !r.participants.includes(S.pseudo) && r.participants.length < r.max) { r.participants.push(S.pseudo); save(); render(); ouvrirRoom(id); }
@@ -415,30 +512,163 @@ fetch("evenements.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("e
   .finally(() => render());
 
 /* ============ 7. AMÉLIORATIONS ============ */
-let afficherFavoris=false, carteActive=false, mapInstance=null, toastTimer=null;
+$("#effacer-filtres").addEventListener("click", () => {
+  cat = "Tout";
+  jourSel = rapide = "";
+  $("#q").value = $("#quartier").value = $("#prixMax").value = "";
+  $("#gratuit").checked = false;
+  $("#tri").value = "date";
+  rFiltres();
+  rListe();
+});
+let carteActive=false, mapInstance=null, marqueurs=null, toastTimer=null;
 const toast = (message) => { let t=$("#toast"); if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");t.setAttribute("aria-live","polite");document.body.append(t);} t.textContent=message; t.hidden=false; clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,3200); };
-const favoris = () => Array.isArray(S.favoris)?S.favoris:[];
+let favorisCompte = [];
+const favoris = () => favorisCompte;
+window.lifeExplorerFavoris = ids => { favorisCompte = ids; rListe(); rFavoris(); };
+function ouvrirAccesCompte() { document.querySelector("#bouton-compte").click(); }
+document.addEventListener("click", event => {
+  const bouton = event.target.closest('[data-vue="favoris"], [data-vue="rooms"], [data-act="fav"], [data-act="nouvelle"], [data-act="rejoindre"], [data-sortie-faite]');
+  if (!bouton || document.documentElement.dataset.profilPret === "oui") return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  ouvrirAccesCompte();
+}, true);
+document.addEventListener("submit", event => {
+  if (event.target.dataset.form !== "avis" || document.documentElement.dataset.profilPret === "oui") return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  ouvrirAccesCompte();
+}, true);
 const estFav = id => favoris().includes(id);
-const toggleFav = id => { S.favoris=estFav(id)?favoris().filter(x=>x!==id):[...favoris(),id];save();rListe();toast(estFav(id)?"Ajouté aux favoris":"Retiré des favoris"); };
 const safeDate = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d||"")) && !Number.isNaN(new Date(d+"T12:00:00").getTime());
-const escapeICS = x => String(x||"").replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;");
-const dateICS = (d,h="00:00") => (String(d).replace(/-/g,"")+"T"+String(h||"00:00").replace(":","")+"00");
-function telechargerICS(items,nom="lifeexplorer.ics"){
- const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//LifeExplorer//FR","CALSCALE:GREGORIAN"];
- items.forEach(e=>{if(!safeDate(e.date))return;lines.push("BEGIN:VEVENT","UID:"+escapeICS(e.id)+"@lifeexplorer","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,""),"DTSTART:"+dateICS(e.date,e.heure),"SUMMARY:"+escapeICS(e.titre),"LOCATION:"+escapeICS([e.lieu,e.adresse].filter(Boolean).join(", ")),"DESCRIPTION:"+escapeICS(e.description),"URL:"+escapeICS(e.lien),"END:VEVENT");});
- lines.push("END:VCALENDAR");const blob=new Blob([lines.join("\r\n")],{type:"text/calendar;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nom;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast("Agenda téléchargé");
-}
+
 function partager(e){const url=new URL(location.href);url.searchParams.set("event",e.id);const data={title:e.titre,text:`${e.titre} — ${quand(e)}`,url:url.href};if(navigator.share)navigator.share(data).catch(()=>{});else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(url.href).then(()=>toast("Lien copié")).catch(()=>toast(url.href));else prompt("Copie ce lien :",url.href);}
-function ouvrirProfil(){ouvrir(`<div class="pad"><h2>Mon profil</h2><form data-form="profil"><label>Ton pseudo<input name="pseudo" maxlength="24" required value="${esc(S.pseudo)}"></label><label>Ton avatar (emoji)<input name="avatar" maxlength="4" value="${esc(S.profil?.avatar||"🧭")}"></label><label>Quelques mots sur toi<textarea name="bio" maxlength="160">${esc(S.profil?.bio||"")}</textarea></label><button class="btn">Enregistrer</button><button type="button" class="btn clair" data-act="anonyme">Continuer en anonyme</button></form></div>`);}
-function ouvrirCarte(){
- const el=$("#carteMap");el.hidden=false;$("#liste").hidden=true;carteActive=true;
- if(!window.L){toast("Carte indisponible : vérifie ta connexion internet.");return;}
- if(!mapInstance){mapInstance=L.map(el).setView([48.8566,2.3522],12);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(mapInstance);}
- mapInstance.eachLayer(x=>{if(x instanceof L.Marker)mapInstance.removeLayer(x);});
- const visibles=EVENEMENTS.filter(e=>Number.isFinite(+e.lat)&&Number.isFinite(+e.lon));
- visibles.forEach(e=>L.marker([+e.lat,+e.lon]).addTo(mapInstance).bindPopup(`<b>${esc(e.titre)}</b><br>${esc(e.lieu)}<br><button onclick="document.querySelector('[data-id=&quot;${esc(e.id)}&quot;][data-act=&quot;ev&quot;]')?.click()">Voir la fiche</button>`));
- if(!visibles.length)toast("Aucune coordonnée lat/lon dans les événements importés.");
- setTimeout(()=>mapInstance.invalidateSize(),100);
+const adressesCarte = new Map();
+let generationCarte = 0;
+function geocoderAdresse(adresse) {
+  const cle = adresse.trim().toLowerCase();
+  if (!adressesCarte.has(cle)) {
+    const recherche = new URL("https://data.geopf.fr/geocodage/search");
+    recherche.search = new URLSearchParams({q: adresse, index: "address", limit: "1"});
+    const demande = fetch(recherche, {signal: AbortSignal.timeout(7000)})
+      .then(rep => { if (!rep.ok) throw Error("Géocodage indisponible"); return rep.json(); })
+      .then(data => {
+        const resultat = data.features?.[0];
+        const p = resultat?.properties;
+        const code = adresse.match(/\b\d{5}\b/)?.[0];
+        const numero = adresse.match(/^\s*(\d+)/)?.[1];
+        if (p?.type !== "housenumber" || p.score < 0.75 || !numero ||
+            String(p.housenumber).match(/^\d+/)?.[0] !== numero || (code && p.postcode !== code)) return null;
+        const [lon, lat] = resultat.geometry?.coordinates || [];
+        return Number.isFinite(lat) && Number.isFinite(lon) ? {lat, lon} : null;
+      }).catch(() => { adressesCarte.delete(cle); return null; });
+    adressesCarte.set(cle, demande);
+  }
+  return adressesCarte.get(cle);
+}
+function aDesCoordonnees(e) {
+  if (e.lat == null || e.lon == null || e.lat === "" || e.lon === "") return false;
+  const lat = Number(e.lat), lon = Number(e.lon);
+  return Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
+}
+async function chargerCarte(sorties) {
+  const generation = ++generationCarte;
+  const placees = sorties.filter(aDesCoordonnees);
+  const adresses = sorties.filter(e => !aDesCoordonnees(e) && /^\s*\d+\s*[^,]+/i.test(e.adresse || ""));
+  tracerSorties(placees);
+  if (!adresses.length) return;
+  $("#etat-carte").textContent = "Recherche des adresses restantes…";
+  let suivant = 0;
+  await Promise.all(Array.from({length: Math.min(4, adresses.length)}, async () => {
+    while (carteActive && generation === generationCarte && suivant < adresses.length) {
+      const e = adresses[suivant++];
+      const point = await geocoderAdresse(e.adresse);
+      if (point) placees.push({...e, ...point});
+    }
+  }));
+  if (carteActive && generation === generationCarte) tracerSorties(placees);
+}
+function tracerSorties(sorties) {
+  marqueurs.clearLayers();
+  const lieux = new Map();
+  for (const e of sorties) {
+    if (e.lat == null || e.lon == null || e.lat === "" || e.lon === "") continue;
+    const lat = Number(e.lat), lon = Number(e.lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) continue;
+    const cle = lat + "," + lon;
+    if (!lieux.has(cle)) lieux.set(cle, {lat, lon, sorties: []});
+    lieux.get(cle).sorties.push(e);
+  }
+  for (const {lat, lon, sorties} of lieux.values()) {
+    const texte = sorties.length === 1 ? sorties[0].titre : sorties.length + " sorties";
+    const e = sorties[0];
+    const vignette = /^https:\/\//i.test(e.affiche || "") ? `<img src="${esc(e.affiche)}" alt="" referrerpolicy="no-referrer">` : "";
+    const marker = L.marker([lat, lon], {
+      title: texte,
+      icon: L.divIcon({className:sorties.length > 1 ? "repere-sortie repere-sortie-groupe" : "repere-sortie", html:`<span class="repere-vignette" aria-hidden="true"><b>${esc(e.emoji || "📍")}</b>${vignette}${sorties.length > 1 ? `<small>${sorties.length}</small>` : ""}</span>`, iconSize:[46,54], iconAnchor:[23,54]})
+    }).addTo(marqueurs);
+    marker.getElement()?.setAttribute("aria-label", texte);
+    if (sorties.length === 1) {
+      marker.on("click", () => ouvrirEv(sorties[0].id));
+      continue;
+    }
+    const liste = document.createElement("div");
+    liste.className = "sorties-carte";
+    const entete = document.createElement("header");
+    const titre = document.createElement("strong");
+    titre.textContent = texte;
+    const adresse = document.createElement("p");
+    adresse.textContent = sorties[0].lieu || sorties[0].adresse || "Au même endroit";
+    entete.append(titre, adresse);
+    const cartes = document.createElement("div");
+    cartes.className = "sorties-carte-liste";
+    for (const e of sorties) {
+      const bouton = document.createElement("button");
+      bouton.type = "button";
+      bouton.className = "bouton-sortie-carte";
+      const visuel = document.createElement("span");
+      visuel.className = "sortie-carte-photo";
+      visuel.textContent = e.emoji || "📍";
+      visuel.setAttribute("aria-hidden", "true");
+      if (/^https:\/\//i.test(e.affiche || "")) {
+        const photo = document.createElement("img");
+        photo.src = e.affiche;
+        photo.alt = "";
+        photo.referrerPolicy = "no-referrer";
+        photo.addEventListener("error", () => photo.remove(), {once: true});
+        visuel.append(photo);
+      }
+      const texteSortie = document.createElement("span");
+      const nom = document.createElement("strong");
+      nom.textContent = e.titre;
+      const infos = document.createElement("small");
+      infos.textContent = [court(e.date), e.heure, prix(e.prix)].filter(Boolean).join(" · ");
+      texteSortie.append(nom, infos);
+      bouton.append(visuel, texteSortie);
+      bouton.addEventListener("click", () => { marker.closePopup(); ouvrirEv(e.id); });
+      cartes.append(bouton);
+    }
+    liste.append(entete, cartes);
+    marker.bindPopup(liste, {className:"popup-sorties", minWidth:200, maxWidth:290});
+  }
+  $("#etat-carte").textContent = lieux.size ? "" : "Aucune sortie de cette sélection ne dispose de coordonnées.";
+}
+function ouvrirCarte() {
+  if (!window.L) { toast("Carte indisponible. Vérifie ta connexion internet."); return; }
+  carteActive = !carteActive;
+  const el = $("#carteMap");
+  el.hidden = !carteActive;
+  $("#etat-carte").hidden = !carteActive;
+  $("#bouton-carte").setAttribute("aria-pressed", String(carteActive));
+  $("#bouton-carte").textContent = carteActive ? "Liste" : "Carte";
+  if (carteActive && !mapInstance) {
+    mapInstance = L.map(el).setView([48.8566, 2.3522], 12);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {attribution:"© OpenStreetMap"}).addTo(mapInstance);
+    marqueurs = L.layerGroup().addTo(mapInstance);
+  }
+  rListe();
+  if (carteActive) requestAnimationFrame(() => mapInstance.invalidateSize());
 }
 function profilRoom(id){const r=S.rooms.find(x=>x.id===id);if(!r)return; if(r.orga!==S.pseudo){toast("Seul le créateur peut modifier cette room.");return;}
  ouvrir(`<div class="pad"><h2>Gérer la room</h2><form data-form="edit-room" data-id="${id}"><label>Nom<input name="nom" maxlength="60" required value="${esc(r.nom)}"></label><label>Rendez-vous<input name="rdv" maxlength="100" required value="${esc(r.rdv)}"></label><label>Capacité (2 à 20)<input name="max" type="number" min="2" max="20" value="${Math.max(2,Math.min(20,+r.max||4))}"></label><button class="btn">Enregistrer</button><button type="button" class="btn clair" data-act="supprimer-room" data-id="${id}">Supprimer la room</button></form></div>`);
@@ -446,11 +676,19 @@ function profilRoom(id){const r=S.rooms.find(x=>x.id===id);if(!r)return; if(r.or
 const originalRListe=rListe;
 rListe=function(){
  const q=$("#q").value.toLowerCase(),g=$("#gratuit").checked,quartier=$("#quartier")?.value||"",max=$("#prixMax")?.value;
- let l=EVENEMENTS.filter(e=>(cat==="Tout"||e.categorie===cat)&&(!jourSel||e.date===jourSel)&&rapideOk(e)&&(!g||e.prix===0)&&(!afficherFavoris||estFav(e.id))&&(!quartier||e.quartier===quartier)&&(max===""||max==null||e.prix==null||+e.prix<=+max)&&(e.titre+" "+e.lieu+" "+e.quartier+" "+e.description).toLowerCase().includes(q));
+ let l=EVENEMENTS.filter(e=>(cat==="Tout"||e.categorie===cat)&&(!jourSel||e.date===jourSel)&&rapideOk(e)&&(!g||e.prix===0)&&(!quartier||e.quartier===quartier)&&(max===""||max==null||(e.prix!=null&&e.prix<=+max))&&(e.titre+" "+e.lieu+" "+e.quartier+" "+e.description).toLowerCase().includes(q));
  const tri=$("#tri")?.value||"date";
  l.sort((a,b)=>tri==="prix"?(Number(a.prix??Infinity)-Number(b.prix??Infinity)):tri==="titre"?a.titre.localeCompare(b.titre,"fr"):tri==="rooms"?roomsDe(b.id).length-roomsDe(a.id).length:(a.date+a.heure).localeCompare(b.date+b.heure));
- $("#liste").innerHTML=[...new Set(l.map(e=>e.date))].map(d=>`<h2 class="jour"><b>${parts(d)[1]}</b>${parts(d)[0]}<small>${parts(d)[2]}</small></h2><div class="grille">${l.filter(e=>e.date===d).map(carte).join("")}</div>`).join("")||`<p class="vide">Aucun événement ne correspond. Essaie d’autres filtres.</p>`;
+ $("#resultats").textContent = l.length.toLocaleString("fr-FR") + (l.length === 1 ? " sortie" : " sorties");
+ $("#effacer-filtres").hidden = !(q || g || quartier || max || jourSel || rapide || cat !== "Tout" || $("#tri").value !== "date");
+ const groupes = new Map();
+ for (const evenement of l) {
+   if (!groupes.has(evenement.date)) groupes.set(evenement.date, []);
+   groupes.get(evenement.date).push(evenement);
+ }
+ $("#liste").innerHTML=[...groupes].map(([d,groupe])=>`<h2 class="jour"><b>${parts(d)[1]}</b>${parts(d)[0]}<small>${parts(d)[2]}</small></h2><div class="grille">${groupe.map(carte).join("")}</div>`).join("")||`<p class="vide">Aucun événement ne correspond. Essaie d’autres filtres.</p>`;
  $("#liste").hidden=carteActive;
+ if (carteActive) chargerCarte(l);
 };
 const originalRender=render;
 render=function(){originalRender();const q=$("#quartier");if(q){const selected=q.value,qs=[...new Set(EVENEMENTS.map(e=>e.quartier).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr"));q.innerHTML='<option value="">Tous les quartiers</option>'+qs.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");q.value=qs.includes(selected)?selected:"";}rListe();};
@@ -463,13 +701,7 @@ document.addEventListener("change",e=>{if(["tri","quartier","prixMax"].includes(
 document.addEventListener("click",e=>{
  const b=e.target.closest("[data-act]");if(!b)return;const {act,id}=b.dataset;
  if(act==="theme"){document.body.classList.toggle("dark");localStorage.setItem("lifeexplorer-theme",document.body.classList.contains("dark")?"dark":"light");b.textContent=document.body.classList.contains("dark")?"☀":"☾";}
- else if(act==="profil"||act==="pseudo")ouvrirProfil();
- else if(act==="anonyme"){S.pseudo="";save();fen.close();render();toast("Mode anonyme activé");}
- else if(act==="fav")toggleFav(id);
- else if(act==="favoris"){afficherFavoris=!afficherFavoris;carteActive=false;$("#carteMap").hidden=true;$("#liste").hidden=false;rListe();toast(afficherFavoris?"Affichage des favoris":"Tous les événements");}
  else if(act==="share")partager(ev(id));
- else if(act==="ics-one")telechargerICS([ev(id)],"evenement.ics");
- else if(act==="export-filtres")telechargerICS(EVENEMENTS.filter(x=>(cat==="Tout"||x.categorie===cat)&&(!jourSel||x.date===jourSel)&&(!$("#gratuit").checked||x.prix===0)),"mes-evenements.ics");
  else if(act==="map")ouvrirCarte();
  else if(act==="ce-soir"){rapide="auj";jourSel="";rFiltres();rListe();window.scrollTo({top:$("#jours").offsetTop-80,behavior:"smooth"});}
  else if(act==="gerer-room")profilRoom(id);
@@ -478,7 +710,6 @@ document.addEventListener("click",e=>{
 /* Étend le gestionnaire de formulaires sans remplacer les parcours existants. */
 document.addEventListener("submit",e=>{
  const f=e.target.dataset.form;if(!f)return;
- if(f==="profil"){e.preventDefault();const d=new FormData(e.target),ancien=S.pseudo;S.pseudo=String(d.get("pseudo")||"").trim().slice(0,24);S.profil={avatar:String(d.get("avatar")||"🧭").slice(0,4),bio:String(d.get("bio")||"").slice(0,160)};S.avis.forEach(a=>{if(a.auteur===ancien)a.auteur=S.pseudo;});save();fen.close();render();toast("Profil enregistré");}
  if(f==="edit-room"){e.preventDefault();const r=S.rooms.find(x=>x.id===e.target.dataset.id);if(!r||r.orga!==S.pseudo)return;const d=new FormData(e.target);r.nom=String(d.get("nom")).slice(0,60);r.rdv=String(d.get("rdv")).slice(0,100);r.max=Math.max(r.participants.length,Math.min(20,Math.max(2,+d.get("max")||4)));save();ouvrirRoom(r.id);toast("Room mise à jour");}
 },true);
 /* Compatibilité des messages horodatés et limite de taille photo. */
@@ -501,12 +732,6 @@ if(paramsURL.has("event")){const wanted=paramsURL.get("event");setTimeout(()=>{i
 
 /* ============ 8. TABLEAU DE BORD : à venir, pouls de Paris, plus attendus, rooms ============ */
 const badgeJour = d => d === iso(0) ? "Aujourd’hui" : new Date(d + "T12:00").toLocaleDateString("fr-FR", {day:"numeric", month:"short"});
-const aVenir = () => EVENEMENTS.filter(e => e.date >= iso(0)).sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure));
-
-function rRail() {
-  $("#rail").innerHTML = aVenir().slice(0, 10).map(e => `<article class="rc" data-act="ev" data-id="${esc(e.id)}" tabindex="0" role="button" aria-label="Voir ${esc(e.titre)}">${affiche(e)}<span class="dbadge${e.date === iso(0) ? " auj" : ""}">${badgeJour(e.date)}</span><button class="btn add" data-act="ics-one" data-id="${esc(e.id)}">+ Agenda</button><div class="info"><h3>${esc(e.titre)}</h3><small>${esc(e.lieu)}</small><small>${e.heure ? e.heure + " · " : ""}${prix(e.prix)}</small></div></article>`).join("") || `<p class="vide">Aucun événement à venir pour l’instant.</p>`;
-}
-
 function rPouls() {
   const jours = Array.from({length: 14}, (_, i) => iso(i)), n = d => EVENEMENTS.filter(e => e.date === d).length;
   const max = Math.max(1, ...jours.map(n)), W = 1000, H = 190, dx = W / jours.length;
@@ -519,19 +744,91 @@ function rPouls() {
   $("#pouls").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Nombre d’événements par jour sur 14 jours"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#FF3D6E"/><stop offset=".5" stop-color="#7B5CFF"/><stop offset="1" stop-color="#14C8A8"/></linearGradient></defs><path d="${path}" fill="none" stroke="url(#pg)" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round"/>${pins}${axes}</svg>`;
 }
 
-function rTop() {
-  $("#top2").innerHTML = aVenir().sort((a, b) => roomsDe(b.id).length - roomsDe(a.id).length).slice(0, 2).map(carte).join("");
-  $("#panelRooms").innerHTML = S.rooms.slice(-4).reverse().map(r => `<div class="room"><div><b>${esc(r.nom)}</b><br><small>${esc(ev(r.evId).titre)} · ${badgeJour(ev(r.evId).date)}</small></div><span class="n">${r.participants.length}/${r.max}</span><button class="btn clair" data-act="room" data-id="${r.id}">Ouvrir</button></div>`).join("") || `<p class="vide">Aucune room pour l’instant. Ouvre un événement pour en créer une.</p>`;
-}
 
+
+function rFavoris() {
+  const selection = EVENEMENTS.filter(e => estFav(e.id));
+  $("#liste-favoris").innerHTML = selection.map(carte).join("") ||
+    '<p class="vide">Aucun favori. Utilise le cœur d’une sortie pour la retrouver ici.</p>';
+}
+function afficherDestination() {
+  if (location.hash === "#favoris") {
+    if (document.documentElement.dataset.profilPret !== "oui") return;
+    vue("favoris");
+    rFavoris();
+    $("#titre-favoris").focus({preventScroll:true});
+    window.scrollTo(0, 0);
+  } else if (location.hash === "#agenda" || !$("#favoris").hidden) {
+    vue("evenements");
+    if (location.hash === "#agenda") $("#agenda").scrollIntoView();
+  }
+}
+window.addEventListener("hashchange", afficherDestination);
 const renderBase = render;
-render = function () { renderBase(); rRail(); rPouls(); rTop(); $("#avatar").textContent = (S.profil && S.profil.avatar) || "🧭"; };
+render = function () { renderBase(); rPouls(); rFavoris(); };
+afficherDestination();
 
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
-  if (["favoris", "map", "rapide", "jour", "export-filtres"].includes(b.dataset.act) && $("#evenements").hidden) vue("evenements");
+  if (["map", "rapide", "jour"].includes(b.dataset.act) && $("#evenements").hidden) vue("evenements");
   if (b.closest(".pin")) $("#agenda").scrollIntoView({behavior: "smooth"});
 });
 </script>
+<dialog id="compte-social">
+  <div class="pad">
+    <button class="btn clair" id="social-fermer" type="button">Fermer</button>
+    <section data-mode="connexion" hidden>
+      <div class="auth-intro"><h2 id="titre-connexion">Bienvenue sur LifeExplorer</h2><p>Retrouve tes favoris, tes rooms et ton profil.</p></div>
+      <button class="auth-google" id="social-google" type="button">
+        <svg viewBox="0 0 48 48" width="19" height="19" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.2 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.17l7.73 6C44.4 38.02 46.98 31.87 46.98 24.55Z"/>
+          <path fill="#FBBC05" d="M10.53 28.59a14.42 14.42 0 0 1 0-9.18l-7.98-6.19a24 24 0 0 0 0 21.56l7.98-6.19Z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.81l-7.74-6c-2.15 1.45-4.91 2.3-8.16 2.3-6.26 0-11.57-4.21-13.47-9.9l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/>
+        </svg>
+        Continuer avec Google
+      </button>
+      <div class="auth-separateur">ou avec ton e-mail</div>
+      <div class="auth-choix" aria-label="Mode de connexion">
+        <button type="button" data-auth-mode="connexion" aria-pressed="true">Se connecter</button>
+        <button type="button" data-auth-mode="inscription" aria-pressed="false">Créer un compte</button>
+      </div>
+      <form id="social-email">
+        <label>Adresse e-mail <input name="email" type="email" required autocomplete="email"></label>
+        <label id="social-password-label">Mot de passe <input name="password" type="password" required autocomplete="current-password"></label>
+        <button class="btn" id="social-email-action">Se connecter</button>
+        <button type="button" class="auth-lien" id="social-lien-email">Recevoir un lien par e-mail</button>
+      </form>
+    </section>
+    <section data-mode="compte" hidden>
+      <header class="profil-entete">
+        <span class="profil-avatar" id="social-avatar"></span>
+        <div><h2 id="social-nom">Mon profil</h2><p id="social-bio"></p></div>
+      </header>
+      <details id="social-modifier">
+        <summary>Modifier mon profil</summary>
+      <form id="social-profil">
+        <label>Pseudo <input name="pseudo" required maxlength="24"></label>
+        <label>Avatar (emoji) <input name="avatar" maxlength="12"></label>
+        <label>Bio <textarea name="bio" maxlength="160"></textarea></label>
+        <label><input type="checkbox" name="is_public"> Rendre mon profil public</label>
+        <button class="btn">Enregistrer le profil</button>
+      </form>
+      </details>
+      <p><a id="social-lien" hidden>Ouvrir mon profil partageable</a></p>
+      <button class="btn clair" id="social-deconnexion" type="button">Se déconnecter</button>
+    </section>
+    <section data-mode="public" hidden>
+      <h2 id="social-public-nom"></h2>
+      <p id="social-public-bio"></p>
+    </section>
+    <section>
+      <h3>Sorties faites</h3>
+      <ul id="social-sorties"></ul>
+    </section>
+    <p role="status"></p>
+  </div>
+</dialog>
+<script type="module" src="./social.js"></script>
 </body>
 </html>

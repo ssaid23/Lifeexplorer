@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connexion de test · LifeExplorer</title>
+<main>
+<h1>Connexion de test LifeExplorer</h1>
+<form id="connexion">
+<label>Adresse e-mail <input name="email" type="email" required autocomplete="email"></label>
+<button>Envoyer un lien de connexion</button>
+</form>
+<button id="sortie" hidden>Se déconnecter</button>
+<p id="etat" role="status"></p>
+</main>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm";
+const client = createClient("https://tdvxtxjwjzagtbkrnsuy.supabase.co", "sb_publishable_hd20usBTbSeVfkkcSlAEyQ_Xs4sC_uV");
+const form = document.querySelector("#connexion");
+const logout = document.querySelector("#sortie");
+const status = document.querySelector("#etat");
+client.auth.onAuthStateChange((_event, session) => {
+  form.hidden = Boolean(session);
+  logout.hidden = !session;
+  if (session) status.textContent = "Connexion confirmée.";
+});
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  const bouton = form.querySelector("button");
+  bouton.disabled = true;
+  try {
+    const email = new FormData(form).get("email");
+    const emailRedirectTo = location.origin + location.pathname;
+    const {error} = await client.auth.signInWithOtp({email, options: {emailRedirectTo}});
+    status.textContent = error ? "Envoi impossible : " + error.message : "Ouvre le lien reçu par e-mail dans ce navigateur.";
+  } catch {
+    status.textContent = "Connexion indisponible. Réessaie dans un instant.";
+  } finally {
+    bouton.disabled = false;
+  }
+});
+logout.addEventListener("click", async () => {
+  const {error} = await client.auth.signOut();
+  status.textContent = error ? "Déconnexion impossible." : "Tu es déconnecté.";
+});
+</script></html>
