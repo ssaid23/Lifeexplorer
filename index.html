@@ -172,7 +172,7 @@ label{display:grid;gap:4px;font-weight:600}
     <div class="bloc-t" id="agenda"><h2 class="st">Tout l’agenda, jour par jour</h2></div>
     <div id="rapides"></div>
     <div class="jours"><label for="jours">Date</label><select class="puce" id="jours"><option value="">Toutes les dates</option></select></div>
-    <div class="toolbar"><select id="tri" aria-label="Trier les événements"><option value="date">Trier : date</option><option value="prix">Prix croissant</option><option value="titre">Nom A–Z</option><option value="rooms">Popularité des rooms</option></select><select id="quartier" aria-label="Filtrer par quartier"><option value="">Tous les quartiers</option></select><label>Prix max <input id="prixMax" type="number" min="0" placeholder="€" style="width:90px"></label><button class="btn clair" data-act="favoris">♥ Mes favoris</button><button class="btn clair" data-act="map">Carte</button><button class="btn clair" data-act="export-filtres">Exporter .ics</button></div>
+    <div class="toolbar"><select id="tri" aria-label="Trier les événements"><option value="date">Trier : date</option><option value="prix">Prix croissant</option><option value="titre">Nom A–Z</option><option value="rooms">Popularité des rooms</option></select><select id="quartier" aria-label="Filtrer par quartier"><option value="">Tous les quartiers</option></select><label>Prix connu, max <input id="prixMax" type="number" min="0" placeholder="€" style="width:90px"></label><button class="btn clair" data-act="favoris">♥ Mes favoris</button><button class="btn clair" data-act="map">Carte</button><button class="btn clair" data-act="export-filtres">Exporter .ics</button></div>
     <div class="filtres">
       <div id="cats"></div>
       <label><input type="checkbox" id="gratuit"> Gratuit seulement</label>
@@ -453,7 +453,7 @@ function profilRoom(id){const r=S.rooms.find(x=>x.id===id);if(!r)return; if(r.or
 const originalRListe=rListe;
 rListe=function(){
  const q=$("#q").value.toLowerCase(),g=$("#gratuit").checked,quartier=$("#quartier")?.value||"",max=$("#prixMax")?.value;
- let l=EVENEMENTS.filter(e=>(cat==="Tout"||e.categorie===cat)&&(!jourSel||e.date===jourSel)&&rapideOk(e)&&(!g||e.prix===0)&&(!afficherFavoris||estFav(e.id))&&(!quartier||e.quartier===quartier)&&(max===""||max==null||e.prix==null||+e.prix<=+max)&&(e.titre+" "+e.lieu+" "+e.quartier+" "+e.description).toLowerCase().includes(q));
+ let l=EVENEMENTS.filter(e=>(cat==="Tout"||e.categorie===cat)&&(!jourSel||e.date===jourSel)&&rapideOk(e)&&(!g||e.prix===0)&&(!afficherFavoris||estFav(e.id))&&(!quartier||e.quartier===quartier)&&(max===""||max==null||(e.prix!=null&&e.prix<=+max))&&(e.titre+" "+e.lieu+" "+e.quartier+" "+e.description).toLowerCase().includes(q));
  const tri=$("#tri")?.value||"date";
  l.sort((a,b)=>tri==="prix"?(Number(a.prix??Infinity)-Number(b.prix??Infinity)):tri==="titre"?a.titre.localeCompare(b.titre,"fr"):tri==="rooms"?roomsDe(b.id).length-roomsDe(a.id).length:(a.date+a.heure).localeCompare(b.date+b.heure));
  $("#liste").innerHTML=[...new Set(l.map(e=>e.date))].map(d=>`<h2 class="jour"><b>${parts(d)[1]}</b>${parts(d)[0]}<small>${parts(d)[2]}</small></h2><div class="grille">${l.filter(e=>e.date===d).map(carte).join("")}</div>`).join("")||`<p class="vide">Aucun événement ne correspond. Essaie d’autres filtres.</p>`;
