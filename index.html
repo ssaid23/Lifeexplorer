@@ -156,6 +156,7 @@ label{display:grid;gap:4px;font-weight:600}
 <header class="top">
   <input id="q" type="search" placeholder="Chercher un événement, un lieu, un quartier" aria-label="Rechercher">
   <nav class="liens"><button data-act="rapide" data-v="dem">Demain</button><button data-act="rapide" data-v="we">Ce week-end</button><button data-act="export-filtres">Exporter .ics</button></nav>
+  <button class="btn clair" type="button" id="bouton-compte">Se connecter</button>
   <button class="avatar" id="avatar" data-act="profil" aria-label="Mon profil">🧭</button>
 </header>
 <main id="contenu">
@@ -316,6 +317,7 @@ function ouvrirEv(id) {
     <p>${esc(e.description)}</p>
     ${e.lien && /^https?:/i.test(e.lien) ? `<p><a href="${esc(e.lien)}" target="_blank" rel="noopener noreferrer">${/(quefaire|opendata)\.paris\.fr/i.test(e.lien) ? "Fiche Que faire à Paris" : "Site de l’activité"}</a></p>` : ""}
     ${e.source ? `<p class="meta">Source : ${esc(e.source)}</p>` : ""}
+    <button class="btn clair" type="button" data-sortie-faite="${esc(id)}" data-sortie-titre="${esc(e.titre)}" data-sortie-date="${esc(e.date)}">J’y suis allé</button>
     <h3>Rooms pour y aller ensemble</h3>
     ${roomsDe(id).map(roomLigne).join("") || `<p class="vide">Aucune room pour l’instant. Crée la première !</p>`}
     <button class="btn" data-act="nouvelle" data-id="${id}">Créer une room</button>
@@ -552,5 +554,40 @@ document.addEventListener("click", e => {
   if (b.closest(".pin")) $("#agenda").scrollIntoView({behavior: "smooth"});
 });
 </script>
+<dialog id="compte-social">
+  <div class="pad">
+    <button class="btn clair" id="social-fermer" type="button">Fermer</button>
+    <section data-mode="connexion" hidden>
+      <h2>Se connecter à LifeExplorer</h2>
+      <button class="btn clair" id="social-google" type="button">Continuer avec Google</button>
+      <form id="social-email">
+        <label>Ton adresse e-mail <input name="email" type="email" required autocomplete="email"></label>
+        <button class="btn">Recevoir mon lien de connexion</button>
+      </form>
+    </section>
+    <section data-mode="compte" hidden>
+      <h2>Mon profil</h2>
+      <form id="social-profil">
+        <label>Pseudo <input name="pseudo" required maxlength="24"></label>
+        <label>Avatar (emoji) <input name="avatar" maxlength="12"></label>
+        <label>Bio <textarea name="bio" maxlength="160"></textarea></label>
+        <label><input type="checkbox" name="is_public"> Rendre mon profil public</label>
+        <button class="btn">Enregistrer le profil</button>
+      </form>
+      <p><a id="social-lien" hidden>Ouvrir mon profil partageable</a></p>
+      <button class="btn clair" id="social-deconnexion" type="button">Se déconnecter</button>
+    </section>
+    <section data-mode="public" hidden>
+      <h2 id="social-public-nom"></h2>
+      <p id="social-public-bio"></p>
+    </section>
+    <section>
+      <h3>Sorties faites</h3>
+      <ul id="social-sorties"></ul>
+    </section>
+    <p role="status"></p>
+  </div>
+</dialog>
+<script type="module" src="./social.js"></script>
 </body>
 </html>
