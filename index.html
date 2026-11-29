@@ -565,7 +565,7 @@ render = function () { renderBase(); rRail(); rPouls(); rTop(); };
 
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
-  if (["favoris", "map", "rapide", "jour", "export-filtres"].includes(b.dataset.act) && $("#evenements").hidden) vue("evenements");
+  if (["favoris", "map", "rapide", "jour"].includes(b.dataset.act) && $("#evenements").hidden) vue("evenements");
   if (b.closest(".pin")) $("#agenda").scrollIntoView({behavior: "smooth"});
 });
 </script>
