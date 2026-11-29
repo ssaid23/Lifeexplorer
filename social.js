@@ -12,6 +12,31 @@ const params = new URLSearchParams(location.search);
 const publicId = params.get("profil");
 const profileRequested = params.has("mon-profil");
 let user = null;
+let profilPret = false;
+let modeEmail = "connexion";
+let favoris = new Set();
+const operationsFavoris = new Set();
+
+function definirProfilPret(valeur) {
+  profilPret = valeur;
+  document.documentElement.dataset.profilPret = valeur ? "oui" : "non";
+}
+
+async function chargerFavoris(id) {
+  const {data, error} = await client.from("event_favorites").select("event_id").eq("user_id", id);
+  if (error) throw error;
+  if (user?.id !== id) return;
+  favoris = new Set(data.map(ligne => ligne.event_id));
+  window.lifeExplorerFavoris([...favoris]);
+}
+
+async function verifierProfil(id) {
+  const {data, error} = await client.from("social_profiles").select("user_id").eq("user_id", id).maybeSingle();
+  if (error) throw error;
+  if (user?.id !== id) return;
+  definirProfilPret(Boolean(data));
+  if (data) await chargerFavoris(id);
+}
 
 const pageUrl = location.origin + location.pathname;
 const redirectTo = pageUrl + "?mon-profil=1";
@@ -71,6 +96,7 @@ async function loadAccount() {
   ]);
   if (p.error || v.error) throw p.error || v.error;
   if (user?.id !== id) return;
+  definirProfilPret(Boolean(p.data));
   const fields = profile.elements;
   fields.pseudo.value = p.data?.pseudo || "";
   fields.avatar.value = p.data?.avatar || "🧭";
@@ -121,7 +147,21 @@ async function openPublic(id) {
 }
 
 client.auth.onAuthStateChange((_event, session) => {
+  const idPrecedent = user?.id;
   user = session?.user || null;
+  if (idPrecedent !== user?.id) {
+    definirProfilPret(false);
+    favoris = new Set();
+    window.lifeExplorerFavoris([]);
+    if (user) {
+      const id = user.id;
+      setTimeout(() => verifierProfil(id).catch(error => {
+        if (user?.id === id) console.warn("Profil indisponible", error.message);
+      }), 0);
+    } else if (!document.querySelector("#favoris").hidden || !document.querySelector("#rooms").hidden) {
+      document.querySelector('[data-vue="evenements"]').click();
+    }
+  }
   account.textContent = user ? "Mon profil" : "Se connecter";
   if (_event === "INITIAL_SESSION" && profileRequested && !publicId) setTimeout(() => run(openAccount), 0);
 });
@@ -131,14 +171,58 @@ account.addEventListener("click", event => {
 });
 dialog.querySelector("#social-fermer").addEventListener("click", () => dialog.close());
 
+const password = emailForm.elements.password;
+const emailAction = dialog.querySelector("#social-email-action");
+const lienEmail = dialog.querySelector("#social-lien-email");
+
+function changerModeEmail(valeur) {
+  modeEmail = valeur;
+  const avecMotDePasse = valeur !== "lien";
+  const inscription = valeur === "inscription";
+  password.value = "";
+  password.required = avecMotDePasse;
+  password.autocomplete = inscription ? "new-password" : "current-password";
+  password.minLength = inscription ? 8 : 0;
+  dialog.querySelector("#social-password-label").hidden = !avecMotDePasse;
+  emailAction.textContent = inscription ? "Créer mon compte" : avecMotDePasse ? "Se connecter" : "Envoyer le lien";
+  lienEmail.textContent = avecMotDePasse ? "Recevoir un lien par e-mail" : "Utiliser un mot de passe";
+  for (const bouton of dialog.querySelectorAll("[data-auth-mode]")) {
+    bouton.setAttribute("aria-pressed", String(bouton.dataset.authMode === valeur));
+  }
+  notice.textContent = "";
+}
+
+for (const bouton of dialog.querySelectorAll("[data-auth-mode]")) {
+  bouton.addEventListener("click", () => changerModeEmail(bouton.dataset.authMode));
+}
+lienEmail.addEventListener("click", () => changerModeEmail(modeEmail === "lien" ? "connexion" : "lien"));
+
 emailForm.addEventListener("submit", event => {
   event.preventDefault();
   run(async () => {
-    const email = new FormData(emailForm).get("email");
-    const {error} = await client.auth.signInWithOtp({email, options: {emailRedirectTo: redirectTo}});
-    if (error) throw error;
-    mode("connexion");
-    show("Ouvre le lien reçu par e-mail dans ce navigateur.");
+    const email = emailForm.elements.email.value.trim();
+    const motDePasse = password.value;
+    const action = modeEmail;
+    emailAction.disabled = true;
+    try {
+      let resultat;
+      if (action === "inscription") {
+        resultat = await client.auth.signUp({email, password: motDePasse, options: {emailRedirectTo: redirectTo}});
+      } else if (action === "connexion") {
+        resultat = await client.auth.signInWithPassword({email, password: motDePasse});
+      } else {
+        resultat = await client.auth.signInWithOtp({email, options: {emailRedirectTo: redirectTo, shouldCreateUser: false}});
+      }
+      if (resultat.error) throw resultat.error;
+      password.value = "";
+      if (resultat.data.session) {
+        await openAccount();
+      } else {
+        show(action === "inscription" ? "Vérifie ta boîte e-mail pour confirmer ton compte." : "Ouvre le lien reçu par e-mail dans ce navigateur.");
+      }
+    } finally {
+      emailAction.disabled = false;
+    }
   });
 });
 
@@ -158,6 +242,7 @@ profile.addEventListener("submit", event => {
     });
     if (error) throw error;
     await loadAccount();
+    await chargerFavoris(user.id);
     show("Profil enregistré.");
   });
 });
@@ -172,6 +257,27 @@ dialog.querySelector("#social-deconnexion").addEventListener("click", () => run(
 }));
 
 document.addEventListener("click", event => {
+  const coeur = event.target.closest('[data-act="fav"]');
+  if (coeur && user && profilPret) {
+    const id = user.id, eventId = coeur.dataset.id;
+    if (operationsFavoris.has(eventId)) return;
+    operationsFavoris.add(eventId);
+    run(async () => {
+      try {
+        const table = client.from("event_favorites");
+        const retirer = favoris.has(eventId);
+        const {error} = retirer ? await table.delete().eq("user_id", id).eq("event_id", eventId) :
+          await table.upsert({user_id:id, event_id:eventId}, {ignoreDuplicates:true});
+        if (error) throw error;
+        if (user?.id !== id) return;
+        if (retirer) favoris.delete(eventId); else favoris.add(eventId);
+        window.lifeExplorerFavoris([...favoris]);
+      } finally {
+        operationsFavoris.delete(eventId);
+      }
+    });
+    return;
+  }
   const button = event.target.closest("[data-sortie-faite]");
   if (!button) return;
   const selected = {event_id: button.dataset.sortieFaite, title: button.dataset.sortieTitre, event_date: button.dataset.sortieDate || null};
