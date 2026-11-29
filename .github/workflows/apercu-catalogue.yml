@@ -1,0 +1,27 @@
+name: Aperçu catalogue
+on:
+  pull_request:
+    paths:
+      - index.html
+      - scripts/import.js
+      - .github/workflows/apercu-catalogue.yml
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/import.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LifeExplorer-apercu
+          path: |
+            index.html
+            evenements.json
+          if-no-files-found: error
+          retention-days: 7
