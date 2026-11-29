@@ -337,12 +337,10 @@ function rFiltres() {
   const aujourdHui = iso(0), demain = iso(1);
   const ds = [...new Set(EVENEMENTS.map(e => e.date))]
     .filter(date => date !== aujourdHui && date !== demain).sort();
-  const jourCourt = new Intl.DateTimeFormat("fr-FR", {day:"numeric", month:"short", timeZone:"UTC"});
-  const [samedi, dimanche] = datesWeekend(aujourdHui).map(d => new Date(d + "T12:00:00Z"));
   const datesRapides = [
     ["auj", "Aujourd’hui"],
     ["dem", "Demain"],
-    ["we", "Ce week-end · " + jourCourt.formatRange(samedi, dimanche)]
+    ["we", "Ce week-end"]
   ];
   $("#jours").replaceChildren(new Option("Toutes les dates", ""),
     ...datesRapides.map(([id, label]) => new Option(label, ":" + id)),
