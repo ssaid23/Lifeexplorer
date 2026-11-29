@@ -106,6 +106,7 @@ async function loadAccount() {
   dialog.querySelector("#social-nom").textContent = p.data?.pseudo || "Mon profil";
   dialog.querySelector("#social-bio").textContent = fields.bio.value;
   dialog.querySelector("#social-modifier").open = !p.data;
+  if (!p.data) notice.textContent = "Choisis un pseudo et enregistre ton profil pour accéder à tes favoris et à tes sorties.";
   profileLink.href = pageUrl + "?profil=" + encodeURIComponent(id);
   profileLink.hidden = !p.data?.is_public;
   renderVisits(v.data, true);
