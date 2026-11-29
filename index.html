@@ -148,6 +148,11 @@ label{display:grid;gap:4px;font-weight:600}
   .toolbar>*{width:100%;min-width:0;min-height:44px;margin:0}
   #jours{min-height:44px}
 }
+.agenda-filtres>label{min-width:0}
+.agenda-filtres select{min-width:0;max-width:100%}
+.agenda-options{margin:8px 0}
+.agenda-options summary{cursor:pointer;font-weight:700;padding:8px 0}
+#favoris h1{margin:18px 0}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -160,7 +165,7 @@ label{display:grid;gap:4px;font-weight:600}
   <nav class="menu" aria-label="Navigation">
     <button data-vue="evenements" class="on">▦ Découvrir</button>
     <button data-act="rapide" data-v="auj">☀ Aujourd’hui</button>
-    <button data-act="favoris">♥ Mes favoris</button>
+    <a href="#favoris" id="ouvrir-favoris">♥ Mes favoris</a>
     <button data-vue="rooms">💬 Mes rooms</button>
     <button data-act="map">⌖ Carte</button>
   </nav>
@@ -169,30 +174,35 @@ label{display:grid;gap:4px;font-weight:600}
 <div class="col">
 <header class="top">
   <input id="q" type="search" placeholder="Chercher un événement, un lieu, un quartier" aria-label="Rechercher">
-  <nav class="liens"><button data-act="rapide" data-v="dem">Demain</button><button data-act="rapide" data-v="we">Ce week-end</button></nav>
   <a class="btn clair" id="bouton-compte" href="?mon-profil=1">Se connecter</a>
 </header>
 <main id="contenu">
   <section id="evenements">
     <div class="entete"><p class="date-chip" id="auj"></p><h1>Que faire à Paris ?</h1></div>
-    <div class="bloc-t"><h2 class="st">Bientôt près de toi</h2></div>
-    <div class="rail" id="rail"></div>
     <div class="bloc-t"><h2 class="st">Le pouls de Paris</h2><span class="sous">Événements par jour, sur 14 jours</span></div>
     <div class="pouls" id="pouls"></div>
-    <div class="duo">
-      <div><div class="bloc-t"><h2 class="st">Les plus attendus</h2></div><div class="top2" id="top2"></div></div>
-      <div><div class="bloc-t"><h2 class="st">Rooms ouvertes</h2></div><div id="panelRooms"></div></div>
-    </div>
     <div class="bloc-t" id="agenda"><h2 class="st">Tout l’agenda, jour par jour</h2></div>
-    <div id="rapides"></div>
-    <div class="jours"><label for="jours">Date</label><select class="puce" id="jours"><option value="">Toutes les dates</option></select></div>
-    <div class="toolbar"><select id="tri" aria-label="Trier les événements"><option value="date">Trier : date</option><option value="prix">Prix croissant</option><option value="titre">Nom A–Z</option><option value="rooms">Popularité des rooms</option></select><select id="quartier" aria-label="Filtrer par quartier"><option value="">Tous les quartiers</option></select><label>Budget max. <input id="prixMax" type="number" min="0" step="0.01" placeholder="€" aria-label="Budget maximum en euros"></label><button class="btn clair" data-act="favoris">♥ Mes favoris</button><button class="btn clair" data-act="map">Carte</button></div>
-    <div class="filtres">
-      <div id="cats"></div>
-      <label><input type="checkbox" id="gratuit"> Gratuit seulement</label>
+    <div class="toolbar agenda-filtres">
+      <label>Date <select id="jours" aria-label="Date"><option value="">Toutes les dates</option></select></label>
+      <label>Catégorie <select id="cats" aria-label="Catégorie"></select></label>
+      <button type="button" class="btn clair" data-act="map">Carte</button>
     </div>
+    <details class="agenda-options">
+      <summary>Plus de filtres</summary>
+      <div class="toolbar">
+        <select id="tri" aria-label="Trier les événements"><option value="date">Trier par date</option><option value="prix">Prix croissant</option><option value="titre">Nom A–Z</option></select>
+        <select id="quartier" aria-label="Filtrer par quartier"><option value="">Tous les quartiers</option></select>
+        <label>Budget max. <input id="prixMax" type="number" min="0" step="0.01" placeholder="€" aria-label="Budget maximum en euros"></label>
+        <label><input type="checkbox" id="gratuit"> Gratuit seulement</label>
+      </div>
+    </details>
     <div class="catalogue-etat"><p id="resultats" role="status"></p><button type="button" class="btn clair" id="effacer-filtres" hidden>Effacer les filtres</button></div>
     <div id="liste"></div><div id="carteMap" hidden></div>
+  </section>
+  <section id="favoris" hidden>
+    <a class="btn clair" href="#agenda">← Retour à l’agenda</a>
+    <h1 id="titre-favoris" tabindex="-1">Mes favoris</h1>
+    <div class="grille" id="liste-favoris"></div>
   </section>
   <section id="rooms" hidden>
     <div class="tete"><h2>Mes rooms</h2></div>
@@ -265,12 +275,17 @@ const img = u => encodeURI(u).replace(/'/g, "%27");
 const fen = $("#fen");
 let cat = "Tout", jourSel = "", rapide = "";
 $("#jours").addEventListener("change", event => {
-  jourSel = event.target.value;
-  rapide = "";
+  const valeur = event.target.value;
+  rapide = valeur.startsWith(":") ? valeur.slice(1) : "";
+  jourSel = rapide ? "" : valeur;
   rFiltres();
   rListe();
 });
 
+$("#cats").addEventListener("change", event => {
+  cat = event.target.value;
+  rListe();
+});
 function moi() {
   toast("La publication des rooms et des avis sera disponible après leur raccordement aux comptes.");
   return "";
@@ -298,11 +313,14 @@ const carte = e => {
 
 function rFiltres() {
   const ds = [...new Set(EVENEMENTS.map(e => e.date))].sort();
-  $("#jours").replaceChildren(new Option("Toutes les dates", ""), ...ds.map(d => new Option(court(d), d)));
+  const datesRapides = [["auj", "Aujourd’hui"], ["dem", "Demain"], ["we", "Ce week-end"], ["we-gratuit", "Gratuit ce week-end"], ["soir-budget", "Ce soir à moins de 15 €"]];
+  $("#jours").replaceChildren(new Option("Toutes les dates", ""),
+    ...datesRapides.map(([id, label]) => new Option(label, ":" + id)),
+    ...ds.map(d => new Option(court(d), d)));
   if (jourSel && !ds.includes(jourSel)) $("#jours").add(new Option(court(jourSel), jourSel));
-  $("#jours").value = jourSel;
-  $("#rapides").innerHTML = [["auj", "Aujourd’hui"], ["dem", "Demain"], ["we", "Ce week-end"], ["we-gratuit", "Gratuit ce week-end"], ["soir-budget", "Ce soir à moins de 15 €"]].map(([k, t]) => `<button class="puce${k === rapide ? " on" : ""}" data-act="rapide" data-v="${k}">${t}</button>`).join("");
-  $("#cats").innerHTML = ["Tout", ...CATEGORIES].map(c => { const [bg, fg] = coul({categorie: c}); return `<button class="puce${c === cat ? " on" : ""}" style="--c:${bg};--fg:${fg}" data-act="cat" data-v="${esc(c)}"><i class="pt" style="background:${bg}"></i>${esc(c)}</button>`; }).join("");
+  $("#jours").value = rapide ? ":" + rapide : jourSel;
+  $("#cats").replaceChildren(new Option("Toutes les catégories", "Tout"), ...CATEGORIES.map(c => new Option(c, c)));
+  $("#cats").value = cat;
 }
 
 function rListe() {
@@ -392,7 +410,10 @@ document.addEventListener("click", e => {
   if (e.target === fen) { fen.close(); return; }
   const el = e.target.closest("[data-act],[data-vue]"); if (!el) return;
   const {act, id, v} = el.dataset;
-  if (el.dataset.vue) return vue(el.dataset.vue);
+  if (el.dataset.vue) {
+    if (location.hash === "#favoris") history.replaceState(null, "", location.pathname + location.search);
+    return vue(el.dataset.vue);
+  }
   if (act === "cat") { cat = v; rFiltres(); rListe(); }
   else if (act === "rapide") { rapide = rapide === v ? "" : v; jourSel = ""; rFiltres(); rListe(); }
   else if (act === "ev") ouvrirEv(id);
@@ -449,18 +470,17 @@ fetch("evenements.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("e
 $("#effacer-filtres").addEventListener("click", () => {
   cat = "Tout";
   jourSel = rapide = "";
-  afficherFavoris = false;
   $("#q").value = $("#quartier").value = $("#prixMax").value = "";
   $("#gratuit").checked = false;
   $("#tri").value = "date";
   rFiltres();
   rListe();
 });
-let afficherFavoris=false, carteActive=false, mapInstance=null, toastTimer=null;
+let carteActive=false, mapInstance=null, toastTimer=null;
 const toast = (message) => { let t=$("#toast"); if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");t.setAttribute("aria-live","polite");document.body.append(t);} t.textContent=message; t.hidden=false; clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,3200); };
 const favoris = () => Array.isArray(S.favoris)?S.favoris:[];
 const estFav = id => favoris().includes(id);
-const toggleFav = id => { S.favoris=estFav(id)?favoris().filter(x=>x!==id):[...favoris(),id];save();rListe();toast(estFav(id)?"Ajouté aux favoris":"Retiré des favoris"); };
+const toggleFav = id => { S.favoris=estFav(id)?favoris().filter(x=>x!==id):[...favoris(),id];save();rListe();rFavoris();toast(estFav(id)?"Ajouté aux favoris":"Retiré des favoris"); };
 const safeDate = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d||"")) && !Number.isNaN(new Date(d+"T12:00:00").getTime());
 
 function partager(e){const url=new URL(location.href);url.searchParams.set("event",e.id);const data={title:e.titre,text:`${e.titre} — ${quand(e)}`,url:url.href};if(navigator.share)navigator.share(data).catch(()=>{});else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(url.href).then(()=>toast("Lien copié")).catch(()=>toast(url.href));else prompt("Copie ce lien :",url.href);}
@@ -480,11 +500,11 @@ function profilRoom(id){const r=S.rooms.find(x=>x.id===id);if(!r)return; if(r.or
 const originalRListe=rListe;
 rListe=function(){
  const q=$("#q").value.toLowerCase(),g=$("#gratuit").checked,quartier=$("#quartier")?.value||"",max=$("#prixMax")?.value;
- let l=EVENEMENTS.filter(e=>(cat==="Tout"||e.categorie===cat)&&(!jourSel||e.date===jourSel)&&rapideOk(e)&&(!g||e.prix===0)&&(!afficherFavoris||estFav(e.id))&&(!quartier||e.quartier===quartier)&&(max===""||max==null||(e.prix!=null&&e.prix<=+max))&&(e.titre+" "+e.lieu+" "+e.quartier+" "+e.description).toLowerCase().includes(q));
+ let l=EVENEMENTS.filter(e=>(cat==="Tout"||e.categorie===cat)&&(!jourSel||e.date===jourSel)&&rapideOk(e)&&(!g||e.prix===0)&&(!quartier||e.quartier===quartier)&&(max===""||max==null||(e.prix!=null&&e.prix<=+max))&&(e.titre+" "+e.lieu+" "+e.quartier+" "+e.description).toLowerCase().includes(q));
  const tri=$("#tri")?.value||"date";
  l.sort((a,b)=>tri==="prix"?(Number(a.prix??Infinity)-Number(b.prix??Infinity)):tri==="titre"?a.titre.localeCompare(b.titre,"fr"):tri==="rooms"?roomsDe(b.id).length-roomsDe(a.id).length:(a.date+a.heure).localeCompare(b.date+b.heure));
  $("#resultats").textContent = l.length.toLocaleString("fr-FR") + (l.length === 1 ? " sortie" : " sorties");
- $("#effacer-filtres").hidden = !(q || g || quartier || max || afficherFavoris || jourSel || rapide || cat !== "Tout" || $("#tri").value !== "date");
+ $("#effacer-filtres").hidden = !(q || g || quartier || max || jourSel || rapide || cat !== "Tout" || $("#tri").value !== "date");
  const groupes = new Map();
  for (const evenement of l) {
    if (!groupes.has(evenement.date)) groupes.set(evenement.date, []);
@@ -505,7 +525,6 @@ document.addEventListener("click",e=>{
  const b=e.target.closest("[data-act]");if(!b)return;const {act,id}=b.dataset;
  if(act==="theme"){document.body.classList.toggle("dark");localStorage.setItem("lifeexplorer-theme",document.body.classList.contains("dark")?"dark":"light");b.textContent=document.body.classList.contains("dark")?"☀":"☾";}
  else if(act==="fav")toggleFav(id);
- else if(act==="favoris"){afficherFavoris=!afficherFavoris;carteActive=false;$("#carteMap").hidden=true;$("#liste").hidden=false;rListe();toast(afficherFavoris?"Affichage des favoris":"Tous les événements");}
  else if(act==="share")partager(ev(id));
  else if(act==="map")ouvrirCarte();
  else if(act==="ce-soir"){rapide="auj";jourSel="";rFiltres();rListe();window.scrollTo({top:$("#jours").offsetTop-80,behavior:"smooth"});}
@@ -537,12 +556,6 @@ if(paramsURL.has("event")){const wanted=paramsURL.get("event");setTimeout(()=>{i
 
 /* ============ 8. TABLEAU DE BORD : à venir, pouls de Paris, plus attendus, rooms ============ */
 const badgeJour = d => d === iso(0) ? "Aujourd’hui" : new Date(d + "T12:00").toLocaleDateString("fr-FR", {day:"numeric", month:"short"});
-const aVenir = () => EVENEMENTS.filter(e => e.date >= iso(0)).sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure));
-
-function rRail() {
-  $("#rail").innerHTML = aVenir().slice(0, 10).map(e => `<article class="rc" data-act="ev" data-id="${esc(e.id)}" tabindex="0" role="button" aria-label="Voir ${esc(e.titre)}">${affiche(e)}<span class="dbadge${e.date === iso(0) ? " auj" : ""}">${badgeJour(e.date)}</span><div class="info"><h3>${esc(e.titre)}</h3><small>${esc(e.lieu)}</small><small>${e.heure ? e.heure + " · " : ""}${prix(e.prix)}</small></div></article>`).join("") || `<p class="vide">Aucun événement à venir pour l’instant.</p>`;
-}
-
 function rPouls() {
   const jours = Array.from({length: 14}, (_, i) => iso(i)), n = d => EVENEMENTS.filter(e => e.date === d).length;
   const max = Math.max(1, ...jours.map(n)), W = 1000, H = 190, dx = W / jours.length;
@@ -555,17 +568,32 @@ function rPouls() {
   $("#pouls").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Nombre d’événements par jour sur 14 jours"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#FF3D6E"/><stop offset=".5" stop-color="#7B5CFF"/><stop offset="1" stop-color="#14C8A8"/></linearGradient></defs><path d="${path}" fill="none" stroke="url(#pg)" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round"/>${pins}${axes}</svg>`;
 }
 
-function rTop() {
-  $("#top2").innerHTML = aVenir().sort((a, b) => roomsDe(b.id).length - roomsDe(a.id).length).slice(0, 2).map(carte).join("");
-  $("#panelRooms").innerHTML = S.rooms.slice(-4).reverse().map(r => `<div class="room"><div><b>${esc(r.nom)}</b><br><small>${esc(ev(r.evId).titre)} · ${badgeJour(ev(r.evId).date)}</small></div><span class="n">${r.participants.length}/${r.max}</span><button class="btn clair" data-act="room" data-id="${r.id}">Ouvrir</button></div>`).join("") || `<p class="vide">Aucune room pour l’instant. Ouvre un événement pour en créer une.</p>`;
-}
 
+
+function rFavoris() {
+  const selection = EVENEMENTS.filter(e => estFav(e.id));
+  $("#liste-favoris").innerHTML = selection.map(carte).join("") ||
+    '<p class="vide">Aucun favori. Utilise le cœur d’une sortie pour la retrouver ici.</p>';
+}
+function afficherDestination() {
+  if (location.hash === "#favoris") {
+    vue("favoris");
+    rFavoris();
+    $("#titre-favoris").focus({preventScroll:true});
+    window.scrollTo(0, 0);
+  } else if (location.hash === "#agenda" || !$("#favoris").hidden) {
+    vue("evenements");
+    if (location.hash === "#agenda") $("#agenda").scrollIntoView();
+  }
+}
+window.addEventListener("hashchange", afficherDestination);
 const renderBase = render;
-render = function () { renderBase(); rRail(); rPouls(); rTop(); };
+render = function () { renderBase(); rPouls(); rFavoris(); };
+afficherDestination();
 
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
-  if (["favoris", "map", "rapide", "jour"].includes(b.dataset.act) && $("#evenements").hidden) vue("evenements");
+  if (["map", "rapide", "jour"].includes(b.dataset.act) && $("#evenements").hidden) vue("evenements");
   if (b.closest(".pin")) $("#agenda").scrollIntoView({behavior: "smooth"});
 });
 </script>
