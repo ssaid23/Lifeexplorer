@@ -3,7 +3,6 @@ const fs = require("fs");
 
 /* ===== Réglages à modifier si besoin ===== */
 const JOURS = 30;   // nombre de jours à venir à importer
-const MAX = 1500;   // nombre maximum d'événements gardés
 const SOURCE = "Que faire à Paris – Ville de Paris (opendata.paris.fr)";
 const URL_API = "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records";
 
@@ -30,8 +29,37 @@ const STYLE = {
 const txt = h => String(h ?? "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
   .replace(/&#39;|&rsquo;/g, "’").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
 
-/* ===== Filtre 18-25 ans : seuls les événements qui visent cette tranche d'âge sont gardés ===== */
-let nbJeunes = 0, nbEcartes = 0;
+const normal = value => txt(value).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const SEUIL = 57;
+function pertinence(r, prix, heure, gps) {
+  const publicCible = normal(r.audience);
+  const titre = normal(r.title);
+  const sujet = normal([r.title, r.tags, r.lead_text].join(" "));
+  const limites = publicCible + " " + titre + " " + normal(r.lead_text);
+  if (/\b(?:reserve(?:e|s|es)? (?:aux enfants|aux scolaires|aux seniors)|enfants uniquement|public scolaire uniquement|seniors uniquement)\b/.test(limites)) return null;
+  const tranche = publicCible.match(/\b(\d{1,2})\s*(?:a|[-–])\s*(\d{1,2})\s*ans\b/);
+  if (tranche && (+tranche[2] < 18 || +tranche[1] > 25)) return null;
+  if (/\b(?:enfants|jeune public|scolaires)\b/.test(publicCible) && !/famille|adultes|tout public|accompagn/.test(publicCible)) return null;
+  const jeune = ciblesJeunes(publicCible + " " + titre);
+  const raisons = [
+    ["thématique", /\b(concert|festival|musique|dj|cinema|expo\w*|atelier|danse|sport|theatre|humour|jeux|friperie|brocante)\b/.test(sujet) ? 30 : 15, 30],
+    ["prix", prix == null ? 10 : prix === 0 ? 20 : prix <= 10 ? 17 : prix <= 20 ? 12 : prix <= 35 ? 6 : 2, 20],
+    ["social", /\b(rencontre\w*|collectif|participatif|atelier|tournoi|debat|bal)\b/.test(sujet) ? 15 : 7.5, 15],
+    ["public", jeune ? 15 : /tout public|adultes/.test(publicCible) ? 12 : 7.5, 15],
+    ["originalité", /\b(insolite|immersif|vernissage|nocturne|initiation|plein air|ephemere)\b/.test(sujet) ? 10 : 5, 10],
+    ["horaires et accès", (heure >= "17:00" ? 5 : 2.5) + (gps || /metro|pmr|accessible/.test(normal(r.transport || r.accessibility)) ? 5 : 2.5), 10]
+  ].map(([critere, points, maximum]) => ({critere, points, maximum}));
+  return {score: Math.round(raisons.reduce((total, raison) => total + raison.points, 0)), raisons};
+}
+
+function coordonnees(r) {
+  const point = r.lat_lon;
+  const [lat, lon] = typeof point === "string" ? point.split(",") : [point?.lat, point?.lon];
+  if ([lat, lon].some(v => !["number", "string"].includes(typeof v) || String(v).trim() === "")) return null;
+  const a = Number(lat), b = Number(lon);
+  return Number.isFinite(a) && Number.isFinite(b) && Math.abs(a) <= 90 && Math.abs(b) <= 180 ? {lat: a, lon: b} : null;
+}
+
 
 function ciblesJeunes(texte) {
   for (const m of texte.matchAll(/(\d{1,2})\s*(?:-|–|—|à|et)\s*(\d{1,2})\s*ans/gi)) {
@@ -56,37 +84,53 @@ function lienOfficiel(r) {
   return "";
 }
 
-async function recuperer() {
-  const tous = [];
-  for (let offset = 0; offset < 9900; offset += 100) {
-    const params = new URLSearchParams({
-      limit: "100", offset: String(offset), order_by: "date_start",
-      where: `date_end >= date'${debut}' AND date_start <= date'${fin}'`
-    });
-    const rep = await fetch(`${URL_API}?${params}`);
-    if (!rep.ok) throw new Error(`Erreur ${rep.status} : ${(await rep.text()).slice(0, 600)}`);
-    const data = await rep.json();
-    if (offset === 0) {
-      console.log("Total annoncé par l'API :", data.total_count);
-      console.log("Premier enregistrement reçu :", JSON.stringify(data.results?.[0], null, 2)?.slice(0, 2000));
+async function lirePage(url, fetchPage) {
+  for (let tentative = 0; tentative < 3; tentative++) {
+    try {
+      const rep = await fetchPage(url, {signal: AbortSignal.timeout(12000)});
+      if (rep.ok) return await rep.json();
+      if (rep.status !== 429 && rep.status < 500) return null;
+    } catch (error) {
+      if (tentative === 2) throw error;
     }
-    tous.push(...(data.results || []));
-    if (!data.results || data.results.length < 100) break;
+    if (tentative < 2) await new Promise(resolve => setTimeout(resolve, 500 * 2 ** tentative));
   }
+  throw new Error("API indisponible après trois tentatives");
+}
+
+async function recuperer(fetchPage = fetch) {
+  const tous = [];
+  let total;
+  do {
+    const offset = tous.length;
+    if (offset >= 10000) throw new Error("Fenêtre de pagination dépassée");
+    const params = new URLSearchParams({
+      limit: "100", offset: String(offset), order_by: "date_start, id",
+      where: "(date_end >= date'" + debut + "' OR (date_end IS NULL AND date_start >= date'" + debut + "')) AND date_start <= date'" + fin + "'"
+    });
+    const data = await lirePage(URL_API + "?" + params, fetchPage);
+    if (!Number.isSafeInteger(data?.total_count) || !Array.isArray(data.results) ||
+        data.results.length > 100 || data.total_count < offset + data.results.length ||
+        (total !== undefined && data.total_count !== total) ||
+        (!data.results.length && offset < data.total_count)) {
+      throw new Error("Pagination API incohérente à la position " + offset);
+    }
+    total = data.total_count;
+    tous.push(...data.results);
+  } while (tous.length < total);
   return tous;
 }
 
 function convertir(r) {
-  if (!r.title || !r.date_start) return null;
+  if (!r || !txt(r.title) || typeof r.date_start !== "string") return null;
+  const start = Date.parse(r.date_start);
+  const end = r.date_end ? Date.parse(r.date_end) : start;
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) return null;
   const jDebut = jourParis(r.date_start);
   const jFin = r.date_end ? jourParis(r.date_end) : jDebut;
   if (jFin < debut || jDebut > fin) return null;
   const h = heureParis(r.date_start);
   const tags = Array.isArray(r.tags) ? r.tags.join(" ") : txt(r.tags);
-  const texteCible = [r.audience, tags, r.title, r.lead_text, r.description].map(txt).join(" ");
-  const vise = ciblesJeunes(texteCible);
-  if (!vise) { nbEcartes++; return null; }
-  if (vise) nbJeunes++;
   const categorie = (CATEGORIES.find(([, re]) => re.test(tags + " " + r.title)) || ["Autres"])[0];
   const [emoji, c1, c2] = STYLE[categorie];
   const cp = txt(r.address_zipcode);
@@ -96,6 +140,9 @@ function convertir(r) {
   const detail = txt(r.price_detail);
   const nombre = detail.match(/(\d+(?:[.,]\d+)?)\s*(€|euro)/i);
   const prix = (type.includes("gratuit") && !type.includes("condition")) ? 0 : nombre ? Number(nombre[1].replace(",", ".")) : null;
+  const gps = coordonnees(r);
+  const evaluation = pertinence(r, prix, h === "00:00" ? "" : h, gps);
+  if (!evaluation || evaluation.score < SEUIL) return null;
   const affiche = typeof r.cover_url === "string" ? r.cover_url : (r.cover_url && r.cover_url.url) || "";
   return {
     id: "q" + String(r.id ?? r.title + jDebut).replace(/[^a-zA-Z0-9]/g, "-"),
@@ -105,21 +152,46 @@ function convertir(r) {
     lieu: txt(r.address_name) || "Lieu précisé sur la fiche",
     adresse: [r.address_street, cp, r.address_city].map(txt).filter(Boolean).join(", "),
     quartier, prix, tarif: detail.slice(0, 200), emoji, c1, c2,
+    ...evaluation, ...(gps || {}),
     affiche, lien: lienOfficiel(r) || (/^https?:\/\//i.test(String(r.url ?? "")) ? String(r.url).trim() : ""), cible: "18-25",
     description: txt([r.lead_text, r.description].filter(Boolean).join(" ")).slice(0, 1500),
     source: SOURCE
   };
 }
 
-(async () => {
-  const brut = await recuperer();
+async function importer({fetchPage = fetch, destination = "evenements.json", simulation = false} = {}) {
+  const brut = await recuperer(fetchPage);
+  const ancien = new Set();
   const unique = new Map();
-  for (const r of brut) { const e = convertir(r); if (e && !unique.has(e.id)) unique.set(e.id, e); }
-  const liste = [...unique.values()].sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure)).slice(0, MAX);
-  if (!liste.length) throw new Error("Aucun événement 18-25 ans trouvé sur la période : envoie le journal pour ajuster la détection.");
-  fs.writeFileSync("evenements.json", JSON.stringify(liste));
-  console.log(`${liste.length} événements enregistrés dans evenements.json`);
-  console.log(`${nbJeunes} événements visent les 18-25 ans (conservés), ${nbEcartes} écartés.`);
-  console.log("Exemples conservés :", liste.slice(0, 8).map(e => e.titre));
-  console.log("Avec site de l'activité :", liste.filter(e => e.lien).length, "sur", liste.length);
-})().catch(e => { console.error(e); process.exit(1); });
+  for (const r of brut) {
+    if (!r || !txt(r.title) || !Number.isFinite(Date.parse(r.date_start))) continue;
+    if (ciblesJeunes([r.audience, r.tags, r.title, r.lead_text, r.description].map(txt).join(" "))) {
+      ancien.add("q" + String(r.id ?? r.title + jourParis(r.date_start)).replace(/[^a-zA-Z0-9]/g, "-"));
+    }
+    const e = convertir(r);
+    if (e && !unique.has(e.id)) unique.set(e.id, e);
+  }
+  const liste = [...unique.values()].sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure));
+  if (!liste.length) throw new Error("Aucun événement valide et pertinent sur la période");
+  if (!simulation) {
+    const temporaire = destination + "." + require("node:crypto").randomUUID() + ".tmp";
+    try {
+      fs.writeFileSync(temporaire, JSON.stringify(liste), {flag: "wx"});
+      fs.renameSync(temporaire, destination);
+    } finally {
+      fs.rmSync(temporaire, {force: true});
+    }
+  }
+  const nouveaux = liste.filter(e => !ancien.has(e.id));
+  console.log({reçus: brut.length, ancienFiltre: ancien.size, nouveauFiltre: liste.length,
+    exemplesNouveaux: nouveaux.slice(0, 8).map(({titre, score, raisons}) => ({titre, score, raisons}))});
+  return liste;
+}
+
+module.exports = {convertir, recuperer, importer, pertinence, coordonnees};
+if (require.main === module) {
+  importer({simulation: process.argv.includes("--dry-run")}).catch(error => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+}
