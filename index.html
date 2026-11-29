@@ -93,7 +93,8 @@ input,select,textarea{font:inherit;padding:10px 14px;border:1px solid var(--line
 .filtres input[type=checkbox]{width:auto;accent-color:var(--rose)}
 #cats,#rapides,.jours{display:flex;gap:8px;flex-wrap:wrap}
 #rapides{margin:8px 0}
-.jours{flex-wrap:nowrap;overflow-x:auto;padding:2px 2px 10px}
+.jours{align-items:center;padding:2px 2px 10px}
+#jours{max-width:100%;cursor:pointer}
 .puce{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--txt);border-radius:99px;padding:6px 14px;cursor:pointer;white-space:nowrap}
 .puce.on{background:var(--c,var(--violet));color:var(--fg,#fff);border-color:transparent}
 .pt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
@@ -170,7 +171,7 @@ label{display:grid;gap:4px;font-weight:600}
     </div>
     <div class="bloc-t" id="agenda"><h2 class="st">Tout l’agenda, jour par jour</h2></div>
     <div id="rapides"></div>
-    <div class="jours" id="jours"></div>
+    <div class="jours"><label for="jours">Date</label><select class="puce" id="jours"><option value="">Toutes les dates</option></select></div>
     <div class="toolbar"><select id="tri" aria-label="Trier les événements"><option value="date">Trier : date</option><option value="prix">Prix croissant</option><option value="titre">Nom A–Z</option><option value="rooms">Popularité des rooms</option></select><select id="quartier" aria-label="Filtrer par quartier"><option value="">Tous les quartiers</option></select><label>Prix max <input id="prixMax" type="number" min="0" placeholder="€" style="width:90px"></label><button class="btn clair" data-act="favoris">♥ Mes favoris</button><button class="btn clair" data-act="map">Carte</button><button class="btn clair" data-act="export-filtres">Exporter .ics</button></div>
     <div class="filtres">
       <div id="cats"></div>
@@ -236,6 +237,12 @@ const quand = e => jour(e.date) + (e.heure ? " à " + e.heure : "");
 const img = u => encodeURI(u).replace(/'/g, "%27");
 const fen = $("#fen");
 let cat = "Tout", jourSel = "", rapide = "";
+$("#jours").addEventListener("change", event => {
+  jourSel = event.target.value;
+  rapide = "";
+  rFiltres();
+  rListe();
+});
 
 function moi() {
   if (!S.pseudo) { ouvrirProfil(); return ""; }
@@ -264,8 +271,9 @@ const carte = e => {
 
 function rFiltres() {
   const ds = [...new Set(EVENEMENTS.map(e => e.date))].sort();
-  $("#jours").innerHTML = [`<button class="puce${!jourSel ? " on" : ""}" data-act="jour" data-v="">Toutes les dates</button>`,
-    ...ds.map(d => `<button class="puce${d === jourSel ? " on" : ""}" data-act="jour" data-v="${d}">${court(d)}</button>`)].join("");
+  $("#jours").replaceChildren(new Option("Toutes les dates", ""), ...ds.map(d => new Option(court(d), d)));
+  if (jourSel && !ds.includes(jourSel)) $("#jours").add(new Option(court(jourSel), jourSel));
+  $("#jours").value = jourSel;
   $("#rapides").innerHTML = [["auj", "Aujourd’hui"], ["dem", "Demain"], ["we", "Ce week-end"]].map(([k, t]) => `<button class="puce${k === rapide ? " on" : ""}" data-act="rapide" data-v="${k}">${t}</button>`).join("");
   $("#cats").innerHTML = ["Tout", ...CATEGORIES].map(c => { const [bg, fg] = coul({categorie: c}); return `<button class="puce${c === cat ? " on" : ""}" style="--c:${bg};--fg:${fg}" data-act="cat" data-v="${esc(c)}"><i class="pt" style="background:${bg}"></i>${esc(c)}</button>`; }).join("");
 }
@@ -361,7 +369,6 @@ document.addEventListener("click", e => {
   const {act, id, v} = el.dataset;
   if (el.dataset.vue) return vue(el.dataset.vue);
   if (act === "cat") { cat = v; rFiltres(); rListe(); }
-  else if (act === "jour") { jourSel = v; rapide = ""; rFiltres(); rListe(); }
   else if (act === "rapide") { rapide = rapide === v ? "" : v; jourSel = ""; rFiltres(); rListe(); }
   else if (act === "ev") ouvrirEv(id);
   else if (act === "room") ouvrirRoom(id);
