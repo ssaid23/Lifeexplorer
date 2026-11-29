@@ -233,7 +233,21 @@ label{display:grid;gap:4px;font-weight:600}
 const CATEGORIES = ["Expos", "Concerts", "Ateliers créatifs", "Balades", "Marchés", "Famille", "Autres"];
 const MAX_ROOM = 4; /* nombre maximum de personnes par room */
 
-const iso = n => { const d = new Date(); d.setDate(d.getDate() + n); const parts = new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(d); return `${parts.find(x=>x.type==="year").value}-${parts.find(x=>x.type==="month").value}-${parts.find(x=>x.type==="day").value}`; };
+const dateParis = new Intl.DateTimeFormat("fr-CA", {timeZone:"Europe/Paris", year:"numeric", month:"2-digit", day:"2-digit"});
+function decalerJour(date, n) {
+  const d = new Date(date + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+function iso(n, maintenant = new Date()) {
+  const parts = Object.fromEntries(dateParis.formatToParts(maintenant).map(({type, value}) => [type, value]));
+  return decalerJour(parts.year + "-" + parts.month + "-" + parts.day, n);
+}
+function datesWeekend(aujourdHui) {
+  const jour = new Date(aujourdHui + "T12:00:00Z").getUTCDay();
+  const samedi = decalerJour(aujourdHui, 6 - jour);
+  return [samedi, decalerJour(samedi, 1)];
+}
 
 /* Exemples fictifs : remplace-les par de vrais événements.
    date : iso(0) = aujourd'hui, iso(3) = dans 3 jours… ou écris "2026-12-05".
@@ -271,17 +285,10 @@ const COUL = {"Tout":["#1A1033","#fff"],"Concerts":["#FF3D8B","#fff"],"Expos":["
 const coul = e => COUL[e.categorie] || COUL["Autres"];
 const parts = d => { const x = new Date(d + "T12:00"); return [x.toLocaleDateString("fr-FR", {weekday:"long"}), x.getDate(), x.toLocaleDateString("fr-FR", {month:"long"})]; };
 function rapideOk(e, aujourdHui = iso(0), demain = iso(1)) {
-  if (!rapide) return true;
   if (rapide === "auj") return e.date === aujourdHui;
   if (rapide === "dem") return e.date === demain;
-  if (rapide === "soir-budget") return e.date === aujourdHui && e.heure >= "17:00" && e.prix != null && e.prix < 15;
-  const samedi = new Date(aujourdHui + "T12:00");
-  const jour = samedi.getDay();
-  samedi.setDate(samedi.getDate() + (jour === 0 ? -1 : 6 - jour));
-  const dimanche = new Date(samedi);
-  dimanche.setDate(dimanche.getDate() + 1);
-  const weekEnd = [samedi, dimanche].some(d => d.toLocaleDateString("sv-SE") === e.date);
-  return weekEnd && (rapide !== "we-gratuit" || e.prix === 0);
+  if (rapide === "we") return datesWeekend(aujourdHui).includes(e.date);
+  return true;
 }
 const ev = id => EVENEMENTS.find(e => e.id === id) || {titre:"Événement", date:"2000-01-01", heure:""};
 const roomsDe = id => S.rooms.filter(r => r.evId === id);
@@ -327,13 +334,23 @@ const carte = e => {
 };
 
 function rFiltres() {
-  const ds = [...new Set(EVENEMENTS.map(e => e.date))].sort();
-  const datesRapides = [["auj", "Aujourd’hui"], ["dem", "Demain"], ["we", "Ce week-end"], ["we-gratuit", "Gratuit ce week-end"], ["soir-budget", "Ce soir à moins de 15 €"]];
+  const aujourdHui = iso(0), demain = iso(1);
+  const ds = [...new Set(EVENEMENTS.map(e => e.date))]
+    .filter(date => date !== aujourdHui && date !== demain).sort();
+  const jourCourt = new Intl.DateTimeFormat("fr-FR", {day:"numeric", month:"short", timeZone:"UTC"});
+  const [samedi, dimanche] = datesWeekend(aujourdHui).map(d => new Date(d + "T12:00:00Z"));
+  const datesRapides = [
+    ["auj", "Aujourd’hui"],
+    ["dem", "Demain"],
+    ["we", "Ce week-end · " + jourCourt.formatRange(samedi, dimanche)]
+  ];
   $("#jours").replaceChildren(new Option("Toutes les dates", ""),
     ...datesRapides.map(([id, label]) => new Option(label, ":" + id)),
     ...ds.map(d => new Option(court(d), d)));
-  if (jourSel && !ds.includes(jourSel)) $("#jours").add(new Option(court(jourSel), jourSel));
-  $("#jours").value = rapide ? ":" + rapide : jourSel;
+  if (jourSel && jourSel !== aujourdHui && jourSel !== demain && !ds.includes(jourSel)) {
+    $("#jours").add(new Option(court(jourSel), jourSel));
+  }
+  $("#jours").value = rapide ? ":" + rapide : jourSel === aujourdHui ? ":auj" : jourSel === demain ? ":dem" : jourSel;
   $("#cats").replaceChildren(new Option("Toutes les catégories", "Tout"), ...CATEGORIES.map(c => new Option(c, c)));
   $("#cats").value = cat;
 }
