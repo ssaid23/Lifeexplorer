@@ -153,7 +153,10 @@ label{display:grid;gap:4px;font-weight:600}
 .agenda-options{margin:8px 0}
 .agenda-options summary{cursor:pointer;font-weight:700;padding:8px 0}
 #favoris h1{margin:18px 0}
-.repere-sortie span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#fff;color:#211437;border:2px solid #6d3ee2;border-radius:6px;padding:3px 6px;font-weight:750;box-shadow:0 2px 8px #21143755}
+.repere-vignette{position:relative;display:grid;place-items:center;width:46px;height:42px;border:2px solid white;border-radius:9px;background:#6d3ee2;color:white;box-shadow:0 2px 8px #21143780;font-size:1.2rem}
+.repere-vignette::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:8px solid transparent;border-top:11px solid white}
+.repere-vignette img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:7px}
+.repere-vignette small{position:absolute;top:-7px;right:-7px;background:#211437;border-radius:12px;padding:2px 5px;color:white}
 .repere-sortie:focus-visible{outline:3px solid #6d3ee2;outline-offset:2px}
 .bouton-sortie-carte{display:block;text-align:left;padding:8px;color:#211437}
 </style>
@@ -488,6 +491,51 @@ const toggleFav = id => { S.favoris=estFav(id)?favoris().filter(x=>x!==id):[...f
 const safeDate = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d||"")) && !Number.isNaN(new Date(d+"T12:00:00").getTime());
 
 function partager(e){const url=new URL(location.href);url.searchParams.set("event",e.id);const data={title:e.titre,text:`${e.titre} — ${quand(e)}`,url:url.href};if(navigator.share)navigator.share(data).catch(()=>{});else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(url.href).then(()=>toast("Lien copié")).catch(()=>toast(url.href));else prompt("Copie ce lien :",url.href);}
+const adressesCarte = new Map();
+let generationCarte = 0;
+function geocoderAdresse(adresse) {
+  const cle = adresse.trim().toLowerCase();
+  if (!adressesCarte.has(cle)) {
+    const recherche = new URL("https://data.geopf.fr/geocodage/search");
+    recherche.search = new URLSearchParams({q: adresse, index: "address", limit: "1"});
+    const demande = fetch(recherche, {signal: AbortSignal.timeout(7000)})
+      .then(rep => { if (!rep.ok) throw Error("Géocodage indisponible"); return rep.json(); })
+      .then(data => {
+        const resultat = data.features?.[0];
+        const p = resultat?.properties;
+        const code = adresse.match(/\b\d{5}\b/)?.[0];
+        const numero = adresse.match(/^\s*(\d+)/)?.[1];
+        if (p?.type !== "housenumber" || p.score < 0.75 || !numero ||
+            String(p.housenumber).match(/^\d+/)?.[0] !== numero || (code && p.postcode !== code)) return null;
+        const [lon, lat] = resultat.geometry?.coordinates || [];
+        return Number.isFinite(lat) && Number.isFinite(lon) ? {lat, lon} : null;
+      }).catch(() => { adressesCarte.delete(cle); return null; });
+    adressesCarte.set(cle, demande);
+  }
+  return adressesCarte.get(cle);
+}
+function aDesCoordonnees(e) {
+  if (e.lat == null || e.lon == null || e.lat === "" || e.lon === "") return false;
+  const lat = Number(e.lat), lon = Number(e.lon);
+  return Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
+}
+async function chargerCarte(sorties) {
+  const generation = ++generationCarte;
+  const placees = sorties.filter(aDesCoordonnees);
+  const adresses = sorties.filter(e => !aDesCoordonnees(e) && /^\s*\d+\s*[^,]+/i.test(e.adresse || ""));
+  tracerSorties(placees);
+  if (!adresses.length) return;
+  $("#etat-carte").textContent = "Recherche des adresses restantes…";
+  let suivant = 0;
+  await Promise.all(Array.from({length: Math.min(4, adresses.length)}, async () => {
+    while (carteActive && generation === generationCarte && suivant < adresses.length) {
+      const e = adresses[suivant++];
+      const point = await geocoderAdresse(e.adresse);
+      if (point) placees.push({...e, ...point});
+    }
+  }));
+  if (carteActive && generation === generationCarte) tracerSorties(placees);
+}
 function tracerSorties(sorties) {
   marqueurs.clearLayers();
   const lieux = new Map();
@@ -501,9 +549,11 @@ function tracerSorties(sorties) {
   }
   for (const {lat, lon, sorties} of lieux.values()) {
     const texte = sorties.length === 1 ? sorties[0].titre : sorties.length + " sorties";
+    const e = sorties[0];
+    const vignette = /^https:\/\//i.test(e.affiche || "") ? `<img src="${esc(e.affiche)}" alt="" referrerpolicy="no-referrer">` : "";
     const marker = L.marker([lat, lon], {
       title: texte,
-      icon: L.divIcon({className:"repere-sortie", html:`<span aria-hidden="true">${esc(texte)}</span>`, iconSize:[112,28], iconAnchor:[56,28]})
+      icon: L.divIcon({className:"repere-sortie", html:`<span class="repere-vignette" aria-hidden="true"><b>${esc(e.emoji || "📍")}</b>${vignette}${sorties.length > 1 ? `<small>${sorties.length}</small>` : ""}</span>`, iconSize:[46,54], iconAnchor:[23,54]})
     }).addTo(marqueurs);
     marker.getElement()?.setAttribute("aria-label", texte);
     if (sorties.length === 1) {
@@ -557,7 +607,7 @@ rListe=function(){
  }
  $("#liste").innerHTML=[...groupes].map(([d,groupe])=>`<h2 class="jour"><b>${parts(d)[1]}</b>${parts(d)[0]}<small>${parts(d)[2]}</small></h2><div class="grille">${groupe.map(carte).join("")}</div>`).join("")||`<p class="vide">Aucun événement ne correspond. Essaie d’autres filtres.</p>`;
  $("#liste").hidden=carteActive;
- if (carteActive) tracerSorties(l);
+ if (carteActive) chargerCarte(l);
 };
 const originalRender=render;
 render=function(){originalRender();const q=$("#quartier");if(q){const selected=q.value,qs=[...new Set(EVENEMENTS.map(e=>e.quartier).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr"));q.innerHTML='<option value="">Tous les quartiers</option>'+qs.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");q.value=qs.includes(selected)?selected:"";}rListe();};
