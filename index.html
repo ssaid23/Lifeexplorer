@@ -170,6 +170,18 @@ label{display:grid;gap:4px;font-weight:600}
 .bouton-sortie-carte small{margin-top:3px;color:#625370}
 .sortie-carte-photo{position:relative;display:grid;place-items:center;width:42px;height:42px;overflow:hidden;border-radius:7px;background:#e9dfff;font-size:1.2rem}
 .sortie-carte-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#compte-social:has([data-mode="connexion"]:not([hidden])){width:min(450px,calc(100% - 24px))}
+.auth-intro{margin:12px 0 20px}
+.auth-intro h2{margin:0 0 6px}
+.auth-intro p{margin:0}
+.auth-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;border:1px solid #c7c2d0;border-radius:12px;background:white;color:#24212a;font-weight:700;cursor:pointer}
+.auth-separateur{display:flex;align-items:center;gap:12px;margin:16px 0;font-size:.9rem}
+.auth-separateur::before,.auth-separateur::after{content:"";height:1px;background:var(--line);flex:1}
+.auth-choix{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
+.auth-choix button{min-height:38px;border:0;border-radius:8px;background:transparent;color:inherit;cursor:pointer;font-weight:700}
+.auth-choix button[aria-pressed="true"]{background:#6d3ee2;color:white}
+#social-email-action{width:100%;min-height:44px}
+.auth-lien{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;padding:8px 0}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -511,9 +523,24 @@ $("#effacer-filtres").addEventListener("click", () => {
 });
 let carteActive=false, mapInstance=null, marqueurs=null, toastTimer=null;
 const toast = (message) => { let t=$("#toast"); if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");t.setAttribute("aria-live","polite");document.body.append(t);} t.textContent=message; t.hidden=false; clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,3200); };
-const favoris = () => Array.isArray(S.favoris)?S.favoris:[];
+let favorisCompte = [];
+const favoris = () => favorisCompte;
+window.lifeExplorerFavoris = ids => { favorisCompte = ids; rListe(); rFavoris(); };
+function ouvrirAccesCompte() { document.querySelector("#bouton-compte").click(); }
+document.addEventListener("click", event => {
+  const bouton = event.target.closest('[data-vue="favoris"], [data-vue="rooms"], [data-act="fav"], [data-act="nouvelle"], [data-act="rejoindre"], [data-sortie-faite]');
+  if (!bouton || document.documentElement.dataset.profilPret === "oui") return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  ouvrirAccesCompte();
+}, true);
+document.addEventListener("submit", event => {
+  if (event.target.dataset.form !== "avis" || document.documentElement.dataset.profilPret === "oui") return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  ouvrirAccesCompte();
+}, true);
 const estFav = id => favoris().includes(id);
-const toggleFav = id => { S.favoris=estFav(id)?favoris().filter(x=>x!==id):[...favoris(),id];save();rListe();rFavoris();toast(estFav(id)?"Ajouté aux favoris":"Retiré des favoris"); };
 const safeDate = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d||"")) && !Number.isNaN(new Date(d+"T12:00:00").getTime());
 
 function partager(e){const url=new URL(location.href);url.searchParams.set("event",e.id);const data={title:e.titre,text:`${e.titre} — ${quand(e)}`,url:url.href};if(navigator.share)navigator.share(data).catch(()=>{});else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(url.href).then(()=>toast("Lien copié")).catch(()=>toast(url.href));else prompt("Copie ce lien :",url.href);}
@@ -674,7 +701,6 @@ document.addEventListener("change",e=>{if(["tri","quartier","prixMax"].includes(
 document.addEventListener("click",e=>{
  const b=e.target.closest("[data-act]");if(!b)return;const {act,id}=b.dataset;
  if(act==="theme"){document.body.classList.toggle("dark");localStorage.setItem("lifeexplorer-theme",document.body.classList.contains("dark")?"dark":"light");b.textContent=document.body.classList.contains("dark")?"☀":"☾";}
- else if(act==="fav")toggleFav(id);
  else if(act==="share")partager(ev(id));
  else if(act==="map")ouvrirCarte();
  else if(act==="ce-soir"){rapide="auj";jourSel="";rFiltres();rListe();window.scrollTo({top:$("#jours").offsetTop-80,behavior:"smooth"});}
@@ -727,6 +753,7 @@ function rFavoris() {
 }
 function afficherDestination() {
   if (location.hash === "#favoris") {
+    if (document.documentElement.dataset.profilPret !== "oui") return;
     vue("favoris");
     rFavoris();
     $("#titre-favoris").focus({preventScroll:true});
@@ -751,11 +778,26 @@ document.addEventListener("click", e => {
   <div class="pad">
     <button class="btn clair" id="social-fermer" type="button">Fermer</button>
     <section data-mode="connexion" hidden>
-      <h2>Se connecter à LifeExplorer</h2>
-      <button class="btn clair" id="social-google" type="button">Continuer avec Google</button>
+      <div class="auth-intro"><h2 id="titre-connexion">Bienvenue sur LifeExplorer</h2><p>Retrouve tes favoris, tes rooms et ton profil.</p></div>
+      <button class="auth-google" id="social-google" type="button">
+        <svg viewBox="0 0 48 48" width="19" height="19" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.2 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.17l7.73 6C44.4 38.02 46.98 31.87 46.98 24.55Z"/>
+          <path fill="#FBBC05" d="M10.53 28.59a14.42 14.42 0 0 1 0-9.18l-7.98-6.19a24 24 0 0 0 0 21.56l7.98-6.19Z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.81l-7.74-6c-2.15 1.45-4.91 2.3-8.16 2.3-6.26 0-11.57-4.21-13.47-9.9l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/>
+        </svg>
+        Continuer avec Google
+      </button>
+      <div class="auth-separateur">ou avec ton e-mail</div>
+      <div class="auth-choix" aria-label="Mode de connexion">
+        <button type="button" data-auth-mode="connexion" aria-pressed="true">Se connecter</button>
+        <button type="button" data-auth-mode="inscription" aria-pressed="false">Créer un compte</button>
+      </div>
       <form id="social-email">
-        <label>Ton adresse e-mail <input name="email" type="email" required autocomplete="email"></label>
-        <button class="btn">Recevoir mon lien de connexion</button>
+        <label>Adresse e-mail <input name="email" type="email" required autocomplete="email"></label>
+        <label id="social-password-label">Mot de passe <input name="password" type="password" required autocomplete="current-password"></label>
+        <button class="btn" id="social-email-action">Se connecter</button>
+        <button type="button" class="auth-lien" id="social-lien-email">Recevoir un lien par e-mail</button>
       </form>
     </section>
     <section data-mode="compte" hidden>
