@@ -153,6 +153,9 @@ label{display:grid;gap:4px;font-weight:600}
 .agenda-options{margin:8px 0}
 .agenda-options summary{cursor:pointer;font-weight:700;padding:8px 0}
 #favoris h1{margin:18px 0}
+.repere-sortie span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#fff;color:#211437;border:2px solid #6d3ee2;border-radius:6px;padding:3px 6px;font-weight:750;box-shadow:0 2px 8px #21143755}
+.repere-sortie:focus-visible{outline:3px solid #6d3ee2;outline-offset:2px}
+.bouton-sortie-carte{display:block;text-align:left;padding:8px;color:#211437}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -164,10 +167,8 @@ label{display:grid;gap:4px;font-weight:600}
   <a class="logo" href="#" aria-label="LifeExplorer"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF3D8B"/><stop offset="1" stop-color="#FF8A1F"/></linearGradient></defs><circle cx="24" cy="24" r="22" fill="url(#lg)" stroke="none"/><circle cx="24" cy="24" r="17.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="2 3"/><path d="M24 8v5M24 13l4 11 5 14h-4.5c-1-4-2.5-6-4.5-6s-3.5 2-4.5 6H15l5-14z" fill="#fff"/><path d="M20.6 24h6.8M18.4 30h11.2" stroke="#FF3D8B" stroke-width="1.6"/></svg><span><b>Life</b>Explorer</span></a>
   <nav class="menu" aria-label="Navigation">
     <button data-vue="evenements" class="on">▦ Découvrir</button>
-    <button data-act="rapide" data-v="auj">☀ Aujourd’hui</button>
-    <a href="#favoris" id="ouvrir-favoris">♥ Mes favoris</a>
+    <button data-vue="favoris">♥ Mes favoris</button>
     <button data-vue="rooms">💬 Mes rooms</button>
-    <button data-act="map">⌖ Carte</button>
   </nav>
   <div class="theme"><span>Thème</span><button class="sw" data-act="theme" id="themeBtn" aria-label="Changer le thème">☾</button></div>
 </aside>
@@ -185,7 +186,7 @@ label{display:grid;gap:4px;font-weight:600}
     <div class="toolbar agenda-filtres">
       <label>Date <select id="jours" aria-label="Date"><option value="">Toutes les dates</option></select></label>
       <label>Catégorie <select id="cats" aria-label="Catégorie"></select></label>
-      <button type="button" class="btn clair" data-act="map">Carte</button>
+      <button type="button" class="btn clair" data-act="map" id="bouton-carte" aria-pressed="false">Carte</button>
     </div>
     <details class="agenda-options">
       <summary>Plus de filtres</summary>
@@ -197,10 +198,10 @@ label{display:grid;gap:4px;font-weight:600}
       </div>
     </details>
     <div class="catalogue-etat"><p id="resultats" role="status"></p><button type="button" class="btn clair" id="effacer-filtres" hidden>Effacer les filtres</button></div>
-    <div id="liste"></div><div id="carteMap" hidden></div>
+    <div id="liste"></div><div id="carteMap" hidden></div><p id="etat-carte" role="status" hidden></p>
   </section>
   <section id="favoris" hidden>
-    <a class="btn clair" href="#agenda">← Retour à l’agenda</a>
+    
     <h1 id="titre-favoris" tabindex="-1">Mes favoris</h1>
     <div class="grille" id="liste-favoris"></div>
   </section>
@@ -412,7 +413,10 @@ document.addEventListener("click", e => {
   const {act, id, v} = el.dataset;
   if (el.dataset.vue) {
     if (location.hash === "#favoris") history.replaceState(null, "", location.pathname + location.search);
-    return vue(el.dataset.vue);
+    vue(el.dataset.vue);
+    if (el.dataset.vue === "favoris") rFavoris();
+    window.scrollTo(0, 0);
+    return;
   }
   if (act === "cat") { cat = v; rFiltres(); rListe(); }
   else if (act === "rapide") { rapide = rapide === v ? "" : v; jourSel = ""; rFiltres(); rListe(); }
@@ -476,7 +480,7 @@ $("#effacer-filtres").addEventListener("click", () => {
   rFiltres();
   rListe();
 });
-let carteActive=false, mapInstance=null, toastTimer=null;
+let carteActive=false, mapInstance=null, marqueurs=null, toastTimer=null;
 const toast = (message) => { let t=$("#toast"); if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");t.setAttribute("aria-live","polite");document.body.append(t);} t.textContent=message; t.hidden=false; clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,3200); };
 const favoris = () => Array.isArray(S.favoris)?S.favoris:[];
 const estFav = id => favoris().includes(id);
@@ -484,15 +488,56 @@ const toggleFav = id => { S.favoris=estFav(id)?favoris().filter(x=>x!==id):[...f
 const safeDate = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d||"")) && !Number.isNaN(new Date(d+"T12:00:00").getTime());
 
 function partager(e){const url=new URL(location.href);url.searchParams.set("event",e.id);const data={title:e.titre,text:`${e.titre} — ${quand(e)}`,url:url.href};if(navigator.share)navigator.share(data).catch(()=>{});else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(url.href).then(()=>toast("Lien copié")).catch(()=>toast(url.href));else prompt("Copie ce lien :",url.href);}
-function ouvrirCarte(){
- const el=$("#carteMap");el.hidden=false;$("#liste").hidden=true;carteActive=true;
- if(!window.L){toast("Carte indisponible : vérifie ta connexion internet.");return;}
- if(!mapInstance){mapInstance=L.map(el).setView([48.8566,2.3522],12);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(mapInstance);}
- mapInstance.eachLayer(x=>{if(x instanceof L.Marker)mapInstance.removeLayer(x);});
- const visibles=EVENEMENTS.filter(e=>Number.isFinite(+e.lat)&&Number.isFinite(+e.lon));
- visibles.forEach(e=>L.marker([+e.lat,+e.lon]).addTo(mapInstance).bindPopup(`<b>${esc(e.titre)}</b><br>${esc(e.lieu)}<br><button onclick="document.querySelector('[data-id=&quot;${esc(e.id)}&quot;][data-act=&quot;ev&quot;]')?.click()">Voir la fiche</button>`));
- if(!visibles.length)toast("Aucune coordonnée lat/lon dans les événements importés.");
- setTimeout(()=>mapInstance.invalidateSize(),100);
+function tracerSorties(sorties) {
+  marqueurs.clearLayers();
+  const lieux = new Map();
+  for (const e of sorties) {
+    if (e.lat == null || e.lon == null || e.lat === "" || e.lon === "") continue;
+    const lat = Number(e.lat), lon = Number(e.lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) continue;
+    const cle = lat + "," + lon;
+    if (!lieux.has(cle)) lieux.set(cle, {lat, lon, sorties: []});
+    lieux.get(cle).sorties.push(e);
+  }
+  for (const {lat, lon, sorties} of lieux.values()) {
+    const texte = sorties.length === 1 ? sorties[0].titre : sorties.length + " sorties";
+    const marker = L.marker([lat, lon], {
+      title: texte,
+      icon: L.divIcon({className:"repere-sortie", html:`<span aria-hidden="true">${esc(texte)}</span>`, iconSize:[112,28], iconAnchor:[56,28]})
+    }).addTo(marqueurs);
+    marker.getElement()?.setAttribute("aria-label", texte);
+    if (sorties.length === 1) {
+      marker.on("click", () => ouvrirEv(sorties[0].id));
+      continue;
+    }
+    const liste = document.createElement("div");
+    for (const e of sorties) {
+      const bouton = document.createElement("button");
+      bouton.type = "button";
+      bouton.className = "bouton-sortie-carte";
+      bouton.textContent = e.titre;
+      bouton.addEventListener("click", () => { marker.closePopup(); ouvrirEv(e.id); });
+      liste.append(bouton);
+    }
+    marker.bindPopup(liste, {maxHeight:240});
+  }
+  $("#etat-carte").textContent = lieux.size ? "" : "Aucune sortie de cette sélection ne dispose de coordonnées.";
+}
+function ouvrirCarte() {
+  if (!window.L) { toast("Carte indisponible. Vérifie ta connexion internet."); return; }
+  carteActive = !carteActive;
+  const el = $("#carteMap");
+  el.hidden = !carteActive;
+  $("#etat-carte").hidden = !carteActive;
+  $("#bouton-carte").setAttribute("aria-pressed", String(carteActive));
+  $("#bouton-carte").textContent = carteActive ? "Liste" : "Carte";
+  if (carteActive && !mapInstance) {
+    mapInstance = L.map(el).setView([48.8566, 2.3522], 12);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {attribution:"© OpenStreetMap"}).addTo(mapInstance);
+    marqueurs = L.layerGroup().addTo(mapInstance);
+  }
+  rListe();
+  if (carteActive) requestAnimationFrame(() => mapInstance.invalidateSize());
 }
 function profilRoom(id){const r=S.rooms.find(x=>x.id===id);if(!r)return; if(r.orga!==S.pseudo){toast("Seul le créateur peut modifier cette room.");return;}
  ouvrir(`<div class="pad"><h2>Gérer la room</h2><form data-form="edit-room" data-id="${id}"><label>Nom<input name="nom" maxlength="60" required value="${esc(r.nom)}"></label><label>Rendez-vous<input name="rdv" maxlength="100" required value="${esc(r.rdv)}"></label><label>Capacité (2 à 20)<input name="max" type="number" min="2" max="20" value="${Math.max(2,Math.min(20,+r.max||4))}"></label><button class="btn">Enregistrer</button><button type="button" class="btn clair" data-act="supprimer-room" data-id="${id}">Supprimer la room</button></form></div>`);
@@ -512,6 +557,7 @@ rListe=function(){
  }
  $("#liste").innerHTML=[...groupes].map(([d,groupe])=>`<h2 class="jour"><b>${parts(d)[1]}</b>${parts(d)[0]}<small>${parts(d)[2]}</small></h2><div class="grille">${groupe.map(carte).join("")}</div>`).join("")||`<p class="vide">Aucun événement ne correspond. Essaie d’autres filtres.</p>`;
  $("#liste").hidden=carteActive;
+ if (carteActive) tracerSorties(l);
 };
 const originalRender=render;
 render=function(){originalRender();const q=$("#quartier");if(q){const selected=q.value,qs=[...new Set(EVENEMENTS.map(e=>e.quartier).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr"));q.innerHTML='<option value="">Tous les quartiers</option>'+qs.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");q.value=qs.includes(selected)?selected:"";}rListe();};
