@@ -158,7 +158,18 @@ label{display:grid;gap:4px;font-weight:600}
 .repere-vignette img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:7px}
 .repere-vignette small{position:absolute;top:-7px;right:-7px;background:#211437;border-radius:12px;padding:2px 5px;color:white}
 .repere-sortie:focus-visible{outline:3px solid #6d3ee2;outline-offset:2px}
-.bouton-sortie-carte{display:block;text-align:left;padding:8px;color:#211437}
+.repere-sortie-groupe .repere-vignette{box-shadow:3px 3px 0 #c9b3ff,6px 6px 0 #6d3ee2,0 5px 12px #21143780}
+.popup-sorties .leaflet-popup-content{margin:14px;max-width:calc(100vw - 94px)}
+.sorties-carte header{padding:0 14px 10px 0}
+.sorties-carte header strong{font-size:1rem;color:#211437}
+.sorties-carte header p{margin:3px 0 0;color:#625370;overflow-wrap:anywhere}
+.sorties-carte-liste{display:grid;gap:6px;max-height:230px;overflow-y:auto;padding:2px}
+.bouton-sortie-carte{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:9px;width:100%;text-align:left;padding:6px;border:1px solid #e8e0f1;border-radius:10px;background:#faf7ff;color:#211437;cursor:pointer;line-height:1.25}
+.bouton-sortie-carte:hover,.bouton-sortie-carte:focus-visible{background:#eee5ff}
+.bouton-sortie-carte strong,.bouton-sortie-carte small{display:block;overflow-wrap:anywhere}
+.bouton-sortie-carte small{margin-top:3px;color:#625370}
+.sortie-carte-photo{position:relative;display:grid;place-items:center;width:42px;height:42px;overflow:hidden;border-radius:7px;background:#e9dfff;font-size:1.2rem}
+.sortie-carte-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -553,7 +564,7 @@ function tracerSorties(sorties) {
     const vignette = /^https:\/\//i.test(e.affiche || "") ? `<img src="${esc(e.affiche)}" alt="" referrerpolicy="no-referrer">` : "";
     const marker = L.marker([lat, lon], {
       title: texte,
-      icon: L.divIcon({className:"repere-sortie", html:`<span class="repere-vignette" aria-hidden="true"><b>${esc(e.emoji || "📍")}</b>${vignette}${sorties.length > 1 ? `<small>${sorties.length}</small>` : ""}</span>`, iconSize:[46,54], iconAnchor:[23,54]})
+      icon: L.divIcon({className:sorties.length > 1 ? "repere-sortie repere-sortie-groupe" : "repere-sortie", html:`<span class="repere-vignette" aria-hidden="true"><b>${esc(e.emoji || "📍")}</b>${vignette}${sorties.length > 1 ? `<small>${sorties.length}</small>` : ""}</span>`, iconSize:[46,54], iconAnchor:[23,54]})
     }).addTo(marqueurs);
     marker.getElement()?.setAttribute("aria-label", texte);
     if (sorties.length === 1) {
@@ -561,15 +572,43 @@ function tracerSorties(sorties) {
       continue;
     }
     const liste = document.createElement("div");
+    liste.className = "sorties-carte";
+    const entete = document.createElement("header");
+    const titre = document.createElement("strong");
+    titre.textContent = texte;
+    const adresse = document.createElement("p");
+    adresse.textContent = sorties[0].lieu || sorties[0].adresse || "Au même endroit";
+    entete.append(titre, adresse);
+    const cartes = document.createElement("div");
+    cartes.className = "sorties-carte-liste";
     for (const e of sorties) {
       const bouton = document.createElement("button");
       bouton.type = "button";
       bouton.className = "bouton-sortie-carte";
-      bouton.textContent = e.titre;
+      const visuel = document.createElement("span");
+      visuel.className = "sortie-carte-photo";
+      visuel.textContent = e.emoji || "📍";
+      visuel.setAttribute("aria-hidden", "true");
+      if (/^https:\/\//i.test(e.affiche || "")) {
+        const photo = document.createElement("img");
+        photo.src = e.affiche;
+        photo.alt = "";
+        photo.referrerPolicy = "no-referrer";
+        photo.addEventListener("error", () => photo.remove(), {once: true});
+        visuel.append(photo);
+      }
+      const texteSortie = document.createElement("span");
+      const nom = document.createElement("strong");
+      nom.textContent = e.titre;
+      const infos = document.createElement("small");
+      infos.textContent = [court(e.date), e.heure, prix(e.prix)].filter(Boolean).join(" · ");
+      texteSortie.append(nom, infos);
+      bouton.append(visuel, texteSortie);
       bouton.addEventListener("click", () => { marker.closePopup(); ouvrirEv(e.id); });
-      liste.append(bouton);
+      cartes.append(bouton);
     }
-    marker.bindPopup(liste, {maxHeight:240});
+    liste.append(entete, cartes);
+    marker.bindPopup(liste, {className:"popup-sorties", minWidth:200, maxWidth:290});
   }
   $("#etat-carte").textContent = lieux.size ? "" : "Aucune sortie de cette sélection ne dispose de coordonnées.";
 }
