@@ -8,10 +8,13 @@ const history = dialog.querySelector("#social-sorties");
 const notice = dialog.querySelector("[role=status]");
 const account = document.querySelector("#bouton-compte");
 const profileLink = dialog.querySelector("#social-lien");
-const publicId = new URLSearchParams(location.search).get("profil");
+const params = new URLSearchParams(location.search);
+const publicId = params.get("profil");
+const profileRequested = params.has("mon-profil");
 let user = null;
 
-const redirectTo = location.origin + location.pathname;
+const pageUrl = location.origin + location.pathname;
+const redirectTo = pageUrl + "?mon-profil=1";
 function show(message = "") {
   notice.textContent = message;
   if (!dialog.open) dialog.showModal();
@@ -73,7 +76,11 @@ async function loadAccount() {
   fields.avatar.value = p.data?.avatar || "🧭";
   fields.bio.value = p.data?.bio || "";
   fields.is_public.checked = Boolean(p.data?.is_public);
-  profileLink.href = redirectTo + "?profil=" + encodeURIComponent(id);
+  dialog.querySelector("#social-avatar").textContent = fields.avatar.value;
+  dialog.querySelector("#social-nom").textContent = p.data?.pseudo || "Mon profil";
+  dialog.querySelector("#social-bio").textContent = fields.bio.value;
+  dialog.querySelector("#social-modifier").open = !p.data;
+  profileLink.href = pageUrl + "?profil=" + encodeURIComponent(id);
   profileLink.hidden = !p.data?.is_public;
   renderVisits(v.data, true);
 }
@@ -116,8 +123,12 @@ async function openPublic(id) {
 client.auth.onAuthStateChange((_event, session) => {
   user = session?.user || null;
   account.textContent = user ? "Mon profil" : "Se connecter";
+  if (_event === "INITIAL_SESSION" && profileRequested && !publicId) setTimeout(() => run(openAccount), 0);
 });
-account.addEventListener("click", () => run(openAccount));
+account.addEventListener("click", event => {
+  event.preventDefault();
+  run(openAccount);
+});
 dialog.querySelector("#social-fermer").addEventListener("click", () => dialog.close());
 
 emailForm.addEventListener("submit", event => {
