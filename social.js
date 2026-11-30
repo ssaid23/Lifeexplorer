@@ -156,6 +156,8 @@ async function loadAccount() {
   dialog.querySelector("#social-nom").textContent = p.data?.pseudo || "Mon profil";
   dialog.querySelector("#social-bio").textContent = fields.bio.value;
   dialog.querySelector("#social-modifier").open = !p.data;
+  dialog.querySelector("#profil-edition").hidden = Boolean(p.data);
+  await afficherCompteurs(id, false);
   if (!p.data) notice.textContent = "Choisis un pseudo et enregistre ton profil pour accéder à tes favoris et à tes sorties.";
   profileLink.href = pageUrl + "?profil=" + encodeURIComponent(id);
   profileLink.hidden = !p.data?.is_public;
@@ -163,7 +165,7 @@ async function loadAccount() {
   if (user?.id !== id) return;
   afficherIdentite(user, p.data, v.data);
   renderVisits(v.data, true);
-  await chargerPhotoProfil(id);
+  await Promise.all([chargerPhotoProfil(id), chargerCouverture(id)]);
 }
 
 async function run(action) {
@@ -209,6 +211,7 @@ async function openPublic(id) {
   dialog.querySelector("#social-public-nom").textContent = data.avatar + " " + data.pseudo;
   dialog.querySelector("#social-public-bio").textContent = data.bio;
   renderVisits(rows, false);
+  await afficherCompteurs(id, true);
   show();
 }
 
@@ -249,11 +252,6 @@ window.addEventListener("popstate", () => {
   if (new URLSearchParams(location.search).has("mon-profil")) run(openAccount);
   else if (dialog.classList.contains("page-compte")) quitterPageProfil();
 });
-dialog.querySelector("#profil-changer-couverture").addEventListener("click", () => {
-  dialog.querySelector("#social-modifier").open = true;
-  profile.elements.couverture.focus();
-});
-
 let photoLocale;
 async function chargerPhotoProfil(id) {
   const {data, error} = await client.storage.from("profile-photos").download(id + "/avatar");
@@ -422,9 +420,9 @@ document.addEventListener("click", event => {
 });
 
 dialog.querySelector("#profil-reglages").addEventListener("click", () => {
-  const panneau = dialog.querySelector("#profil-parametres");
-  panneau.open = true;
-  panneau.scrollIntoView({block:"nearest"});
+  const panneau = dialog.querySelector("#profil-edition");
+  panneau.hidden = !panneau.hidden;
+  if (!panneau.hidden) panneau.scrollIntoView({block:"nearest"});
 });
 dialog.querySelector("#profil-compte").addEventListener("submit", event => {
   event.preventDefault();
@@ -518,3 +516,60 @@ dialog.querySelector("#profil-preferences").addEventListener("submit", event => 
 });
 
 if (publicId && /^[0-9a-f-]{36}$/i.test(publicId)) run(() => openPublic(publicId));
+
+let couvertureLocale;
+async function chargerCouverture(id) {
+  const {data,error} = await client.storage.from("profile-photos").download(id + "/cover");
+  if (error || user?.id !== id || !dialog.classList.contains("page-compte")) return;
+  if (couvertureLocale) URL.revokeObjectURL(couvertureLocale);
+  couvertureLocale = URL.createObjectURL(data);
+  dialog.querySelector("#profil-couverture").style.backgroundImage = "url(" + couvertureLocale + ")";
+}
+dialog.querySelector("#profil-couverture-fichier").addEventListener("change", event => run(async () => {
+  const champ = event.target, fichier = champ.files[0];
+  if (!fichier || !user) return;
+  const id = user.id;
+  champ.disabled = true;
+  try {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(fichier.type) || fichier.size > 2 * 1024 * 1024) {
+      show("Choisis une image JPEG, PNG ou WebP de 2 Mo maximum.");
+      return;
+    }
+    const {error} = await client.storage.from("profile-photos").upload(id + "/cover", fichier, {upsert:true,contentType:fichier.type});
+    if (error) throw error;
+    if (user?.id === id) {
+      await chargerCouverture(id);
+      show("Couverture enregistrée.");
+    }
+  } finally {
+    champ.disabled = false;
+    champ.value = "";
+  }
+}));
+
+async function afficherCompteurs(id, publicView) {
+  const bouton = dialog.querySelector("#profil-suivre");
+  bouton.hidden = true;
+  if (publicView) dialog.querySelector("#profil-public-compteurs").textContent = "";
+  const {data,error} = await client.rpc("profile_follow_stats",{target:id});
+  if (error || !data) return;
+  if (!publicView) {
+    dialog.querySelector("#profil-abonnes").textContent = data.followers;
+    dialog.querySelector("#profil-abonnements").textContent = data.following;
+    return;
+  }
+  dialog.querySelector("#profil-public-compteurs").textContent = data.followers + " abonnés · " + data.following + " abonnements";
+  if (!user || user.id === id) return;
+  bouton.hidden = false;
+  bouton.textContent = data.follows ? "Se désabonner" : "S’abonner";
+  bouton.onclick = () => run(async () => {
+    bouton.disabled = true;
+    try {
+      const {error} = await client.rpc("set_profile_follow",{target:id, enabled:!data.follows});
+      if (error) throw error;
+      await afficherCompteurs(id,true);
+    } finally {
+      bouton.disabled = false;
+    }
+  });
+}
