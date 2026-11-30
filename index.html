@@ -249,6 +249,23 @@ body.page-profil .app{display:none}
 .publication-profil{border:1px solid var(--line);padding:14px;border-radius:14px;margin:12px 0}
 .publication-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px}
 .publication-photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+
+#compte-social.page-compte,#profil-panneau{color:var(--txt);background:var(--panel);border:1px solid var(--line);box-shadow:0 24px 80px #100c2960;border-radius:22px}
+#profil-panneau{width:min(580px,calc(100% - 24px));max-height:85vh;padding:clamp(16px,4vw,26px)}
+#profil-panneau::backdrop{background:#120c2980}
+#compte-social.page-compte[open],#profil-panneau[open]{animation:profil-entree .18s ease-out}
+@keyframes profil-entree{from{opacity:0;transform:translateY(7px) scale(.99)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#compte-social.page-compte[open],#profil-panneau[open]{animation:none}}
+#compte-social.page-compte .profil-avatar{width:clamp(74px,13vw,96px);height:clamp(74px,13vw,96px)}
+#compte-social.page-compte .profil-statistiques button,.publication-profil,.profil-depot{color:var(--txt);background:var(--soft);border-color:var(--line)}
+#compte-social.page-compte :is(input,textarea,select),#profil-panneau :is(input,textarea,select){color:var(--txt);background:var(--panel);border-color:var(--line)}
+.profil-panneau-entete{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.profil-panneau-entete h2{margin:0}
+#profil-edition{border:0;margin:0;padding:0}
+.profil-sortie-prevue{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.profil-sortie-prevue time{color:var(--mut);font-size:.85rem}
+#profil-a-venir,#profil-public-prevues{list-style:none;padding:0}
+#post-miniatures{margin:10px 0}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -885,7 +902,7 @@ document.addEventListener("click", e => {
     <section data-mode="compte" hidden>
       <header class="profil-entete">
         <div class="profil-portrait"><span class="profil-avatar" id="social-avatar"></span><button type="button" id="profil-photo-rapide" aria-label="Changer la photo de profil">📷</button></div>
-        <div><h2><span id="social-nom">Mon profil</span> <span id="profil-verifie" title="Identité vérifiée" aria-label="Adresse e-mail vérifiée" hidden>✓</span></h2><p id="profil-identite"></p><details class="profil-info"><summary aria-label="Informations sur le compte">ⓘ</summary><p id="profil-membre"></p></details></div>
+        <div><h2><span id="social-nom">Mon profil</span> <span id="profil-verifie" title="Identité vérifiée" aria-label="Adresse e-mail vérifiée" hidden>✓</span></h2><p id="profil-identite"></p><button type="button" class="btn clair" id="ouvrir-infos-profil" aria-label="Informations sur le compte">ⓘ</button><p id="profil-membre" hidden></p></div>
         
         <button type="button" id="profil-reglages" aria-label="Paramètres du compte">⚙</button>
       </header>
@@ -897,8 +914,7 @@ document.addEventListener("click", e => {
         <button type="button" data-profil-vue="notifications"><strong id="profil-abonnes">—</strong>Abonnés</button>
         <button type="button" data-profil-vue="notifications"><strong id="profil-abonnements">—</strong>Abonnements</button>
       </div>
-      <div id="profil-edition" hidden><details id="social-modifier">
-        <summary>Modifier mon profil</summary>
+      <div id="profil-edition" hidden><section id="social-modifier"><h3>Modifier mon profil</h3>
         <label>Photo de profil <input id="profil-photo-fichier" type="file" accept="image/jpeg,image/png,image/webp"></label>
         <form id="social-profil">
           <label>Pseudo <input name="pseudo" required maxlength="24"></label>
@@ -921,10 +937,9 @@ document.addEventListener("click", e => {
           <label><input type="checkbox" name="is_public"> Rendre publics mon pseudo, mon avatar et ma bio</label>
           <button class="btn">Enregistrer le profil</button>
         </form>
-      </details>
+      </section>
       <p><a id="social-lien" hidden>Ouvrir mon profil partageable</a></p>
-      <details id="profil-parametres">
-        <summary>Paramètres du compte</summary>
+      <section id="profil-parametres"><h3>Paramètres du compte</h3>
         <form id="profil-preferences">
           <label>Langue préférée <select name="langue"><option value="fr">Français</option><option value="en">English</option></select></label>
           <fieldset><legend>Notifications souhaitées</legend>
@@ -939,7 +954,7 @@ document.addEventListener("click", e => {
         <button type="button" class="btn clair" id="profil-export">Exporter mes données</button>
         <button class="btn clair" id="social-deconnexion" type="button">Se déconnecter</button>
         <p>La suppression du compte depuis le site reste à activer.</p>
-      </details>
+      </section>
       </div>
       <div class="profil-rubrique"><h3>À venir</h3><ul id="profil-a-venir"></ul></div>
     </section>
@@ -951,10 +966,17 @@ document.addEventListener("click", e => {
       <h3>Sorties faites</h3>
       <ul id="social-sorties"></ul>
     </section>
-      <section class="profil-rubrique" data-mode="compte" hidden><h3>Publications</h3><div id="posts-prives"></div><details id="composer-post"><summary>Ajouter un post</summary><form id="profil-post"><label>Photos (1 à 4)<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required></label><label>Légende<textarea name="caption" maxlength="800" required></textarea></label><label><input name="public" type="checkbox"> Rendre public</label><button class="btn">Publier</button></form></details></section>
+      <section class="profil-rubrique" data-mode="compte" hidden><h3>Publications</h3><div id="posts-prives"></div><button type="button" class="btn" id="ajouter-post">＋ Ajouter un post</button>
+<div id="composer-post" hidden><form id="profil-post">
+<label>Titre <input name="titre" maxlength="80"></label>
+<label>Description <textarea name="caption" maxlength="800" rows="5" required placeholder="Qu’as-tu envie de partager ?"></textarea></label>
+<label class="profil-depot">＋ Ajouter des images<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+<div id="post-miniatures" class="publication-photos"></div>
+<label><input name="public" type="checkbox"> Rendre public</label><button class="btn">Publier</button></form></div></section>
     <p role="status"></p>
   </div>
 </dialog>
+<dialog id="profil-panneau" aria-labelledby="profil-panneau-titre"><div class="profil-panneau-entete"><h2 id="profil-panneau-titre"></h2><button type="button" class="btn clair" id="profil-panneau-fermer" aria-label="Fermer">✕</button></div><div id="profil-panneau-contenu"></div><p id="profil-panneau-etat" role="status"></p></dialog>
 <script type="module" src="./social.js"></script>
 </body>
 </html>
