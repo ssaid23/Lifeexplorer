@@ -275,6 +275,9 @@ body.page-profil .app{display:none}
 #profil-panneau input[role=switch]:checked{background:#22854e}
 #profil-panneau input[role=switch]:checked::before{transform:translateX(18px)}
 .pixel-avatar{width:68%;height:68%;shape-rendering:crispEdges}
+#profil-interets-choix button{padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--txt);cursor:pointer}
+#profil-interets-choix button[aria-pressed=true]{background:var(--soft);border-color:#9070e8}
+#profil-interets-choix h4{width:100%;margin:6px 0 0}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -923,7 +926,7 @@ document.addEventListener("click", e => {
         <button type="button" data-profil-vue="notifications"><strong id="profil-abonnes">—</strong>Abonnés</button>
         <button type="button" data-profil-vue="notifications"><strong id="profil-abonnements">—</strong>Abonnements</button>
       </div>
-      <div id="profil-edition" hidden><section id="social-modifier"><h3>Modifier mon profil</h3>
+      <div id="profil-edition" hidden><section id="social-modifier"><h3>Modifier mon profil</h3><button type="button" class="btn clair" id="profil-retirer-photo">Retirer ma photo</button>
         <form id="social-profil">
           <label>Pseudo <input name="pseudo" required maxlength="24"></label>
           <label>Prénom <input name="prenom" maxlength="40"></label>
@@ -932,17 +935,17 @@ document.addEventListener("click", e => {
           <label>Études ou métier <input name="statut" maxlength="60"></label>
           <label>Langues parlées <input name="langues" maxlength="100"></label>
           <label>Bio <textarea name="bio" maxlength="160" placeholder="Mon événement idéal… Ce que je recherche ici… Mon péché mignon…"></textarea></label>
-          <label>Centres d’intérêt <select name="interets" multiple size="7">
+          <label>Centres d’intérêt <select name="interets" multiple hidden>
 <optgroup label="Culture"><option>Concerts</option><option>Expos</option><option>Cinéma</option><option>Théâtre</option><option>Musées</option><option>Lecture</option></optgroup>
 <optgroup label="Plein air et sport"><option>Randonnée</option><option>Course</option><option>Vélo</option><option>Escalade</option><option>Danse</option></optgroup>
-<optgroup label="Rencontres et loisirs"><option>Jeux de société</option><option>Jeux vidéo</option><option>Gastronomie</option><option>Soirées</option><option>Ateliers créatifs</option><option>Photographie</option><option>Bénévolat</option></optgroup></select></label>
+<optgroup label="Rencontres et loisirs"><option>Jeux de société</option><option>Jeux vidéo</option><option>Gastronomie</option><option>Soirées</option><option>Ateliers créatifs</option><option>Photographie</option><option>Bénévolat</option></optgroup></select><div id="profil-interets-choix" class="profil-tags"></div></label>
           <label>Ambiance <select name="ambiance"><option value="">Au choix</option><option>Calme</option><option>Festive</option><option>Découverte</option><option>Sportive</option></select></label>
           <label>Mode de sortie <select name="modeSortie"><option value="">Au choix</option><option>En solo</option><option>En groupe</option><option>Les deux</option></select></label>
           <label class="profil-switch"><span>Rendre publics mon pseudo, mon avatar et ma bio</span><input type="checkbox" role="switch" name="is_public"></label>
           <button class="btn">Enregistrer le profil</button>
         </form>
       </section>
-      <p><a id="social-lien" hidden>Ouvrir mon profil partageable</a></p>
+      <p><a id="social-lien" hidden>Copier le lien de mon profil</a></p>
       <section id="profil-parametres"><h3>Paramètres du compte</h3>
         <form id="profil-preferences">
           <label>Langue préférée <select name="langue"><option value="fr">Français</option><option value="en">English</option></select></label>
