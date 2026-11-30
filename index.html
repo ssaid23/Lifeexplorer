@@ -216,6 +216,9 @@ body.page-profil .app{display:none}
 .profil-photo-action:focus-within{outline:2px solid currentColor}
 #compte-social.page-compte .profil-statistiques{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}
 #profil-edition{padding:16px;margin:12px 0;border-radius:12px;border:1px solid #494253}
+#amis ul{display:grid;gap:10px;list-style:none;padding:0}
+#amis li{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+#amis li button{margin-inline-start:8px}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -228,6 +231,7 @@ body.page-profil .app{display:none}
   <nav class="menu" aria-label="Navigation">
     <button data-vue="evenements" class="on">▦ Découvrir</button>
     <button data-vue="favoris">♥ Mes favoris</button>
+    <button data-vue="amis">Fil des amis</button>
     <button data-vue="rooms">💬 Mes rooms</button>
   </nav>
   <div class="theme"><span>Thème</span><button class="sw" data-act="theme" id="themeBtn" aria-label="Changer le thème">☾</button></div>
@@ -264,6 +268,12 @@ body.page-profil .app{display:none}
     
     <h1 id="titre-favoris" tabindex="-1">Mes favoris</h1>
     <div class="grille" id="liste-favoris"></div>
+  </section>
+  <section id="amis" hidden>
+    <h1>Fil des amis</h1>
+    <p id="amis-etat" role="status"></p>
+    <h2>Sorties partagées</h2><ul id="amis-fil"></ul>
+    <h2>Amis et demandes</h2><ul id="amis-demandes"></ul>
   </section>
   <section id="rooms" hidden>
     <div class="tete"><h2>Mes rooms</h2></div>
@@ -562,7 +572,7 @@ const favoris = () => favorisCompte;
 window.lifeExplorerFavoris = ids => { favorisCompte = ids; rListe(); rFavoris(); };
 function ouvrirAccesCompte() { document.querySelector("#bouton-compte").click(); }
 document.addEventListener("click", event => {
-  const bouton = event.target.closest('[data-vue="favoris"], [data-vue="rooms"], [data-act="fav"], [data-act="nouvelle"], [data-act="rejoindre"], [data-sortie-faite]');
+  const bouton = event.target.closest('[data-vue="favoris"], [data-vue="rooms"], [data-vue="amis"], [data-act="fav"], [data-act="nouvelle"], [data-act="rejoindre"], [data-sortie-faite]');
   if (!bouton || document.documentElement.dataset.profilPret === "oui") return;
   event.preventDefault();
   event.stopImmediatePropagation();
@@ -907,7 +917,7 @@ document.addEventListener("click", e => {
     </section>
     <section data-mode="public" hidden>
       <h2 id="social-public-nom"></h2>
-      <p id="social-public-bio"></p><p id="profil-public-compteurs"></p><button id="profil-suivre" type="button" class="btn" hidden>S’abonner</button>
+      <p id="social-public-bio"></p><p id="profil-public-compteurs"></p><button id="profil-suivre" type="button" class="btn" hidden>S’abonner</button><button id="profil-ami" type="button" class="btn clair" hidden>Ajouter en ami</button>
     </section>
     <section>
       <h3>Sorties faites</h3>
