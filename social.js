@@ -232,7 +232,14 @@ client.auth.onAuthStateChange((_event, session) => {
       document.querySelector('[data-vue="evenements"]').click();
     }
   }
-  account.textContent = user ? "Mon profil" : "Se connecter";
+  document.querySelector("#libelle-compte").textContent = user ? "Mon profil" : "Se connecter";
+  if (idPrecedent !== user?.id) {
+    const photo = document.querySelector("#photo-entete");
+    photo.hidden = true;
+    photo.removeAttribute("src");
+    if (user) { const id = user.id; setTimeout(() => run(() => chargerPhotoProfil(id)), 0); }
+    else if (!document.querySelector("#notifications").hidden) document.querySelector('[data-vue="evenements"]').click();
+  }
   if (_event === "INITIAL_SESSION" && profileRequested && !publicId) setTimeout(() => run(openAccount), 0);
 });
 account.addEventListener("click", event => {
@@ -256,9 +263,13 @@ window.addEventListener("popstate", () => {
 let photoLocale;
 async function chargerPhotoProfil(id) {
   const {data, error} = await client.storage.from("profile-photos").download(id + "/avatar");
-  if (error || user?.id !== id || !dialog.classList.contains("page-compte")) return;
+  if (error || user?.id !== id) return;
   if (photoLocale) URL.revokeObjectURL(photoLocale);
   photoLocale = URL.createObjectURL(data);
+  const photo = document.querySelector("#photo-entete");
+  photo.src = photoLocale;
+  photo.hidden = false;
+  if (!dialog.classList.contains("page-compte")) return;
   const avatar = dialog.querySelector("#social-avatar");
   avatar.querySelector("img")?.remove();
   const image = new Image();
@@ -613,46 +624,71 @@ async function afficherBoutonAmi(id) {
   });
 }
 
-async function afficherFilAmis() {
+async function afficherFilAmis(notifications = false) {
   const etat = document.querySelector("#amis-etat");
   const fil = document.querySelector("#amis-fil");
   const personnes = document.querySelector("#amis-demandes");
-  fil.replaceChildren();
-  personnes.replaceChildren();
-  etat.textContent = "Chargement…";
+  if (notifications) personnes.replaceChildren();
+  else { fil.replaceChildren(); etat.textContent = "Chargement…"; }
   const id = user?.id;
   try {
     const {feed,people} = await chargerAmis();
     if (!id || user?.id !== id) return;
-    etat.textContent = "";
-    for (const item of feed) {
+    if (!notifications) etat.textContent = "";
+    for (const item of (notifications ? [] : feed)) {
       const li = document.createElement("li");
       li.textContent = item.pseudo + " a participé à « " + item.title + " »" + (item.event_date ? " · " + item.event_date : "");
       fil.append(li);
     }
-    if (!feed.length) {
+    if (!notifications && !feed.length) {
       const li = document.createElement("li");
       li.textContent = "Les sorties que tes amis choisissent de partager apparaîtront ici.";
       fil.append(li);
     }
-    for (const p of people) {
+    if (!notifications) return;
+    const demandes = people.filter(p => !p.accepted);
+    for (const p of demandes) {
       const li = document.createElement("li");
       li.textContent = p.pseudo + (p.accepted ? "" : p.incoming ? " · Demande reçue" : " · Demande envoyée");
-      const agir = action => async () => {await agirAmi(p.id,action); await afficherFilAmis();};
+      const agir = action => async () => {await agirAmi(p.id,action); await afficherFilAmis(true);};
       if (p.incoming && !p.accepted) li.append(boutonAmi("Accepter",agir("accept")));
       li.append(boutonAmi(p.accepted ? "Retirer" : p.incoming ? "Refuser" : "Annuler",agir("remove")));
       personnes.append(li);
     }
-    if (!people.length) {
+    if (!demandes.length) {
       const li = document.createElement("li");
-      li.textContent = "Ouvre le lien du profil public d’un membre pour lui envoyer une demande.";
+      li.textContent = "Aucune demande en attente.";
       personnes.append(li);
     }
   } catch {
+    if (notifications) { const li = document.createElement("li"); li.textContent = "Demandes indisponibles."; personnes.append(li); return; }
     etat.textContent = "Le fil est indisponible. Vérifie que les demandes d’amitié sont activées dans Supabase.";
   }
 }
 
 document.querySelector('[data-vue="amis"]').addEventListener("click", () => {
   if (profilPret) afficherFilAmis();
+});
+
+document.querySelector('[data-vue="notifications"]').addEventListener("click", () => {
+  if (profilPret) afficherFilAmis(true);
+});
+document.querySelector("#recherche-membre").addEventListener("submit", event => {
+  event.preventDefault();
+  run(async () => {
+    if (!user || !profilPret) return;
+    const pseudo = event.target.elements.pseudo.value.trim();
+    const liste = document.querySelector("#membres-trouves");
+    liste.replaceChildren();
+    if (pseudo.length < 2) return;
+    const {data,error} = await client.from("social_profiles").select("user_id,pseudo")
+      .eq("is_public",true).neq("user_id",user.id).ilike("pseudo","%" + pseudo.replace(/[\\%_]/g,"\\$&") + "%").order("pseudo").limit(15);
+    if (error) throw error;
+    for (const membre of data) {
+      const li = document.createElement("li");
+      li.append(boutonAmi(membre.pseudo,() => openPublic(membre.user_id)));
+      liste.append(li);
+    }
+    if (!data.length) { const li = document.createElement("li"); li.textContent = "Aucun profil public trouvé."; liste.append(li); }
+  });
 });
