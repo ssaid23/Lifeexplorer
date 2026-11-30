@@ -89,7 +89,10 @@ const pageUrl = location.origin + location.pathname;
 const redirectTo = pageUrl + "?mon-profil=1";
 function show(message = "") {
   notice.textContent = message;
-  if (!dialog.open) dialog.showModal();
+  if (!dialog.open) {
+    if (dialog.classList.contains("page-compte")) dialog.show();
+    else dialog.showModal();
+  }
 }
 
 function handleError(error) {
@@ -160,6 +163,7 @@ async function loadAccount() {
   if (user?.id !== id) return;
   afficherIdentite(user, p.data, v.data);
   renderVisits(v.data, true);
+  await chargerPhotoProfil(id);
 }
 
 async function run(action) {
@@ -167,6 +171,17 @@ async function run(action) {
 }
 
 function mode(value) {
+  const page = value === "compte";
+  if (dialog.open && dialog.classList.contains("page-compte") !== page) dialog.close();
+  dialog.classList.toggle("page-compte", page);
+  document.body.classList.toggle("page-profil", page);
+  dialog.querySelector("#social-fermer").textContent = page ? "← Retour à LifeExplorer" : "Fermer";
+  if (page && !new URLSearchParams(location.search).has("mon-profil")) {
+    const url = new URL(location.href);
+    url.searchParams.set("mon-profil", "1");
+    window.history.pushState(null, "", url);
+    window.scrollTo(0, 0);
+  }
   history.parentElement.hidden = value === "connexion";
   history.replaceChildren();
   for (const element of dialog.querySelectorAll("[data-mode]")) {
@@ -220,7 +235,63 @@ account.addEventListener("click", event => {
   event.preventDefault();
   run(openAccount);
 });
-dialog.querySelector("#social-fermer").addEventListener("click", () => dialog.close());
+function quitterPageProfil() {
+  dialog.close();
+  dialog.classList.remove("page-compte");
+  document.body.classList.remove("page-profil");
+  const url = new URL(location.href);
+  url.searchParams.delete("mon-profil");
+  if (url.href !== location.href) window.history.replaceState(null, "", url);
+  account.focus();
+}
+dialog.querySelector("#social-fermer").addEventListener("click", quitterPageProfil);
+window.addEventListener("popstate", () => {
+  if (new URLSearchParams(location.search).has("mon-profil")) run(openAccount);
+  else if (dialog.classList.contains("page-compte")) quitterPageProfil();
+});
+dialog.querySelector("#profil-changer-couverture").addEventListener("click", () => {
+  dialog.querySelector("#social-modifier").open = true;
+  profile.elements.couverture.focus();
+});
+
+let photoLocale;
+async function chargerPhotoProfil(id) {
+  const {data, error} = await client.storage.from("profile-photos").download(id + "/avatar");
+  if (error || user?.id !== id || !dialog.classList.contains("page-compte")) return;
+  if (photoLocale) URL.revokeObjectURL(photoLocale);
+  photoLocale = URL.createObjectURL(data);
+  const avatar = dialog.querySelector("#social-avatar");
+  avatar.querySelector("img")?.remove();
+  const image = new Image();
+  image.alt = "Photo de profil";
+  image.src = photoLocale;
+  avatar.append(image);
+}
+dialog.querySelector("#profil-photo-fichier").addEventListener("change", event => {
+  const champ = event.target;
+  const fichier = champ.files[0];
+  if (!fichier || !user) return;
+  run(async () => {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(fichier.type) || fichier.size > 2 * 1024 * 1024) {
+      champ.value = "";
+      show("Choisis une image JPEG, PNG ou WebP de 2 Mo maximum.");
+      return;
+    }
+    const id = user.id;
+    champ.disabled = true;
+    try {
+      const {error} = await client.storage.from("profile-photos").upload(id + "/avatar", fichier, {upsert:true, contentType:fichier.type});
+      if (error) throw error;
+      if (user?.id === id) {
+        await chargerPhotoProfil(id);
+        show("Photo de profil enregistrée.");
+      }
+    } finally {
+      champ.disabled = false;
+      champ.value = "";
+    }
+  });
+});
 
 const password = emailForm.elements.password;
 const emailAction = dialog.querySelector("#social-email-action");
@@ -308,6 +379,8 @@ profile.addEventListener("submit", event => {
 dialog.querySelector("#social-deconnexion").addEventListener("click", () => run(async () => {
   const {error} = await client.auth.signOut();
   if (error) throw error;
+  if (photoLocale) URL.revokeObjectURL(photoLocale);
+  photoLocale = undefined;
   profile.reset();
   history.replaceChildren();
   mode("connexion");
