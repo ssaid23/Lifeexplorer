@@ -182,6 +182,38 @@ label{display:grid;gap:4px;font-weight:600}
 .auth-choix button[aria-pressed="true"]{background:#6d3ee2;color:white}
 #social-email-action{width:100%;min-height:44px}
 .auth-lien{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;padding:8px 0}
+
+#compte-social:has([data-mode="compte"]:not([hidden])){width:min(850px,calc(100% - 20px));color:#f6f3fa;background:#1a1820;border:1px solid #494253}
+#compte-social:has([data-mode="compte"]:not([hidden])) :is(input,textarea,select){color:#f6f3fa;background:#292531;border-color:#5d5369}
+.profil-couverture{height:clamp(90px,19vw,175px);border-radius:14px;background:linear-gradient(125deg,#082447,#35215d);background-size:cover;background-position:center}
+#compte-social .profil-entete{margin-top:-13px;align-items:center}
+#compte-social .profil-avatar{overflow:hidden;flex:none;border:3px solid #1a1820;background:#33235a}
+.profil-avatar img{width:100%;height:100%;object-fit:cover}
+#profil-reglages{margin-left:auto;border:1px solid #645a72;border-radius:8px;background:transparent;color:inherit;min-width:42px;min-height:42px;cursor:pointer}
+.profil-tags{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.profil-tags span{background:#3d285c;color:#efe4ff;border-radius:20px;padding:5px 11px}
+.profil-statistiques{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.profil-statistiques div{background:#2b2633;padding:10px;border-radius:10px;text-align:center}
+.profil-statistiques strong{display:block;font-size:1.35rem}
+.profil-rubrique{margin-top:18px;border-top:1px solid #484050}
+#social-profil,#profil-compte{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+@media(max-width:560px){.profil-statistiques{grid-template-columns:repeat(2,minmax(0,1fr))}#social-profil,#profil-compte{grid-template-columns:minmax(0,1fr)}}
+#profil-souvenirs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+#profil-souvenirs figure{margin:0;padding:8px;background:#2b2633;border-radius:10px;overflow-wrap:anywhere}
+#profil-souvenirs img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+#profil-souvenirs figcaption{margin:8px 0}
+
+body.page-profil{background:#151419}
+body.page-profil .app{display:none}
+#compte-social.page-compte{position:static;max-height:none;width:min(1060px,calc(100% - 24px));margin:20px auto;border-radius:20px;overflow:visible}
+#compte-social.page-compte .pad{padding:clamp(14px,3vw,30px)}
+#compte-social.page-compte .profil-couverture{height:clamp(125px,24vw,230px);background-color:#092340;display:flex;justify-content:flex-end;align-items:flex-start;padding:14px}
+#compte-social.page-compte .profil-avatar{width:clamp(64px,12vw,110px);height:clamp(64px,12vw,110px);margin-top:-22px}
+#compte-social.page-compte .profil-entete{flex-wrap:wrap}
+#compte-social.page-compte .profil-statistiques{grid-template-columns:repeat(3,minmax(0,1fr))}
+.profil-photo-action{cursor:pointer}
+.profil-photo-action input{width:1px;height:1px;position:absolute;opacity:0}
+.profil-photo-action:focus-within{outline:2px solid currentColor}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -801,22 +833,72 @@ document.addEventListener("click", e => {
       </form>
     </section>
     <section data-mode="compte" hidden>
+      <div class="profil-couverture" id="profil-couverture"><button type="button" class="btn clair" id="profil-changer-couverture">Changer la couverture</button></div>
       <header class="profil-entete">
         <span class="profil-avatar" id="social-avatar"></span>
-        <div><h2 id="social-nom">Mon profil</h2><p id="social-bio"></p></div>
+        <div><h2 id="social-nom">Mon profil</h2><p id="profil-identite"></p><p id="profil-membre"></p></div>
+        <label class="btn clair profil-photo-action">Changer ma photo <input id="profil-photo-fichier" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <button type="button" id="profil-reglages" aria-label="Paramètres du compte">⚙</button>
       </header>
+      <p id="social-bio"></p>
+      <div id="profil-tags" class="profil-tags"></div>
+      <div class="profil-statistiques">
+        <div><strong id="profil-sorties-total">—</strong>Sorties faites</div><div><strong>—</strong>Rooms créées / rejointes</div>
+        <div><strong>—</strong>Contacts</div>
+      </div>
       <details id="social-modifier">
         <summary>Modifier mon profil</summary>
-      <form id="social-profil">
-        <label>Pseudo <input name="pseudo" required maxlength="24"></label>
-        <label>Avatar (emoji) <input name="avatar" maxlength="12"></label>
-        <label>Bio <textarea name="bio" maxlength="160"></textarea></label>
-        <label><input type="checkbox" name="is_public"> Rendre mon profil public</label>
-        <button class="btn">Enregistrer le profil</button>
-      </form>
+        <form id="social-profil">
+          <label>Pseudo <input name="pseudo" required maxlength="24"></label>
+          <label>Prénom <input name="prenom" maxlength="40"></label>
+          <label>Initiale du nom <input name="initiale" maxlength="1"></label>
+          <label>Âge <input name="age" type="number" min="18" max="120"></label>
+          <label>Quartier ou arrondissement <input name="quartier" maxlength="60"></label>
+          <label>Études ou métier <input name="statut" maxlength="60"></label>
+          <label>Langues parlées <input name="langues" maxlength="100"></label>
+          <label>Avatar de secours <input name="avatar" maxlength="12"></label>
+          <label>Lien HTTPS de la photo de profil <input name="photo" type="url" maxlength="500"></label>
+          <label>Lien HTTPS de la couverture <input name="couverture" type="url" maxlength="500"></label>
+          <label>Bio <textarea name="bio" maxlength="160"></textarea></label>
+          <label>Centres d’intérêt (séparés par des virgules) <input name="interets" maxlength="160" placeholder="Concerts, expos, sport"></label>
+          <label>Ambiance <select name="ambiance"><option value="">Au choix</option><option>Calme</option><option>Festive</option><option>Découverte</option><option>Sportive</option></select></label>
+          <label>Mode de sortie <select name="modeSortie"><option value="">Au choix</option><option>En solo</option><option>En groupe</option><option>Les deux</option></select></label>
+          <label>Jours et créneaux <input name="disponibilites" maxlength="120"></label>
+          <label>Budget habituel (€) <input name="budget" type="number" min="0" max="9999"></label>
+          <label>Taille de room <select name="taille"><option value="">Au choix</option><option>2</option><option>3</option><option>4</option></select></label>
+          <label>Mobilité <input name="mobilite" maxlength="100" placeholder="Paris et petite couronne"></label>
+          <label><input type="checkbox" name="is_public"> Rendre publics mon pseudo, mon avatar et ma bio</label>
+          <button class="btn">Enregistrer le profil</button>
+        </form>
       </details>
       <p><a id="social-lien" hidden>Ouvrir mon profil partageable</a></p>
-      <button class="btn clair" id="social-deconnexion" type="button">Se déconnecter</button>
+      <details id="profil-parametres">
+        <summary>Paramètres du compte</summary>
+        <form id="profil-preferences">
+          <label>Langue préférée <select name="langue"><option value="fr">Français</option><option value="en">English</option></select></label>
+          <fieldset><legend>Notifications souhaitées</legend>
+            <label><input type="checkbox" name="room"> Nouvelle room</label>
+            <label><input type="checkbox" name="rappel"> Rappel d’événement</label>
+            <label><input type="checkbox" name="message"> Nouveau message</label>
+          </fieldset>
+          <p>L’envoi des notifications et la traduction du site restent à activer.</p>
+          <button class="btn">Enregistrer les préférences</button>
+        </form>
+        <form id="profil-compte"><label>Nouvel e-mail <input name="email" type="email"></label><label>Nouveau mot de passe <input name="password" type="password" minlength="8" autocomplete="new-password"></label><button class="btn">Mettre à jour le compte</button></form>
+        <button type="button" class="btn clair" id="profil-export">Exporter mes données</button>
+        <button class="btn clair" id="social-deconnexion" type="button">Se déconnecter</button>
+        <p>La suppression du compte depuis le site reste à activer.</p>
+      </details>
+      <div class="profil-rubrique">
+        <h3>Mes souvenirs</h3>
+        <div id="profil-souvenirs"></div>
+        <form id="profil-souvenir">
+          <label>Lien HTTPS de la photo <input name="photo" type="url" required maxlength="500"></label>
+          <label>Ton souvenir <textarea name="legende" maxlength="200" required></textarea></label>
+          <button class="btn">Ajouter un souvenir privé</button>
+        </form>
+      </div>
+      <div class="profil-rubrique"><h3>À venir</h3><ul id="profil-a-venir"></ul></div>
     </section>
     <section data-mode="public" hidden>
       <h2 id="social-public-nom"></h2>

@@ -7,6 +7,53 @@ const profile = dialog.querySelector("#social-profil");
 const history = dialog.querySelector("#social-sorties");
 const notice = dialog.querySelector("[role=status]");
 const account = document.querySelector("#bouton-compte");
+const champsPrives = ["prenom","initiale","age","quartier","statut","langues","photo","couverture","interets","ambiance","modeSortie","disponibilites","budget","taille","mobilite"];
+const imageHTTPS = valeur => {
+  try { const url = new URL(valeur); return url.protocol === "https:" && !url.username && !url.password ? url.href : ""; }
+  catch { return ""; }
+};
+function afficherIdentite(user, profil, visites) {
+  const infos = user.user_metadata?.lifeexplorer || {};
+  afficherSouvenirs();
+  const preferences = user.user_metadata?.lifeexplorer_preferences || {};
+  const reglages = dialog.querySelector("#profil-preferences").elements;
+  reglages.langue.value = preferences.langue === "en" ? "en" : "fr";
+  for (const cle of ["room", "rappel", "message"]) reglages[cle].checked = preferences[cle] === true;
+  for (const champ of champsPrives) profile.elements[champ].value = typeof infos[champ] === "string" ? infos[champ] : "";
+  const nom = [infos.prenom, infos.initiale ? infos.initiale + "." : ""].filter(Boolean).join(" ");
+  dialog.querySelector("#social-nom").textContent = nom || profil?.pseudo || "Mon profil";
+  dialog.querySelector("#profil-identite").textContent = [infos.age ? infos.age + " ans" : "", infos.quartier, infos.statut, infos.langues].filter(Boolean).join(" · ");
+  dialog.querySelector("#profil-membre").textContent = user.created_at ? "Membre depuis " + new Date(user.created_at).toLocaleDateString("fr-FR", {month:"long",year:"numeric"}) : "";
+  const avatar = dialog.querySelector("#social-avatar");
+  const url = imageHTTPS(infos.photo);
+  if (url) {
+    const img = new Image();
+    img.alt = "";
+    img.referrerPolicy = "no-referrer";
+    img.addEventListener("error", () => img.remove(), {once:true});
+    avatar.append(img);
+  }
+  const couverture = imageHTTPS(infos.couverture);
+  dialog.querySelector("#profil-couverture").style.backgroundImage = couverture ? "url(" + JSON.stringify(couverture) + ")" : "";
+  const tags = dialog.querySelector("#profil-tags");
+  tags.replaceChildren();
+  for (const valeur of String(infos.interets || "").split(",").map(x => x.trim()).filter(Boolean)) {
+    const tag = document.createElement("span");
+    tag.textContent = valeur;
+    tags.append(tag);
+  }
+  dialog.querySelector("#profil-sorties-total").textContent = visites.length;
+  const aVenir = dialog.querySelector("#profil-a-venir");
+  const dates = new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Paris"});
+  const prochaines = EVENEMENTS.filter(e => favoris.has(e.id) && e.date >= dates.format(new Date()));
+  aVenir.replaceChildren();
+  for (const texte of prochaines.length ? prochaines.map(e => e.titre + " · " + e.date + " · Favori") : ["Aucune sortie à venir dans tes favoris."]) {
+    const li = document.createElement("li");
+    li.textContent = texte;
+    aVenir.append(li);
+  }
+}
+
 const profileLink = dialog.querySelector("#social-lien");
 const params = new URLSearchParams(location.search);
 const publicId = params.get("profil");
@@ -42,7 +89,10 @@ const pageUrl = location.origin + location.pathname;
 const redirectTo = pageUrl + "?mon-profil=1";
 function show(message = "") {
   notice.textContent = message;
-  if (!dialog.open) dialog.showModal();
+  if (!dialog.open) {
+    if (dialog.classList.contains("page-compte")) dialog.show();
+    else dialog.showModal();
+  }
 }
 
 function handleError(error) {
@@ -109,7 +159,11 @@ async function loadAccount() {
   if (!p.data) notice.textContent = "Choisis un pseudo et enregistre ton profil pour accéder à tes favoris et à tes sorties.";
   profileLink.href = pageUrl + "?profil=" + encodeURIComponent(id);
   profileLink.hidden = !p.data?.is_public;
+  await chargerFavoris(id);
+  if (user?.id !== id) return;
+  afficherIdentite(user, p.data, v.data);
   renderVisits(v.data, true);
+  await chargerPhotoProfil(id);
 }
 
 async function run(action) {
@@ -117,6 +171,17 @@ async function run(action) {
 }
 
 function mode(value) {
+  const page = value === "compte";
+  if (dialog.open && dialog.classList.contains("page-compte") !== page) dialog.close();
+  dialog.classList.toggle("page-compte", page);
+  document.body.classList.toggle("page-profil", page);
+  dialog.querySelector("#social-fermer").textContent = page ? "← Retour à LifeExplorer" : "Fermer";
+  if (page && !new URLSearchParams(location.search).has("mon-profil")) {
+    const url = new URL(location.href);
+    url.searchParams.set("mon-profil", "1");
+    window.history.pushState(null, "", url);
+    window.scrollTo(0, 0);
+  }
   history.parentElement.hidden = value === "connexion";
   history.replaceChildren();
   for (const element of dialog.querySelectorAll("[data-mode]")) {
@@ -170,7 +235,63 @@ account.addEventListener("click", event => {
   event.preventDefault();
   run(openAccount);
 });
-dialog.querySelector("#social-fermer").addEventListener("click", () => dialog.close());
+function quitterPageProfil() {
+  dialog.close();
+  dialog.classList.remove("page-compte");
+  document.body.classList.remove("page-profil");
+  const url = new URL(location.href);
+  url.searchParams.delete("mon-profil");
+  if (url.href !== location.href) window.history.replaceState(null, "", url);
+  account.focus();
+}
+dialog.querySelector("#social-fermer").addEventListener("click", quitterPageProfil);
+window.addEventListener("popstate", () => {
+  if (new URLSearchParams(location.search).has("mon-profil")) run(openAccount);
+  else if (dialog.classList.contains("page-compte")) quitterPageProfil();
+});
+dialog.querySelector("#profil-changer-couverture").addEventListener("click", () => {
+  dialog.querySelector("#social-modifier").open = true;
+  profile.elements.couverture.focus();
+});
+
+let photoLocale;
+async function chargerPhotoProfil(id) {
+  const {data, error} = await client.storage.from("profile-photos").download(id + "/avatar");
+  if (error || user?.id !== id || !dialog.classList.contains("page-compte")) return;
+  if (photoLocale) URL.revokeObjectURL(photoLocale);
+  photoLocale = URL.createObjectURL(data);
+  const avatar = dialog.querySelector("#social-avatar");
+  avatar.querySelector("img")?.remove();
+  const image = new Image();
+  image.alt = "Photo de profil";
+  image.src = photoLocale;
+  avatar.append(image);
+}
+dialog.querySelector("#profil-photo-fichier").addEventListener("change", event => {
+  const champ = event.target;
+  const fichier = champ.files[0];
+  if (!fichier || !user) return;
+  run(async () => {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(fichier.type) || fichier.size > 2 * 1024 * 1024) {
+      champ.value = "";
+      show("Choisis une image JPEG, PNG ou WebP de 2 Mo maximum.");
+      return;
+    }
+    const id = user.id;
+    champ.disabled = true;
+    try {
+      const {error} = await client.storage.from("profile-photos").upload(id + "/avatar", fichier, {upsert:true, contentType:fichier.type});
+      if (error) throw error;
+      if (user?.id === id) {
+        await chargerPhotoProfil(id);
+        show("Photo de profil enregistrée.");
+      }
+    } finally {
+      champ.disabled = false;
+      champ.value = "";
+    }
+  });
+});
 
 const password = emailForm.elements.password;
 const emailAction = dialog.querySelector("#social-email-action");
@@ -237,13 +358,20 @@ profile.addEventListener("submit", event => {
   run(async () => {
     if (!user) return openAccount();
     const fields = profile.elements;
+    const infos = Object.fromEntries(champsPrives.map(champ => [champ, fields[champ].value.trim()]));
+    if ((infos.photo && !imageHTTPS(infos.photo)) || (infos.couverture && !imageHTTPS(infos.couverture))) {
+      show("Les images doivent utiliser un lien HTTPS.");
+      return;
+    }
     const {error} = await client.from("social_profiles").upsert({
       user_id: user.id, pseudo: fields.pseudo.value.trim(), avatar: fields.avatar.value.trim() || "🧭",
       bio: fields.bio.value.trim(), is_public: fields.is_public.checked
     });
     if (error) throw error;
+    const {data, error: erreurPrivee} = await client.auth.updateUser({data:{lifeexplorer:infos}});
+    if (erreurPrivee) throw erreurPrivee;
+    user = data.user;
     await loadAccount();
-    await chargerFavoris(user.id);
     show("Profil enregistré.");
   });
 });
@@ -251,6 +379,8 @@ profile.addEventListener("submit", event => {
 dialog.querySelector("#social-deconnexion").addEventListener("click", () => run(async () => {
   const {error} = await client.auth.signOut();
   if (error) throw error;
+  if (photoLocale) URL.revokeObjectURL(photoLocale);
+  photoLocale = undefined;
   profile.reset();
   history.replaceChildren();
   mode("connexion");
@@ -288,6 +418,102 @@ document.addEventListener("click", event => {
     if (error) throw error;
     await openAccount();
     show("Sortie ajoutée à ton carnet.");
+  });
+});
+
+dialog.querySelector("#profil-reglages").addEventListener("click", () => {
+  const panneau = dialog.querySelector("#profil-parametres");
+  panneau.open = true;
+  panneau.scrollIntoView({block:"nearest"});
+});
+dialog.querySelector("#profil-compte").addEventListener("submit", event => {
+  event.preventDefault();
+  run(async () => {
+    const form = event.target;
+    const email = form.elements.email.value.trim(), password = form.elements.password.value;
+    if (!email && !password) { show("Saisis un nouvel e-mail ou un nouveau mot de passe."); return; }
+    const {error} = await client.auth.updateUser({...(email ? {email} : {}), ...(password ? {password} : {})}, {emailRedirectTo:redirectTo});
+    if (error) throw error;
+    form.reset();
+    show(email ? "Vérifie ta boîte e-mail pour confirmer le changement." : "Mot de passe mis à jour.");
+  });
+});
+dialog.querySelector("#profil-export").addEventListener("click", () => run(async () => {
+  if (!user) return;
+  const id = user.id;
+  const tables = ["profiles","social_profiles","event_visits","event_favorites"];
+  const resultats = await Promise.all(tables.map(table => client.from(table).select("*").eq("user_id", id)));
+  if (user?.id !== id) return;
+  const erreur = resultats.find(r => r.error);
+  if (erreur) throw erreur.error;
+  const donnees = {compte:{email:user.email, inscription:user.created_at, profilPrive:user.user_metadata?.lifeexplorer, preferences:user.user_metadata?.lifeexplorer_preferences, souvenirs:souvenirs()}, ...Object.fromEntries(tables.map((table,i) => [table,resultats[i].data]))};
+  const url = URL.createObjectURL(new Blob([JSON.stringify(donnees,null,2)],{type:"application/json"}));
+  const lien = document.createElement("a");
+  lien.href = url;
+  lien.download = "mes-donnees-lifeexplorer.json";
+  lien.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}));
+
+const souvenirs = () => Array.isArray(user?.user_metadata?.lifeexplorer_souvenirs) ? user.user_metadata.lifeexplorer_souvenirs : [];
+let ecritureSouvenir = false;
+async function sauverSouvenirs(liste) {
+  if (ecritureSouvenir || !user) return;
+  ecritureSouvenir = true;
+  const id = user.id;
+  try {
+    const {data,error} = await client.auth.updateUser({data:{lifeexplorer_souvenirs:liste}});
+    if (error) throw error;
+    if (user?.id !== id) return;
+    user = data.user;
+    afficherSouvenirs();
+    return true;
+  } finally {
+    ecritureSouvenir = false;
+  }
+}
+function afficherSouvenirs() {
+  const galerie = dialog.querySelector("#profil-souvenirs");
+  galerie.replaceChildren();
+  for (const item of souvenirs()) {
+    const url = imageHTTPS(item?.photo);
+    if (!url) continue;
+    const carte = document.createElement("figure");
+    const image = new Image();
+    image.src = url;
+    image.alt = "";
+    image.loading = "lazy";
+    image.referrerPolicy = "no-referrer";
+    const legende = document.createElement("figcaption");
+    legende.textContent = item.legende;
+    const retirer = document.createElement("button");
+    retirer.type = "button";
+    retirer.textContent = "Retirer";
+    retirer.addEventListener("click", () => run(() => sauverSouvenirs(souvenirs().filter(x => x.id !== item.id))));
+    carte.append(image, legende, retirer);
+    galerie.append(carte);
+  }
+}
+dialog.querySelector("#profil-souvenir").addEventListener("submit", event => {
+  event.preventDefault();
+  run(async () => {
+    const champs = event.target.elements;
+    const photo = imageHTTPS(champs.photo.value);
+    const legende = champs.legende.value.trim();
+    if (!photo || !legende) { show("Ajoute un lien HTTPS et une légende."); return; }
+    if (souvenirs().length >= 12) { show("La galerie accepte 12 souvenirs."); return; }
+    if (await sauverSouvenirs([...souvenirs(), {id:crypto.randomUUID(), photo, legende}])) event.target.reset();
+  });
+});
+dialog.querySelector("#profil-preferences").addEventListener("submit", event => {
+  event.preventDefault();
+  run(async () => {
+    if (!user) return;
+    const champs = event.target.elements;
+    const preferences = {langue:champs.langue.value, room:champs.room.checked, rappel:champs.rappel.checked, message:champs.message.checked};
+    const {error} = await client.auth.updateUser({data:{lifeexplorer_preferences:preferences}});
+    if (error) throw error;
+    show("Préférences enregistrées.");
   });
 });
 
