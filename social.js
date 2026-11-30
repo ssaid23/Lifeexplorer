@@ -7,7 +7,7 @@ const profile = dialog.querySelector("#social-profil");
 const history = dialog.querySelector("#social-sorties");
 const notice = dialog.querySelector("[role=status]");
 const account = document.querySelector("#bouton-compte");
-const champsPrives = ["prenom","initiale","age","quartier","statut","langues","photo","interets","ambiance","modeSortie","disponibilites","budget","taille","mobilite"];
+const champsPrives = ["prenom","age","quartier","statut","langues","ambiance","modeSortie"];
 const imageHTTPS = valeur => {
   try { const url = new URL(valeur); return url.protocol === "https:" && !url.username && !url.password ? url.href : ""; }
   catch { return ""; }
@@ -21,11 +21,19 @@ function afficherIdentite(user, profil, visites) {
   reglages.langue.value = preferences.langue === "en" ? "en" : "fr";
   for (const cle of ["room", "rappel", "message"]) reglages[cle].checked = preferences[cle] === true;
   for (const champ of champsPrives) profile.elements[champ].value = typeof infos[champ] === "string" ? infos[champ] : "";
-  const nom = [infos.prenom, infos.initiale ? infos.initiale + "." : ""].filter(Boolean).join(" ");
+  const nom = infos.prenom;
+  const choix = profile.elements.interets;
+  const interets = String(infos.interets || "").split(",").map(x => x.trim()).filter(Boolean);
+  for (const option of [...choix.options]) { if (option.dataset.ancien) option.remove(); }
+  for (const valeur of interets) if (![...choix.options].some(option => option.value === valeur)) {
+    const option = new Option(valeur,valeur); option.dataset.ancien = "oui"; choix.add(option);
+  }
+  for (const option of choix.options) option.selected = interets.includes(option.value);
   dialog.querySelector("#social-nom").textContent = nom || profil?.pseudo || "Mon profil";
   dialog.querySelector("#profil-identite").textContent = [infos.age ? infos.age + " ans" : "", infos.quartier, infos.statut, infos.langues].filter(Boolean).join(" · ");
   dialog.querySelector("#profil-membre").textContent = user.created_at ? "Membre depuis " + new Date(user.created_at).toLocaleDateString("fr-FR", {month:"long",year:"numeric"}) : "";
   const avatar = dialog.querySelector("#social-avatar");
+  avatar.replaceChildren(personnagePixel(user.id));
   const url = imageHTTPS(infos.photo);
   if (url) {
     const img = new Image();
@@ -154,10 +162,8 @@ async function loadAccount() {
   definirProfilPret(Boolean(p.data));
   const fields = profile.elements;
   fields.pseudo.value = p.data?.pseudo || "";
-  fields.avatar.value = p.data?.avatar || "🧭";
   fields.bio.value = p.data?.bio || "";
   fields.is_public.checked = Boolean(p.data?.is_public);
-  dialog.querySelector("#social-avatar").textContent = fields.avatar.value;
   dialog.querySelector("#social-nom").textContent = p.data?.pseudo || "Mon profil";
   dialog.querySelector("#social-bio").textContent = fields.bio.value;
 
@@ -268,8 +274,8 @@ window.addEventListener("popstate", () => {
   else if (dialog.classList.contains("page-compte")) quitterPageProfil();
 });
 let photoLocale;
-async function chargerPhotoProfil(id) {
-  const {data, error} = await client.storage.from("profile-photos").download(id + "/avatar");
+async function chargerPhotoProfil(id, nouvellePhoto) {
+  const {data, error} = nouvellePhoto ? {data:nouvellePhoto} : await client.storage.from("profile-photos").download(id + "/avatar");
   if (error || user?.id !== id) return;
   if (photoLocale) URL.revokeObjectURL(photoLocale);
   photoLocale = URL.createObjectURL(data);
@@ -297,10 +303,10 @@ document.querySelector("#profil-photo-fichier").addEventListener("change", event
     const id = user.id;
     champ.disabled = true;
     try {
-      const {error} = await client.storage.from("profile-photos").upload(id + "/avatar", fichier, {upsert:true, contentType:fichier.type});
+      const {error} = await client.storage.from("profile-photos").upload(id + "/avatar", fichier, {upsert:true, contentType:fichier.type, cacheControl:"0"});
       if (error) throw error;
       if (user?.id === id) {
-        await chargerPhotoProfil(id);
+        await chargerPhotoProfil(id, fichier);
         show("Photo de profil enregistrée.");
       }
     } finally {
@@ -375,13 +381,13 @@ profile.addEventListener("submit", event => {
   run(async () => {
     if (!user) return openAccount();
     const fields = profile.elements;
-    const infos = Object.fromEntries(champsPrives.map(champ => [champ, fields[champ].value.trim()]));
+    const infos = {...user.user_metadata?.lifeexplorer,...Object.fromEntries(champsPrives.map(champ => [champ, fields[champ].value.trim()])),interets:[...fields.interets.selectedOptions].map(x => x.value).join(", ")};
     if ((infos.photo && !imageHTTPS(infos.photo))) {
       show("Les images doivent utiliser un lien HTTPS.");
       return;
     }
     const {error} = await client.from("social_profiles").upsert({
-      user_id: user.id, pseudo: fields.pseudo.value.trim(), avatar: fields.avatar.value.trim() || "🧭",
+      user_id: user.id, pseudo: fields.pseudo.value.trim(), 
       bio: fields.bio.value.trim(), is_public: fields.is_public.checked
     });
     if (error) throw error;
@@ -442,35 +448,6 @@ document.addEventListener("click", event => {
 dialog.querySelector("#profil-reglages").addEventListener("click", () => {
   ouvrirPanneauProfil("Paramètres", editionProfil);
 });
-dialog.querySelector("#profil-compte").addEventListener("submit", event => {
-  event.preventDefault();
-  run(async () => {
-    const form = event.target;
-    const email = form.elements.email.value.trim(), password = form.elements.password.value;
-    if (!email && !password) { show("Saisis un nouvel e-mail ou un nouveau mot de passe."); return; }
-    const {error} = await client.auth.updateUser({...(email ? {email} : {}), ...(password ? {password} : {})}, {emailRedirectTo:redirectTo});
-    if (error) throw error;
-    form.reset();
-    show(email ? "Vérifie ta boîte e-mail pour confirmer le changement." : "Mot de passe mis à jour.");
-  });
-});
-dialog.querySelector("#profil-export").addEventListener("click", () => run(async () => {
-  if (!user) return;
-  const id = user.id;
-  const tables = ["profiles","social_profiles","event_visits","event_favorites"];
-  const resultats = await Promise.all(tables.map(table => client.from(table).select("*").eq("user_id", id)));
-  if (user?.id !== id) return;
-  const erreur = resultats.find(r => r.error);
-  if (erreur) throw erreur.error;
-  const donnees = {compte:{email:user.email, inscription:user.created_at, profilPrive:user.user_metadata?.lifeexplorer, preferences:user.user_metadata?.lifeexplorer_preferences, anciensSouvenirs:user.user_metadata?.lifeexplorer_souvenirs}, ...Object.fromEntries(tables.map((table,i) => [table,resultats[i].data]))};
-  const url = URL.createObjectURL(new Blob([JSON.stringify(donnees,null,2)],{type:"application/json"}));
-  const lien = document.createElement("a");
-  lien.href = url;
-  lien.download = "mes-donnees-lifeexplorer.json";
-  lien.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}));
-
 document.querySelector("#profil-preferences").addEventListener("submit", event => {
   event.preventDefault();
   run(async () => {
@@ -902,3 +879,37 @@ function ouvrirEditionSortie(id,item,evenement) {
   });
   ouvrirPanneauProfil(item.title,form);
 }
+
+function personnagePixel(id) {
+  const n = [...id].reduce((total,c) => total + c.charCodeAt(0),0);
+  const palette = ["#d99373","#a86a47","#f4c398","#784d3e"];
+  const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 12 12");
+  svg.setAttribute("aria-hidden","true");
+  svg.classList.add("pixel-avatar");
+  for (const [x,y,w,h,fill] of [[3,1,6,3,"#282037"],[3,3,6,5,palette[n%4]],[4,4,1,1,"#282037"],[7,4,1,1,"#282037"],[5,7,2,1,"#a44b55"],[2,9,8,3,["#e765af","#8169ef","#53bdb6"][n%3]]]) {
+    const rect = document.createElementNS(svg.namespaceURI,"rect");
+    for (const [cle,valeur] of Object.entries({x,y,width:w,height:h,fill})) rect.setAttribute(cle,valeur);
+    svg.append(rect);
+  }
+  return svg;
+}
+document.querySelector("#profil-supprimer").addEventListener("click", () => {
+  const form = document.createElement("form");
+  form.innerHTML = '<p>Cette action supprime définitivement ton compte et ses données. Veux-tu continuer ?</p><label>Motif (facultatif)<select name="raison"><option value="">Ne pas répondre</option><option value="unused">Je n’utilise plus le site</option><option value="privacy">Confidentialité</option><option value="technical">Problème technique</option><option value="other">Autre</option></select></label><label>Écris SUPPRIMER pour confirmer<input name="confirmation" required autocomplete="off" pattern="SUPPRIMER"></label><button class="btn">Supprimer définitivement</button>';
+  form.addEventListener("submit",event => {
+    event.preventDefault();
+    run(async () => {
+      const bouton = form.querySelector("button");
+      if (bouton.disabled) return;
+      bouton.disabled = true;
+      try {
+        const {error} = await client.functions.invoke("delete-account",{body:{reason:form.elements.raison.value,confirmation:form.elements.confirmation.value}});
+        if (error) throw Error("La suppression a échoué. Vérifie que la fonction de suppression Supabase est déployée.");
+        await client.auth.signOut({scope:"local"});
+        location.replace(location.pathname);
+      } finally { bouton.disabled = false; }
+    });
+  });
+  ouvrirPanneauProfil("Supprimer mon compte",form);
+});
