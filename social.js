@@ -15,7 +15,7 @@ const imageHTTPS = valeur => {
 function afficherIdentite(user, profil, visites) {
   const infos = user.user_metadata?.lifeexplorer || {};
   dialog.querySelector("#profil-verifie").hidden = user.app_metadata?.identity_verified !== true;
-  afficherSouvenirs();
+
   const preferences = user.user_metadata?.lifeexplorer_preferences || {};
   const reglages = dialog.querySelector("#profil-preferences").elements;
   reglages.langue.value = preferences.langue === "en" ? "en" : "fr";
@@ -100,6 +100,7 @@ function renderVisits(rows, editable) {
   for (const visit of rows) {
     const li = document.createElement("li");
     li.textContent = visit.title + (visit.event_date ? " · " + visit.event_date : "");
+    if (visit.review) { const avis = document.createElement("blockquote"); avis.textContent = visit.review; li.append(avis); }
     if (editable) {
       const label = document.createElement("label");
       const input = document.createElement("input");
@@ -114,7 +115,19 @@ function renderVisits(rows, editable) {
         else visit.is_public = input.checked;
       });
       label.append(input, " Afficher sur mon profil public");
-      li.append(label);
+      li.append(label, boutonAmi(visit.review ? "Modifier mon avis" : "Ajouter un avis", async () => {
+        const texte = prompt("Ton avis sur cette sortie (500 caractères maximum)", visit.review || "");
+        if (texte === null) return;
+        if (texte.trim().length > 500) throw Error("L’avis est trop long.");
+        const {error} = await client.from("event_visits").update({review:texte.trim() || null}).eq("user_id",user.id).eq("event_id",visit.event_id);
+        if (error) throw error;
+        await loadAccount();
+      }), boutonAmi("Créer un post", () => {
+        dialog.querySelector("#composer-post").open = true;
+        const champ = dialog.querySelector("#profil-post").elements.caption;
+        if (!champ.value) champ.value = visit.title + " — ";
+        champ.focus();
+      }));
       const remove = document.createElement("button");
       remove.type = "button";
       remove.textContent = "Retirer";
@@ -133,7 +146,7 @@ async function loadAccount() {
   const id = user.id;
   const [p, v] = await Promise.all([
     client.from("social_profiles").select("pseudo,avatar,bio,is_public").eq("user_id", id).maybeSingle(),
-    client.from("event_visits").select("event_id,title,event_date,is_public").eq("user_id", id).order("recorded_at", {ascending: false})
+    client.from("event_visits").select("event_id,title,event_date,is_public,review").eq("user_id", id).order("recorded_at", {ascending: false})
   ]);
   if (p.error || v.error) throw p.error || v.error;
   if (user?.id !== id) return;
@@ -156,6 +169,7 @@ async function loadAccount() {
   if (user?.id !== id) return;
   afficherIdentite(user, p.data, v.data);
   renderVisits(v.data, true);
+  run(() => chargerPosts(id,true));
   await chargerPhotoProfil(id);
 }
 
@@ -196,7 +210,7 @@ async function openPublic(id) {
   const {data, error} = await client.from("social_profiles").select("pseudo,avatar,bio").eq("user_id", id).eq("is_public", true).maybeSingle();
   if (error) throw error;
   if (!data) { renderVisits([], false); show("Ce profil est privé ou indisponible."); return; }
-  const {data: rows, error: visitsError} = await client.from("event_visits").select("title,event_date")
+  const {data: rows, error: visitsError} = await client.from("event_visits").select("title,event_date,review")
     .eq("user_id", id).eq("is_public", true).order("event_date", {ascending: false});
   if (visitsError) throw visitsError;
   dialog.querySelector("#social-public-nom").textContent = data.avatar + " " + data.pseudo;
@@ -205,6 +219,7 @@ async function openPublic(id) {
   await afficherCompteurs(id, true);
   await afficherBoutonAmi(id);
   await afficherSortiesPrevues(id,true);
+  run(() => chargerPosts(id,false));
   show();
 }
 
@@ -449,7 +464,7 @@ dialog.querySelector("#profil-export").addEventListener("click", () => run(async
   if (user?.id !== id) return;
   const erreur = resultats.find(r => r.error);
   if (erreur) throw erreur.error;
-  const donnees = {compte:{email:user.email, inscription:user.created_at, profilPrive:user.user_metadata?.lifeexplorer, preferences:user.user_metadata?.lifeexplorer_preferences, souvenirs:souvenirs()}, ...Object.fromEntries(tables.map((table,i) => [table,resultats[i].data]))};
+  const donnees = {compte:{email:user.email, inscription:user.created_at, profilPrive:user.user_metadata?.lifeexplorer, preferences:user.user_metadata?.lifeexplorer_preferences, anciensSouvenirs:user.user_metadata?.lifeexplorer_souvenirs}, ...Object.fromEntries(tables.map((table,i) => [table,resultats[i].data]))};
   const url = URL.createObjectURL(new Blob([JSON.stringify(donnees,null,2)],{type:"application/json"}));
   const lien = document.createElement("a");
   lien.href = url;
@@ -458,86 +473,6 @@ dialog.querySelector("#profil-export").addEventListener("click", () => run(async
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }));
 
-const souvenirs = () => Array.isArray(user?.user_metadata?.lifeexplorer_souvenirs) ? user.user_metadata.lifeexplorer_souvenirs : [];
-let ecritureSouvenir = false;
-async function sauverSouvenirs(liste) {
-  if (ecritureSouvenir || !user) return;
-  ecritureSouvenir = true;
-  const id = user.id;
-  try {
-    const {data,error} = await client.auth.updateUser({data:{lifeexplorer_souvenirs:liste}});
-    if (error) throw error;
-    if (user?.id !== id) return;
-    user = data.user;
-    afficherSouvenirs();
-    return true;
-  } finally {
-    ecritureSouvenir = false;
-  }
-}
-function afficherSouvenirs() {
-  const galerie = dialog.querySelector("#profil-souvenirs");
-  galerie.replaceChildren();
-  for (const item of souvenirs()) {
-    const url = imageHTTPS(item?.photo);
-    if (!url && !item?.fichier) continue;
-    const carte = document.createElement("figure");
-    const image = new Image();
-    if (url) image.src = url;
-    else {
-      const id = user.id;
-      client.storage.from("profile-photos").createSignedUrl(item.fichier, 300).then(({data}) => {
-        if (data && user?.id === id && image.isConnected) image.src = data.signedUrl;
-      });
-    }
-    image.alt = "";
-    image.loading = "lazy";
-    image.referrerPolicy = "no-referrer";
-    const legende = document.createElement("figcaption");
-    legende.textContent = item.legende;
-    const retirer = document.createElement("button");
-    retirer.type = "button";
-    retirer.textContent = "Retirer";
-    retirer.addEventListener("click", () => run(async () => {
-      if (await sauverSouvenirs(souvenirs().filter(x => x.id !== item.id)) && item.fichier) {
-        const {error} = await client.storage.from("profile-photos").remove([item.fichier]);
-        if (error) show("Souvenir retiré de la galerie. Le fichier n’a pas pu être supprimé.");
-      }
-    }));
-    carte.append(image, legende, retirer);
-    galerie.append(carte);
-  }
-}
-dialog.querySelector("#profil-souvenir").addEventListener("submit", event => {
-  event.preventDefault();
-  run(async () => {
-    const champs = event.target.elements;
-    const photo = champs.photo.files[0];
-    const legende = champs.legende.value.trim();
-    if (!user || !photo || !legende || ecritureDepot) return;
-    if (!["image/jpeg","image/png","image/webp"].includes(photo.type) || photo.size > 2 * 1024 * 1024) {
-      show("Choisis une image JPEG, PNG ou WebP de 2 Mo maximum.");
-      return;
-    }
-    if (souvenirs().length >= 12) { show("La galerie accepte 12 souvenirs."); return; }
-    const id = crypto.randomUUID(), fichier = user.id + "/souvenirs/" + id;
-    const bucket = client.storage.from("profile-photos");
-    ecritureDepot = true;
-    try {
-      const {error} = await bucket.upload(fichier,photo,{contentType:photo.type});
-      if (error) throw error;
-      try {
-        if (!await sauverSouvenirs([...souvenirs(), {id,fichier,legende}])) throw Error("Le souvenir n’a pas pu être enregistré.");
-      } catch (error) {
-        await bucket.remove([fichier]);
-        throw error;
-      }
-      event.target.reset();
-      actualiserDepot();
-      show("Souvenir enregistré.");
-    } finally { ecritureDepot = false; }
-  });
-});
 dialog.querySelector("#profil-preferences").addEventListener("submit", event => {
   event.preventDefault();
   run(async () => {
@@ -685,27 +620,6 @@ document.querySelector("#recherche-membre").addEventListener("submit", event => 
     if (!data.length) { const li = document.createElement("li"); li.textContent = "Aucun profil public trouvé."; liste.append(li); }
   });
 });
-let ecritureDepot = false;
-const formulaireSouvenir = dialog.querySelector("#profil-souvenir");
-const depot = dialog.querySelector("#souvenir-depot");
-function actualiserDepot() {
-  const champs = formulaireSouvenir.elements;
-  dialog.querySelector("#souvenir-fichier-nom").textContent = champs.photo.files[0]?.name || "Dépose une photo ou choisis un fichier";
-  dialog.querySelector("#souvenir-compteur").textContent = champs.legende.value.length + " / 200";
-}
-formulaireSouvenir.addEventListener("input", actualiserDepot);
-depot.addEventListener("dragover", event => {event.preventDefault();depot.classList.add("is-over");});
-depot.addEventListener("dragleave", () => depot.classList.remove("is-over"));
-depot.addEventListener("drop", event => {
-  event.preventDefault();
-  depot.classList.remove("is-over");
-  const fichier = event.dataTransfer.files[0];
-  if (!fichier) return;
-  const transfert = new DataTransfer();
-  transfert.items.add(fichier);
-  formulaireSouvenir.elements.photo.files = transfert.files;
-  actualiserDepot();
-});
 for (const [bouton, champ] of [["profil-photo-rapide","profil-photo-fichier"]]) {
   dialog.querySelector("#" + bouton).addEventListener("click", () => dialog.querySelector("#" + champ).click());
 }
@@ -784,4 +698,118 @@ dialog.addEventListener("cancel", event => {
   if (!dialog.classList.contains("page-compte")) return;
   event.preventDefault();
   quitterPageProfil();
+});
+
+const postForm = dialog.querySelector("#profil-post");
+const mediaPosts = client.storage.from("profile-photos");
+function textePost(tag, valeur) {
+  const element = document.createElement(tag);
+  element.textContent = valeur;
+  return element;
+}
+async function chargerPosts(id, prive) {
+  const cible = dialog.querySelector(prive ? "#posts-prives" : "#posts-publics");
+  let requete = client.from("profile_posts").select("*,profile_post_likes(user_id),profile_post_comments(body,created_at)").eq("user_id",id);
+  if (!prive) requete = requete.eq("is_public",true);
+  const {data,error} = await requete.order("created_at",{ascending:false}).limit(30);
+  if (error) { cible.textContent = "Publications indisponibles. Vérifie la migration Supabase."; return; }
+  if (prive && user?.id !== id) return;
+  cible.replaceChildren();
+  if (!data.length && prive) cible.append(textePost("p","Aucune publication."));
+  for (const post of data) {
+    const article = document.createElement("article");
+    article.className = "publication-profil";
+    article.id = "post-" + post.id;
+    const images = document.createElement("div");
+    images.className = "publication-photos";
+    for (let i=0;i<post.photos;i++) {
+      const image = new Image();
+      image.alt = "Photo " + (i + 1) + " de la publication";
+      image.loading = "lazy";
+      images.append(image);
+      mediaPosts.createSignedUrl(id + "/posts/" + post.id + "/" + i,120).then(({data}) => {
+        if (data && image.isConnected) image.src = data.signedUrl;
+      });
+    }
+    article.append(images,textePost("p",post.caption));
+    const likes = post.profile_post_likes;
+    const aime = likes.some(l => l.user_id === user?.id);
+    article.append(textePost("small",likes.length + " J’aime"));
+    if (user && profilPret && post.is_public) {
+      article.append(boutonAmi(aime ? "Retirer J’aime" : "J’aime",async () => {
+        const table = client.from("profile_post_likes");
+        const {error} = aime ? await table.delete().eq("post_id",post.id).eq("user_id",user.id)
+          : await table.insert({post_id:post.id,user_id:user.id});
+        if (error) throw error;
+        await chargerPosts(id,prive);
+      }));
+    }
+    if (post.is_public) article.append(boutonAmi("Partager",async () => {
+      const lien = new URL(location.pathname,location.origin);
+      lien.searchParams.set("profil",id);
+      lien.searchParams.set("post",post.id);
+      await navigator.clipboard.writeText(lien.href);
+      show("Lien copié. Il est accessible tant que le profil et la publication sont publics.");
+    }));
+    if (prive) article.append(boutonAmi(post.is_public ? "Rendre privé" : "Rendre public",async () => {
+      const {error} = await client.from("profile_posts").update({is_public:!post.is_public}).eq("id",post.id).eq("user_id",id);
+      if (error) throw error;
+      await chargerPosts(id,prive);
+    }));
+    for (const c of post.profile_post_comments) article.append(textePost("p",c.body));
+    if (user && profilPret && post.is_public) {
+      const form = document.createElement("form");
+      const input = document.createElement("input");
+      input.required = true; input.maxLength = 500; input.placeholder = "Ajouter un commentaire";
+      input.setAttribute("aria-label","Commentaire");
+      const bouton = textePost("button","Commenter");
+      form.append(input,bouton);
+      form.addEventListener("submit",event => {
+        event.preventDefault();
+        run(async () => {
+          if (!input.value.trim() || bouton.disabled) return;
+          bouton.disabled = true;
+          try {
+            const {error} = await client.from("profile_post_comments").insert({post_id:post.id,user_id:user.id,body:input.value.trim()});
+            if (error) throw error;
+            await chargerPosts(id,prive);
+          } finally { bouton.disabled = false; }
+        });
+      });
+      article.append(form);
+    }
+    cible.append(article);
+  }
+  const postId = new URLSearchParams(location.search).get("post");
+  if (!prive && postId) document.getElementById("post-" + postId)?.scrollIntoView({block:"nearest"});
+}
+postForm.addEventListener("submit",event => {
+  event.preventDefault();
+  run(async () => {
+    const bouton = postForm.querySelector("button"), fields = postForm.elements;
+    if (!user || !profilPret || bouton.disabled) return;
+    const photos = [...fields.photos.files], caption = fields.caption.value.trim();
+    if (!caption || photos.length < 1 || photos.length > 4 || photos.some(p => !["image/jpeg","image/png","image/webp"].includes(p.type) || p.size > 2097152)) {
+      show("Ajoute une légende et 1 à 4 photos JPEG, PNG ou WebP de 2 Mo maximum chacune.");
+      return;
+    }
+    const userId = user.id, id = crypto.randomUUID(), fichiers = [];
+    bouton.disabled = true;
+    try {
+      for (const [i,photo] of photos.entries()) {
+        const chemin = userId + "/posts/" + id + "/" + i;
+        const {error} = await mediaPosts.upload(chemin,photo,{contentType:photo.type});
+        if (error) throw error;
+        fichiers.push(chemin);
+      }
+      const {error} = await client.from("profile_posts").insert({id,user_id:userId,caption,photos:photos.length,is_public:fields.public.checked});
+      if (error) throw error;
+    } catch (error) {
+      if (fichiers.length) await mediaPosts.remove(fichiers);
+      throw error;
+    } finally { bouton.disabled = false; }
+    postForm.reset();
+    await chargerPosts(userId,true);
+    show("Publication enregistrée.");
+  });
 });
