@@ -224,6 +224,25 @@ body.page-profil .app{display:none}
 #photo-entete{width:32px;height:32px;border-radius:50%;object-fit:cover}
 #notifications li{margin:10px 0}
 #notifications li button{margin-inline-start:8px}
+
+#compte-social.page-compte .profil-couverture{background-image:repeating-linear-gradient(125deg,#ffffff0a 0 1px,transparent 1px 25px),linear-gradient(135deg,#13152b,#332047)}
+.profil-portrait{position:relative;border-radius:50%;padding:3px;background:linear-gradient(135deg,#ff79b5,#8561f5);box-shadow:0 0 22px #c65bfa55;margin-top:-32px}
+#compte-social.page-compte .profil-avatar{width:clamp(120px,16vw,152px);height:clamp(120px,16vw,152px);margin:0}
+#profil-photo-rapide{position:absolute;right:2px;bottom:2px;border-radius:50%;border:2px solid #1a1820;width:40px;height:40px;background:#eee5ff;cursor:pointer}
+#profil-verifie{color:#82bcff;font-size:.72em}
+.profil-presence{color:#aaa4b2;font-size:.86rem}
+.profil-bio{margin:20px 0 8px}
+.profil-bio h3{margin:0 0 6px}
+.profil-tags span:nth-child(3n+2){background:#153d37;color:#aff1d4}
+.profil-tags span:nth-child(3n){background:#54293d;color:#ffd0e8}
+.profil-statistiques button{border:1px solid #4c4058;border-radius:12px;background:#2b2633;color:inherit;padding:12px;cursor:pointer}
+.profil-statistiques button:hover{border-color:#ea89ce;background:#3b2a48}
+.profil-depot{display:grid;gap:6px;place-items:center;padding:20px;border:1px dashed #9981b4;border-radius:12px;cursor:pointer}
+.profil-depot.is-over{background:#432f55}
+#profil-souvenir textarea{min-height:105px}
+#souvenir-compteur{display:block;text-align:right}
+.profil-vide{text-align:center;padding:18px;list-style:none}
+.profil-vide svg{width:50px;height:50px;color:#cdb3ff}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -857,18 +876,20 @@ document.addEventListener("click", e => {
       </form>
     </section>
     <section data-mode="compte" hidden>
-      <div class="profil-couverture" id="profil-couverture"></div>
+      <div class="profil-couverture" id="profil-couverture"><button type="button" class="btn clair" id="profil-banniere">Modifier la bannière</button></div>
       <header class="profil-entete">
-        <span class="profil-avatar" id="social-avatar"></span>
-        <div><h2 id="social-nom">Mon profil</h2><p id="profil-identite"></p><p id="profil-membre"></p></div>
+        <div class="profil-portrait"><span class="profil-avatar" id="social-avatar"></span><button type="button" id="profil-photo-rapide" aria-label="Changer la photo de profil">📷</button></div>
+        <div><h2><span id="social-nom">Mon profil</span> <span id="profil-verifie" title="Adresse e-mail vérifiée" aria-label="Adresse e-mail vérifiée" hidden>✓</span></h2><p class="profil-presence" id="profil-presence"></p><p id="profil-identite"></p><p id="profil-membre"></p></div>
         
         <button type="button" id="profil-reglages" aria-label="Paramètres du compte">⚙</button>
       </header>
-      <p id="social-bio"></p>
+      <section class="profil-bio"><h3>Bio</h3><p id="social-bio"></p></section>
       <div id="profil-tags" class="profil-tags"></div>
       <div class="profil-statistiques">
-        <div><strong id="profil-sorties-total">—</strong>Sorties faites</div><div><strong>—</strong>Rooms créées / rejointes</div>
-        <div><strong id="profil-abonnes">—</strong>Abonnés</div><div><strong id="profil-abonnements">—</strong>Abonnements</div>
+        <button type="button" data-profil-cible="social-sorties"><span aria-hidden="true">⚔</span><strong id="profil-sorties-total">—</strong>Sorties faites</button>
+        <button type="button" data-profil-vue="rooms"><span aria-hidden="true">💬</span><strong>0</strong>Rooms liées au compte</button>
+        <button type="button" data-profil-vue="notifications"><span aria-hidden="true">♟</span><strong id="profil-abonnes">—</strong>Abonnés</button>
+        <button type="button" data-profil-vue="notifications"><span aria-hidden="true">＋</span><strong id="profil-abonnements">—</strong>Abonnements</button>
       </div>
       <div id="profil-edition" hidden><details id="social-modifier">
         <summary>Modifier mon profil</summary>
@@ -885,7 +906,7 @@ document.addEventListener("click", e => {
           <label>Avatar de secours <input name="avatar" maxlength="12"></label>
           <label>Lien HTTPS de la photo de profil <input name="photo" type="url" maxlength="500"></label>
           <label>Lien HTTPS de la couverture <input name="couverture" type="url" maxlength="500"></label>
-          <label>Bio <textarea name="bio" maxlength="160"></textarea></label>
+          <label>Bio <textarea name="bio" maxlength="160" placeholder="Mon événement idéal… Ce que je recherche ici… Mon péché mignon…"></textarea></label>
           <label>Centres d’intérêt (séparés par des virgules) <input name="interets" maxlength="160" placeholder="Concerts, expos, sport"></label>
           <label>Ambiance <select name="ambiance"><option value="">Au choix</option><option>Calme</option><option>Festive</option><option>Découverte</option><option>Sportive</option></select></label>
           <label>Mode de sortie <select name="modeSortie"><option value="">Au choix</option><option>En solo</option><option>En groupe</option><option>Les deux</option></select></label>
@@ -916,15 +937,6 @@ document.addEventListener("click", e => {
         <p>La suppression du compte depuis le site reste à activer.</p>
       </details>
       </div>
-      <div class="profil-rubrique">
-        <h3>Mes souvenirs</h3>
-        <div id="profil-souvenirs"></div>
-        <form id="profil-souvenir">
-          <label>Lien HTTPS de la photo <input name="photo" type="url" required maxlength="500"></label>
-          <label>Ton souvenir <textarea name="legende" maxlength="200" required></textarea></label>
-          <button class="btn">Ajouter un souvenir privé</button>
-        </form>
-      </div>
       <div class="profil-rubrique"><h3>À venir</h3><ul id="profil-a-venir"></ul></div>
     </section>
     <section data-mode="public" hidden>
@@ -935,6 +947,15 @@ document.addEventListener("click", e => {
       <h3>Sorties faites</h3>
       <ul id="social-sorties"></ul>
     </section>
+      <div class="profil-rubrique" data-mode="compte" hidden>
+        <h3>Mes souvenirs</h3>
+        <div id="profil-souvenirs"></div>
+        <form id="profil-souvenir">
+          <label class="profil-depot" id="souvenir-depot"><span aria-hidden="true">📷</span><span id="souvenir-fichier-nom">Dépose une photo ou choisis un fichier</span><input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+          <label>Ton souvenir <textarea name="legende" rows="5" maxlength="200" required></textarea></label><output id="souvenir-compteur">0 / 200</output>
+          <button class="btn clair">Ajouter un souvenir privé</button>
+        </form>
+      </div>
     <p role="status"></p>
   </div>
 </dialog>
