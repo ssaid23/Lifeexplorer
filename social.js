@@ -14,6 +14,8 @@ const imageHTTPS = valeur => {
 };
 function afficherIdentite(user, profil, visites) {
   const infos = user.user_metadata?.lifeexplorer || {};
+  dialog.querySelector("#profil-verifie").hidden = !user.email_confirmed_at;
+  actualiserPresence();
   afficherSouvenirs();
   const preferences = user.user_metadata?.lifeexplorer_preferences || {};
   const reglages = dialog.querySelector("#profil-preferences").elements;
@@ -49,7 +51,8 @@ function afficherIdentite(user, profil, visites) {
   aVenir.replaceChildren();
   for (const texte of prochaines.length ? prochaines.map(e => e.titre + " · " + e.date + " · Favori") : ["Aucune sortie à venir dans tes favoris."]) {
     const li = document.createElement("li");
-    li.textContent = texte;
+    if (prochaines.length) li.textContent = texte;
+    else remplirEtatVide(li, "Aucune sortie à venir");
     aVenir.append(li);
   }
 }
@@ -103,7 +106,8 @@ function renderVisits(rows, editable) {
   history.replaceChildren();
   if (!rows.length) {
     const li = document.createElement("li");
-    li.textContent = "Aucune sortie enregistrée.";
+    if (editable) remplirEtatVide(li, "Aucune sortie enregistrée");
+    else li.textContent = "Aucune sortie enregistrée.";
     history.append(li);
   }
   for (const visit of rows) {
@@ -487,10 +491,16 @@ function afficherSouvenirs() {
   galerie.replaceChildren();
   for (const item of souvenirs()) {
     const url = imageHTTPS(item?.photo);
-    if (!url) continue;
+    if (!url && !item?.fichier) continue;
     const carte = document.createElement("figure");
     const image = new Image();
-    image.src = url;
+    if (url) image.src = url;
+    else {
+      const id = user.id;
+      client.storage.from("profile-photos").createSignedUrl(item.fichier, 300).then(({data}) => {
+        if (data && user?.id === id && image.isConnected) image.src = data.signedUrl;
+      });
+    }
     image.alt = "";
     image.loading = "lazy";
     image.referrerPolicy = "no-referrer";
@@ -499,7 +509,12 @@ function afficherSouvenirs() {
     const retirer = document.createElement("button");
     retirer.type = "button";
     retirer.textContent = "Retirer";
-    retirer.addEventListener("click", () => run(() => sauverSouvenirs(souvenirs().filter(x => x.id !== item.id))));
+    retirer.addEventListener("click", () => run(async () => {
+      if (await sauverSouvenirs(souvenirs().filter(x => x.id !== item.id)) && item.fichier) {
+        const {error} = await client.storage.from("profile-photos").remove([item.fichier]);
+        if (error) show("Souvenir retiré de la galerie. Le fichier n’a pas pu être supprimé.");
+      }
+    }));
     carte.append(image, legende, retirer);
     galerie.append(carte);
   }
@@ -508,11 +523,30 @@ dialog.querySelector("#profil-souvenir").addEventListener("submit", event => {
   event.preventDefault();
   run(async () => {
     const champs = event.target.elements;
-    const photo = imageHTTPS(champs.photo.value);
+    const photo = champs.photo.files[0];
     const legende = champs.legende.value.trim();
-    if (!photo || !legende) { show("Ajoute un lien HTTPS et une légende."); return; }
+    if (!user || !photo || !legende || ecritureDepot) return;
+    if (!["image/jpeg","image/png","image/webp"].includes(photo.type) || photo.size > 2 * 1024 * 1024) {
+      show("Choisis une image JPEG, PNG ou WebP de 2 Mo maximum.");
+      return;
+    }
     if (souvenirs().length >= 12) { show("La galerie accepte 12 souvenirs."); return; }
-    if (await sauverSouvenirs([...souvenirs(), {id:crypto.randomUUID(), photo, legende}])) event.target.reset();
+    const id = crypto.randomUUID(), fichier = user.id + "/souvenirs/" + id;
+    const bucket = client.storage.from("profile-photos");
+    ecritureDepot = true;
+    try {
+      const {error} = await bucket.upload(fichier,photo,{contentType:photo.type});
+      if (error) throw error;
+      try {
+        if (!await sauverSouvenirs([...souvenirs(), {id,fichier,legende}])) throw Error("Le souvenir n’a pas pu être enregistré.");
+      } catch (error) {
+        await bucket.remove([fichier]);
+        throw error;
+      }
+      event.target.reset();
+      actualiserDepot();
+      show("Souvenir enregistré.");
+    } finally { ecritureDepot = false; }
   });
 });
 dialog.querySelector("#profil-preferences").addEventListener("submit", event => {
@@ -692,3 +726,53 @@ document.querySelector("#recherche-membre").addEventListener("submit", event => 
     if (!data.length) { const li = document.createElement("li"); li.textContent = "Aucun profil public trouvé."; liste.append(li); }
   });
 });
+let ecritureDepot = false;
+const formulaireSouvenir = dialog.querySelector("#profil-souvenir");
+const depot = dialog.querySelector("#souvenir-depot");
+function actualiserDepot() {
+  const champs = formulaireSouvenir.elements;
+  dialog.querySelector("#souvenir-fichier-nom").textContent = champs.photo.files[0]?.name || "Dépose une photo ou choisis un fichier";
+  dialog.querySelector("#souvenir-compteur").textContent = champs.legende.value.length + " / 200";
+}
+formulaireSouvenir.addEventListener("input", actualiserDepot);
+depot.addEventListener("dragover", event => {event.preventDefault();depot.classList.add("is-over");});
+depot.addEventListener("dragleave", () => depot.classList.remove("is-over"));
+depot.addEventListener("drop", event => {
+  event.preventDefault();
+  depot.classList.remove("is-over");
+  const fichier = event.dataTransfer.files[0];
+  if (!fichier) return;
+  const transfert = new DataTransfer();
+  transfert.items.add(fichier);
+  formulaireSouvenir.elements.photo.files = transfert.files;
+  actualiserDepot();
+});
+for (const [bouton, champ] of [["profil-photo-rapide","profil-photo-fichier"],["profil-banniere","profil-couverture-fichier"]]) {
+  dialog.querySelector("#" + bouton).addEventListener("click", () => dialog.querySelector("#" + champ).click());
+}
+for (const bouton of dialog.querySelectorAll("[data-profil-vue],[data-profil-cible]")) {
+  bouton.addEventListener("click", () => {
+    if (bouton.dataset.profil-cible) dialog.querySelector("#" + bouton.dataset.profil-cible).scrollIntoView({block:"center"});
+    else {
+      quitterPageProfil();
+      document.querySelector('[data-vue="' + bouton.dataset.profilVue + '"]').click();
+    }
+  });
+}
+function remplirEtatVide(li, titre) {
+  li.className = "profil-vide";
+  li.innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="11" width="32" height="29" rx="5"/><path d="M8 20h32M16 7v9m16-9v9m-15 14h14"/></svg>';
+  const message = document.createElement("p");
+  message.textContent = titre + ". Envie de rencontrer du monde ?";
+  li.append(message,boutonAmi("Découvrir les événements", () => {
+    quitterPageProfil();
+    document.querySelector('[data-vue="evenements"]').click();
+  }));
+}
+function actualiserPresence() {
+  const statut = dialog.querySelector("#profil-presence");
+  statut.textContent = !navigator.onLine ? "⚫ Hors ligne" : document.hidden ? "🟠 Absent" : "🟢 En ligne";
+  statut.title = "État de ta session sur cet appareil";
+}
+for (const nom of ["online","offline"]) window.addEventListener(nom,actualiserPresence);
+document.addEventListener("visibilitychange",actualiserPresence);
