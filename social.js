@@ -212,6 +212,7 @@ async function openPublic(id) {
   dialog.querySelector("#social-public-bio").textContent = data.bio;
   renderVisits(rows, false);
   await afficherCompteurs(id, true);
+  await afficherBoutonAmi(id);
   show();
 }
 
@@ -227,7 +228,7 @@ client.auth.onAuthStateChange((_event, session) => {
       setTimeout(() => verifierProfil(id).catch(error => {
         if (user?.id === id) console.warn("Profil indisponible", error.message);
       }), 0);
-    } else if (!document.querySelector("#favoris").hidden || !document.querySelector("#rooms").hidden) {
+    } else if (!document.querySelector("#favoris").hidden || !document.querySelector("#rooms").hidden || !document.querySelector("#amis").hidden) {
       document.querySelector('[data-vue="evenements"]').click();
     }
   }
@@ -573,3 +574,85 @@ async function afficherCompteurs(id, publicView) {
     }
   });
 }
+
+function boutonAmi(libelle, action) {
+  const bouton = document.createElement("button");
+  bouton.className = "btn clair";
+  bouton.type = "button";
+  bouton.textContent = libelle;
+  bouton.addEventListener("click", () => run(async () => {
+    bouton.disabled = true;
+    try { await action(); } finally { bouton.disabled = false; }
+  }));
+  return bouton;
+}
+
+async function chargerAmis() {
+  const {data,error} = await client.rpc("profile_friends_home");
+  if (error) throw error;
+  return data;
+}
+async function agirAmi(id, action) {
+  const {error} = await client.rpc("profile_friend_action",{target:id,action});
+  if (error) throw error;
+}
+async function afficherBoutonAmi(id) {
+  const bouton = dialog.querySelector("#profil-ami");
+  bouton.hidden = true;
+  if (!user || user.id === id || !profilPret) return;
+  const {people} = await chargerAmis();
+  const lien = people.find(p => p.id === id);
+  bouton.hidden = false;
+  bouton.textContent = !lien ? "Ajouter en ami" : lien.accepted ? "Retirer des amis" : lien.incoming ? "Accepter la demande" : "Annuler la demande";
+  bouton.onclick = () => run(async () => {
+    bouton.disabled = true;
+    try {
+      await agirAmi(id,!lien ? "request" : lien.incoming && !lien.accepted ? "accept" : "remove");
+      await afficherBoutonAmi(id);
+    } finally { bouton.disabled = false; }
+  });
+}
+
+async function afficherFilAmis() {
+  const etat = document.querySelector("#amis-etat");
+  const fil = document.querySelector("#amis-fil");
+  const personnes = document.querySelector("#amis-demandes");
+  fil.replaceChildren();
+  personnes.replaceChildren();
+  etat.textContent = "Chargement…";
+  const id = user?.id;
+  try {
+    const {feed,people} = await chargerAmis();
+    if (!id || user?.id !== id) return;
+    etat.textContent = "";
+    for (const item of feed) {
+      const li = document.createElement("li");
+      li.textContent = item.pseudo + " a participé à « " + item.title + " »" + (item.event_date ? " · " + item.event_date : "");
+      fil.append(li);
+    }
+    if (!feed.length) {
+      const li = document.createElement("li");
+      li.textContent = "Les sorties que tes amis choisissent de partager apparaîtront ici.";
+      fil.append(li);
+    }
+    for (const p of people) {
+      const li = document.createElement("li");
+      li.textContent = p.pseudo + (p.accepted ? "" : p.incoming ? " · Demande reçue" : " · Demande envoyée");
+      const agir = action => async () => {await agirAmi(p.id,action); await afficherFilAmis();};
+      if (p.incoming && !p.accepted) li.append(boutonAmi("Accepter",agir("accept")));
+      li.append(boutonAmi(p.accepted ? "Retirer" : p.incoming ? "Refuser" : "Annuler",agir("remove")));
+      personnes.append(li);
+    }
+    if (!people.length) {
+      const li = document.createElement("li");
+      li.textContent = "Ouvre le lien du profil public d’un membre pour lui envoyer une demande.";
+      personnes.append(li);
+    }
+  } catch {
+    etat.textContent = "Le fil est indisponible. Vérifie que les demandes d’amitié sont activées dans Supabase.";
+  }
+}
+
+document.querySelector('[data-vue="amis"]').addEventListener("click", () => {
+  if (profilPret) afficherFilAmis();
+});
