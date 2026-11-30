@@ -214,6 +214,8 @@ body.page-profil .app{display:none}
 .profil-photo-action{cursor:pointer}
 .profil-photo-action input{width:1px;height:1px;position:absolute;opacity:0}
 .profil-photo-action:focus-within{outline:2px solid currentColor}
+#compte-social.page-compte .profil-statistiques{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}
+#profil-edition{padding:16px;margin:12px 0;border-radius:12px;border:1px solid #494253}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -833,21 +835,23 @@ document.addEventListener("click", e => {
       </form>
     </section>
     <section data-mode="compte" hidden>
-      <div class="profil-couverture" id="profil-couverture"><button type="button" class="btn clair" id="profil-changer-couverture">Changer la couverture</button></div>
+      <div class="profil-couverture" id="profil-couverture"></div>
       <header class="profil-entete">
         <span class="profil-avatar" id="social-avatar"></span>
         <div><h2 id="social-nom">Mon profil</h2><p id="profil-identite"></p><p id="profil-membre"></p></div>
-        <label class="btn clair profil-photo-action">Changer ma photo <input id="profil-photo-fichier" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        
         <button type="button" id="profil-reglages" aria-label="Paramètres du compte">⚙</button>
       </header>
       <p id="social-bio"></p>
       <div id="profil-tags" class="profil-tags"></div>
       <div class="profil-statistiques">
         <div><strong id="profil-sorties-total">—</strong>Sorties faites</div><div><strong>—</strong>Rooms créées / rejointes</div>
-        <div><strong>—</strong>Contacts</div>
+        <div><strong id="profil-abonnes">—</strong>Abonnés</div><div><strong id="profil-abonnements">—</strong>Abonnements</div>
       </div>
-      <details id="social-modifier">
+      <div id="profil-edition" hidden><details id="social-modifier">
         <summary>Modifier mon profil</summary>
+        <label>Photo de profil <input id="profil-photo-fichier" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <label>Photo de couverture <input id="profil-couverture-fichier" type="file" accept="image/jpeg,image/png,image/webp"></label>
         <form id="social-profil">
           <label>Pseudo <input name="pseudo" required maxlength="24"></label>
           <label>Prénom <input name="prenom" maxlength="40"></label>
@@ -889,6 +893,7 @@ document.addEventListener("click", e => {
         <button class="btn clair" id="social-deconnexion" type="button">Se déconnecter</button>
         <p>La suppression du compte depuis le site reste à activer.</p>
       </details>
+      </div>
       <div class="profil-rubrique">
         <h3>Mes souvenirs</h3>
         <div id="profil-souvenirs"></div>
@@ -902,7 +907,7 @@ document.addEventListener("click", e => {
     </section>
     <section data-mode="public" hidden>
       <h2 id="social-public-nom"></h2>
-      <p id="social-public-bio"></p>
+      <p id="social-public-bio"></p><p id="profil-public-compteurs"></p><button id="profil-suivre" type="button" class="btn" hidden>S’abonner</button>
     </section>
     <section>
       <h3>Sorties faites</h3>
