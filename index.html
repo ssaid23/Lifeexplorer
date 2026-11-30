@@ -266,6 +266,15 @@ body.page-profil .app{display:none}
 .profil-sortie-prevue time{color:var(--mut);font-size:.85rem}
 #profil-a-venir,#profil-public-prevues{list-style:none;padding:0}
 #post-miniatures{margin:10px 0}
+
+#social-fermer{display:block;margin-inline-start:auto}
+#compte-social.page-compte .profil-avatar{width:clamp(108px,16vw,136px);height:clamp(108px,16vw,136px)}
+#profil-panneau .profil-switch{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#profil-panneau input[role=switch]{appearance:none;width:42px;height:24px;border:0;border-radius:99px;background:#777;position:relative;margin:0;flex:none;cursor:pointer}
+#profil-panneau input[role=switch]::before{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:white;transition:transform .16s}
+#profil-panneau input[role=switch]:checked{background:#22854e}
+#profil-panneau input[role=switch]:checked::before{transform:translateX(18px)}
+.pixel-avatar{width:68%;height:68%;shape-rendering:crispEdges}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -875,7 +884,7 @@ document.addEventListener("click", e => {
 </script>
 <dialog id="compte-social">
   <div class="pad">
-    <button class="btn clair" id="social-fermer" type="button">Fermer</button>
+    <button class="btn clair" id="social-fermer" type="button">Fermer</button><input hidden id="profil-photo-fichier" type="file" accept="image/jpeg,image/png,image/webp">
     <section data-mode="connexion" hidden>
       <div class="auth-intro"><h2 id="titre-connexion">Bienvenue sur LifeExplorer</h2><p>Retrouve tes favoris, tes rooms et ton profil.</p></div>
       <button class="auth-google" id="social-google" type="button">
@@ -915,26 +924,21 @@ document.addEventListener("click", e => {
         <button type="button" data-profil-vue="notifications"><strong id="profil-abonnements">—</strong>Abonnements</button>
       </div>
       <div id="profil-edition" hidden><section id="social-modifier"><h3>Modifier mon profil</h3>
-        <label>Photo de profil <input id="profil-photo-fichier" type="file" accept="image/jpeg,image/png,image/webp"></label>
         <form id="social-profil">
           <label>Pseudo <input name="pseudo" required maxlength="24"></label>
           <label>Prénom <input name="prenom" maxlength="40"></label>
-          <label>Initiale du nom <input name="initiale" maxlength="1"></label>
           <label>Âge <input name="age" type="number" min="18" max="120"></label>
-          <label>Quartier ou arrondissement <input name="quartier" maxlength="60"></label>
+          <label>Arrondissement <input name="quartier" maxlength="60"></label>
           <label>Études ou métier <input name="statut" maxlength="60"></label>
           <label>Langues parlées <input name="langues" maxlength="100"></label>
-          <label>Avatar de secours <input name="avatar" maxlength="12"></label>
-          <label>Lien HTTPS de la photo de profil <input name="photo" type="url" maxlength="500"></label>
           <label>Bio <textarea name="bio" maxlength="160" placeholder="Mon événement idéal… Ce que je recherche ici… Mon péché mignon…"></textarea></label>
-          <label>Centres d’intérêt (séparés par des virgules) <input name="interets" maxlength="160" placeholder="Concerts, expos, sport"></label>
+          <label>Centres d’intérêt <select name="interets" multiple size="7">
+<optgroup label="Culture"><option>Concerts</option><option>Expos</option><option>Cinéma</option><option>Théâtre</option><option>Musées</option><option>Lecture</option></optgroup>
+<optgroup label="Plein air et sport"><option>Randonnée</option><option>Course</option><option>Vélo</option><option>Escalade</option><option>Danse</option></optgroup>
+<optgroup label="Rencontres et loisirs"><option>Jeux de société</option><option>Jeux vidéo</option><option>Gastronomie</option><option>Soirées</option><option>Ateliers créatifs</option><option>Photographie</option><option>Bénévolat</option></optgroup></select></label>
           <label>Ambiance <select name="ambiance"><option value="">Au choix</option><option>Calme</option><option>Festive</option><option>Découverte</option><option>Sportive</option></select></label>
           <label>Mode de sortie <select name="modeSortie"><option value="">Au choix</option><option>En solo</option><option>En groupe</option><option>Les deux</option></select></label>
-          <label>Jours et créneaux <input name="disponibilites" maxlength="120"></label>
-          <label>Budget habituel (€) <input name="budget" type="number" min="0" max="9999"></label>
-          <label>Taille de room <select name="taille"><option value="">Au choix</option><option>2</option><option>3</option><option>4</option></select></label>
-          <label>Mobilité <input name="mobilite" maxlength="100" placeholder="Paris et petite couronne"></label>
-          <label><input type="checkbox" name="is_public"> Rendre publics mon pseudo, mon avatar et ma bio</label>
+          <label class="profil-switch"><span>Rendre publics mon pseudo, mon avatar et ma bio</span><input type="checkbox" role="switch" name="is_public"></label>
           <button class="btn">Enregistrer le profil</button>
         </form>
       </section>
@@ -943,17 +947,16 @@ document.addEventListener("click", e => {
         <form id="profil-preferences">
           <label>Langue préférée <select name="langue"><option value="fr">Français</option><option value="en">English</option></select></label>
           <fieldset><legend>Notifications souhaitées</legend>
-            <label><input type="checkbox" name="room"> Nouvelle room</label>
-            <label><input type="checkbox" name="rappel"> Rappel d’événement</label>
-            <label><input type="checkbox" name="message"> Nouveau message</label>
+            <label class="profil-switch"><span>Nouvelle room</span><input type="checkbox" role="switch" name="room"></label>
+            <label class="profil-switch"><span>Rappel d’événement</span><input type="checkbox" role="switch" name="rappel"></label>
+            <label class="profil-switch"><span>Nouveau message</span><input type="checkbox" role="switch" name="message"></label>
           </fieldset>
           <p>L’envoi des notifications et la traduction du site restent à activer.</p>
           <button class="btn">Enregistrer les préférences</button>
         </form>
-        <form id="profil-compte"><label>Nouvel e-mail <input name="email" type="email"></label><label>Nouveau mot de passe <input name="password" type="password" minlength="8" autocomplete="new-password"></label><button class="btn">Mettre à jour le compte</button></form>
-        <button type="button" class="btn clair" id="profil-export">Exporter mes données</button>
+        <button type="button" class="btn clair" id="profil-supprimer">Supprimer mon compte</button>
         <button class="btn clair" id="social-deconnexion" type="button">Se déconnecter</button>
-        <p>La suppression du compte depuis le site reste à activer.</p>
+        
       </section>
       </div>
       <div class="profil-rubrique"><h3>À venir</h3><ul id="profil-a-venir"></ul></div>
