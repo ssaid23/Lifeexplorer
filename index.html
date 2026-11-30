@@ -188,7 +188,8 @@ label{display:grid;gap:4px;font-weight:600}
 .profil-couverture{height:clamp(90px,19vw,175px);border-radius:14px;background:linear-gradient(125deg,#082447,#35215d);background-size:cover;background-position:center}
 #compte-social .profil-entete{margin-top:-13px;align-items:center}
 #compte-social .profil-avatar{overflow:hidden;flex:none;border:3px solid #1a1820;background:#33235a}
-.profil-avatar img{width:100%;height:100%;object-fit:cover}
+.profil-avatar{position:relative}
+.profil-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #profil-reglages{margin-left:auto;border:1px solid #645a72;border-radius:8px;background:transparent;color:inherit;min-width:42px;min-height:42px;cursor:pointer}
 .profil-tags{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .profil-tags span{background:#3d285c;color:#efe4ff;border-radius:20px;padding:5px 11px}
@@ -214,6 +215,69 @@ body.page-profil .app{display:none}
 .profil-photo-action{cursor:pointer}
 .profil-photo-action input{width:1px;height:1px;position:absolute;opacity:0}
 .profil-photo-action:focus-within{outline:2px solid currentColor}
+#compte-social.page-compte .profil-statistiques{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}
+#profil-edition{padding:16px;margin:12px 0;border-radius:12px;border:1px solid #494253}
+#amis ul{display:grid;gap:10px;list-style:none;padding:0}
+#amis li{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+#amis li button{margin-inline-start:8px}
+#bouton-compte{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+#photo-entete{width:32px;height:32px;border-radius:50%;object-fit:cover}
+#notifications li{margin:10px 0}
+#notifications li button{margin-inline-start:8px}
+
+#compte-social.page-compte .profil-couverture{background-image:repeating-linear-gradient(125deg,#ffffff0a 0 1px,transparent 1px 25px),linear-gradient(135deg,#13152b,#332047)}
+.profil-portrait{position:relative;border-radius:50%;padding:3px;background:linear-gradient(135deg,#ff79b5,#8561f5);box-shadow:0 0 22px #c65bfa55;margin-top:-32px}
+#compte-social.page-compte .profil-avatar{width:clamp(120px,16vw,152px);height:clamp(120px,16vw,152px);margin:0}
+#profil-photo-rapide{position:absolute;right:2px;bottom:2px;border-radius:50%;border:2px solid #1a1820;width:40px;height:40px;background:#eee5ff;cursor:pointer}
+#profil-verifie{color:#82bcff;font-size:.72em}
+.profil-presence{color:#aaa4b2;font-size:.86rem}
+.profil-bio{margin:20px 0 8px}
+.profil-bio h3{margin:0 0 6px}
+.profil-tags span:nth-child(3n+2){background:#153d37;color:#aff1d4}
+.profil-tags span:nth-child(3n){background:#54293d;color:#ffd0e8}
+.profil-statistiques button{border:1px solid #4c4058;border-radius:12px;background:#2b2633;color:inherit;padding:12px;cursor:pointer}
+.profil-statistiques button:hover{border-color:#ea89ce;background:#3b2a48}
+.profil-depot{display:grid;gap:6px;place-items:center;padding:20px;border:1px dashed #9981b4;border-radius:12px;cursor:pointer}
+.profil-depot.is-over{background:#432f55}
+#profil-souvenir textarea{min-height:105px}
+#souvenir-compteur{display:block;text-align:right}
+.profil-vide{text-align:center;padding:18px;list-style:none}
+.profil-vide svg{width:50px;height:50px;color:#cdb3ff}
+#compte-social.page-compte{position:fixed;max-height:min(88vh,900px);overflow:auto;margin:auto;width:min(760px,calc(100% - 24px))}
+#compte-social.page-compte .profil-portrait{margin-top:0}
+.profil-info{font-size:.85rem}
+.publication-profil{border:1px solid var(--line);padding:14px;border-radius:14px;margin:12px 0}
+.publication-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px}
+.publication-photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+
+#compte-social.page-compte,#profil-panneau{color:var(--txt);background:var(--panel);border:1px solid var(--line);box-shadow:0 24px 80px #100c2960;border-radius:22px}
+#profil-panneau{width:min(580px,calc(100% - 24px));max-height:85vh;padding:clamp(16px,4vw,26px)}
+#profil-panneau::backdrop{background:#120c2980}
+#compte-social.page-compte[open],#profil-panneau[open]{animation:profil-entree .18s ease-out}
+@keyframes profil-entree{from{opacity:0;transform:translateY(7px) scale(.99)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#compte-social.page-compte[open],#profil-panneau[open]{animation:none}}
+#compte-social.page-compte .profil-avatar{width:clamp(74px,13vw,96px);height:clamp(74px,13vw,96px)}
+#compte-social.page-compte .profil-statistiques button,.publication-profil,.profil-depot{color:var(--txt);background:var(--soft);border-color:var(--line)}
+#compte-social.page-compte :is(input,textarea,select),#profil-panneau :is(input,textarea,select){color:var(--txt);background:var(--panel);border-color:var(--line)}
+.profil-panneau-entete{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.profil-panneau-entete h2{margin:0}
+#profil-edition{border:0;margin:0;padding:0}
+.profil-sortie-prevue{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.profil-sortie-prevue time{color:var(--mut);font-size:.85rem}
+#profil-a-venir,#profil-public-prevues{list-style:none;padding:0}
+#post-miniatures{margin:10px 0}
+
+#social-fermer{display:block;margin-inline-start:auto}
+#compte-social.page-compte .profil-avatar{width:clamp(108px,16vw,136px);height:clamp(108px,16vw,136px)}
+#profil-panneau .profil-switch{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#profil-panneau input[role=switch]{appearance:none;width:42px;height:24px;border:0;border-radius:99px;background:#777;position:relative;margin:0;flex:none;cursor:pointer}
+#profil-panneau input[role=switch]::before{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:white;transition:transform .16s}
+#profil-panneau input[role=switch]:checked{background:#22854e}
+#profil-panneau input[role=switch]:checked::before{transform:translateX(18px)}
+.pixel-avatar{width:68%;height:68%;shape-rendering:crispEdges}
+#profil-interets-choix button{padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--txt);cursor:pointer}
+#profil-interets-choix button[aria-pressed=true]{background:var(--soft);border-color:#9070e8}
+#profil-interets-choix h4{width:100%;margin:6px 0 0}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -226,6 +290,7 @@ body.page-profil .app{display:none}
   <nav class="menu" aria-label="Navigation">
     <button data-vue="evenements" class="on">▦ Découvrir</button>
     <button data-vue="favoris">♥ Mes favoris</button>
+    <button data-vue="amis">♧ Fil des amis</button>
     <button data-vue="rooms">💬 Mes rooms</button>
   </nav>
   <div class="theme"><span>Thème</span><button class="sw" data-act="theme" id="themeBtn" aria-label="Changer le thème">☾</button></div>
@@ -233,7 +298,8 @@ body.page-profil .app{display:none}
 <div class="col">
 <header class="top">
   <input id="q" type="search" placeholder="Chercher un événement, un lieu, un quartier" aria-label="Rechercher">
-  <a class="btn clair" id="bouton-compte" href="?mon-profil=1">Se connecter</a>
+  <button class="btn clair" type="button" data-vue="notifications" aria-label="Notifications">🔔</button>
+  <a class="btn clair" id="bouton-compte" href="?mon-profil=1"><img id="photo-entete" alt="" hidden><span id="libelle-compte">Se connecter</span></a>
 </header>
 <main id="contenu">
   <section id="evenements">
@@ -263,7 +329,19 @@ body.page-profil .app{display:none}
     <h1 id="titre-favoris" tabindex="-1">Mes favoris</h1>
     <div class="grille" id="liste-favoris"></div>
   </section>
-  <section id="rooms" hidden>
+  <section id="amis" hidden>
+    <h1>Fil des amis</h1>
+    <p id="amis-etat" role="status"></p>
+    <h2>Sorties partagées</h2><ul id="amis-fil"></ul>
+
+  </section>
+  <section id="notifications" hidden>
+<h1>Notifications</h1><h2>Demandes d’amitié</h2><ul id="amis-demandes"></ul>
+<h2>Trouver un membre</h2>
+<form id="recherche-membre"><label>Pseudo <input name="pseudo" minlength="2" maxlength="24" required type="search"></label><button class="btn">Rechercher</button></form>
+<ul id="membres-trouves" aria-live="polite"></ul>
+</section>
+<section id="rooms" hidden>
     <div class="tete"><h2>Mes rooms</h2></div>
     <div id="mesRooms"></div>
   </section>
@@ -423,6 +501,7 @@ function ouvrirEv(id) {
     <p>${esc(e.description)}</p>
     ${e.lien && /^https?:/i.test(e.lien) ? `<p><a href="${esc(e.lien)}" target="_blank" rel="noopener noreferrer">${/(quefaire|opendata)\.paris\.fr/i.test(e.lien) ? "Fiche Que faire à Paris" : "Site de l’activité"}</a></p>` : ""}
     ${e.source ? `<p class="meta">Source : ${esc(e.source)}</p>` : ""}
+    <button class="btn clair" type="button" data-sortie-prevue="${esc(id)}" data-sortie-titre="${esc(e.titre)}" data-sortie-date="${esc(e.date)}">Ajouter à mes événements à venir</button>
     <button class="btn clair" type="button" data-sortie-faite="${esc(id)}" data-sortie-titre="${esc(e.titre)}" data-sortie-date="${esc(e.date)}">J’y suis allé</button>
     <h3>Rooms pour y aller ensemble</h3>
     ${roomsDe(id).map(roomLigne).join("") || `<p class="vide">Aucune room pour l’instant. Crée la première !</p>`}
@@ -560,7 +639,7 @@ const favoris = () => favorisCompte;
 window.lifeExplorerFavoris = ids => { favorisCompte = ids; rListe(); rFavoris(); };
 function ouvrirAccesCompte() { document.querySelector("#bouton-compte").click(); }
 document.addEventListener("click", event => {
-  const bouton = event.target.closest('[data-vue="favoris"], [data-vue="rooms"], [data-act="fav"], [data-act="nouvelle"], [data-act="rejoindre"], [data-sortie-faite]');
+  const bouton = event.target.closest('[data-vue="favoris"], [data-vue="rooms"], [data-vue="amis"], [data-vue="notifications"], [data-act="fav"], [data-act="nouvelle"], [data-act="rejoindre"], [data-sortie-faite]');
   if (!bouton || document.documentElement.dataset.profilPret === "oui") return;
   event.preventDefault();
   event.stopImmediatePropagation();
@@ -808,7 +887,7 @@ document.addEventListener("click", e => {
 </script>
 <dialog id="compte-social">
   <div class="pad">
-    <button class="btn clair" id="social-fermer" type="button">Fermer</button>
+    <button class="btn clair" id="social-fermer" type="button">Fermer</button><input hidden id="profil-photo-fichier" type="file" accept="image/jpeg,image/png,image/webp">
     <section data-mode="connexion" hidden>
       <div class="auth-intro"><h2 id="titre-connexion">Bienvenue sur LifeExplorer</h2><p>Retrouve tes favoris, tes rooms et ton profil.</p></div>
       <button class="auth-google" id="social-google" type="button">
@@ -833,84 +912,77 @@ document.addEventListener("click", e => {
       </form>
     </section>
     <section data-mode="compte" hidden>
-      <div class="profil-couverture" id="profil-couverture"><button type="button" class="btn clair" id="profil-changer-couverture">Changer la couverture</button></div>
       <header class="profil-entete">
-        <span class="profil-avatar" id="social-avatar"></span>
-        <div><h2 id="social-nom">Mon profil</h2><p id="profil-identite"></p><p id="profil-membre"></p></div>
-        <label class="btn clair profil-photo-action">Changer ma photo <input id="profil-photo-fichier" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <div class="profil-portrait"><span class="profil-avatar" id="social-avatar"></span><button type="button" id="profil-photo-rapide" aria-label="Changer la photo de profil">📷</button></div>
+        <div><h2><span id="social-nom">Mon profil</span> <span id="profil-verifie" title="Identité vérifiée" aria-label="Adresse e-mail vérifiée" hidden>✓</span></h2><p id="profil-identite"></p><button type="button" class="btn clair" id="ouvrir-infos-profil" aria-label="Informations sur le compte">ⓘ</button><p id="profil-membre" hidden></p></div>
+        
         <button type="button" id="profil-reglages" aria-label="Paramètres du compte">⚙</button>
       </header>
-      <p id="social-bio"></p>
+      <section class="profil-bio"><h3>Bio</h3><p id="social-bio"></p></section>
       <div id="profil-tags" class="profil-tags"></div>
       <div class="profil-statistiques">
-        <div><strong id="profil-sorties-total">—</strong>Sorties faites</div><div><strong>—</strong>Rooms créées / rejointes</div>
-        <div><strong>—</strong>Contacts</div>
+        <button type="button" data-profil-cible="social-sorties"><strong id="profil-sorties-total">—</strong>Sorties faites</button>
+        <button type="button" data-profil-vue="rooms"><strong>0</strong>Rooms</button>
+        <button type="button" data-profil-vue="notifications"><strong id="profil-abonnes">—</strong>Abonnés</button>
+        <button type="button" data-profil-vue="notifications"><strong id="profil-abonnements">—</strong>Abonnements</button>
       </div>
-      <details id="social-modifier">
-        <summary>Modifier mon profil</summary>
+      <div id="profil-edition" hidden><section id="social-modifier"><h3>Modifier mon profil</h3><button type="button" class="btn clair" id="profil-retirer-photo">Retirer ma photo</button>
         <form id="social-profil">
           <label>Pseudo <input name="pseudo" required maxlength="24"></label>
           <label>Prénom <input name="prenom" maxlength="40"></label>
-          <label>Initiale du nom <input name="initiale" maxlength="1"></label>
           <label>Âge <input name="age" type="number" min="18" max="120"></label>
-          <label>Quartier ou arrondissement <input name="quartier" maxlength="60"></label>
+          <label>Arrondissement <input name="quartier" maxlength="60"></label>
           <label>Études ou métier <input name="statut" maxlength="60"></label>
           <label>Langues parlées <input name="langues" maxlength="100"></label>
-          <label>Avatar de secours <input name="avatar" maxlength="12"></label>
-          <label>Lien HTTPS de la photo de profil <input name="photo" type="url" maxlength="500"></label>
-          <label>Lien HTTPS de la couverture <input name="couverture" type="url" maxlength="500"></label>
-          <label>Bio <textarea name="bio" maxlength="160"></textarea></label>
-          <label>Centres d’intérêt (séparés par des virgules) <input name="interets" maxlength="160" placeholder="Concerts, expos, sport"></label>
+          <label>Bio <textarea name="bio" maxlength="160" placeholder="Mon événement idéal… Ce que je recherche ici… Mon péché mignon…"></textarea></label>
+          <label>Centres d’intérêt <select name="interets" multiple hidden>
+<optgroup label="Culture"><option>Concerts</option><option>Expos</option><option>Cinéma</option><option>Théâtre</option><option>Musées</option><option>Lecture</option></optgroup>
+<optgroup label="Plein air et sport"><option>Randonnée</option><option>Course</option><option>Vélo</option><option>Escalade</option><option>Danse</option></optgroup>
+<optgroup label="Rencontres et loisirs"><option>Jeux de société</option><option>Jeux vidéo</option><option>Gastronomie</option><option>Soirées</option><option>Ateliers créatifs</option><option>Photographie</option><option>Bénévolat</option></optgroup></select><div id="profil-interets-choix" class="profil-tags"></div></label>
           <label>Ambiance <select name="ambiance"><option value="">Au choix</option><option>Calme</option><option>Festive</option><option>Découverte</option><option>Sportive</option></select></label>
           <label>Mode de sortie <select name="modeSortie"><option value="">Au choix</option><option>En solo</option><option>En groupe</option><option>Les deux</option></select></label>
-          <label>Jours et créneaux <input name="disponibilites" maxlength="120"></label>
-          <label>Budget habituel (€) <input name="budget" type="number" min="0" max="9999"></label>
-          <label>Taille de room <select name="taille"><option value="">Au choix</option><option>2</option><option>3</option><option>4</option></select></label>
-          <label>Mobilité <input name="mobilite" maxlength="100" placeholder="Paris et petite couronne"></label>
-          <label><input type="checkbox" name="is_public"> Rendre publics mon pseudo, mon avatar et ma bio</label>
+          <label class="profil-switch"><span>Rendre publics mon pseudo, mon avatar et ma bio</span><input type="checkbox" role="switch" name="is_public"></label>
           <button class="btn">Enregistrer le profil</button>
         </form>
-      </details>
-      <p><a id="social-lien" hidden>Ouvrir mon profil partageable</a></p>
-      <details id="profil-parametres">
-        <summary>Paramètres du compte</summary>
+      </section>
+      <p><a id="social-lien" hidden>Copier le lien de mon profil</a></p>
+      <section id="profil-parametres"><h3>Paramètres du compte</h3>
         <form id="profil-preferences">
           <label>Langue préférée <select name="langue"><option value="fr">Français</option><option value="en">English</option></select></label>
           <fieldset><legend>Notifications souhaitées</legend>
-            <label><input type="checkbox" name="room"> Nouvelle room</label>
-            <label><input type="checkbox" name="rappel"> Rappel d’événement</label>
-            <label><input type="checkbox" name="message"> Nouveau message</label>
+            <label class="profil-switch"><span>Nouvelle room</span><input type="checkbox" role="switch" name="room"></label>
+            <label class="profil-switch"><span>Rappel d’événement</span><input type="checkbox" role="switch" name="rappel"></label>
+            <label class="profil-switch"><span>Nouveau message</span><input type="checkbox" role="switch" name="message"></label>
           </fieldset>
           <p>L’envoi des notifications et la traduction du site restent à activer.</p>
           <button class="btn">Enregistrer les préférences</button>
         </form>
-        <form id="profil-compte"><label>Nouvel e-mail <input name="email" type="email"></label><label>Nouveau mot de passe <input name="password" type="password" minlength="8" autocomplete="new-password"></label><button class="btn">Mettre à jour le compte</button></form>
-        <button type="button" class="btn clair" id="profil-export">Exporter mes données</button>
+        <button type="button" class="btn clair" id="profil-supprimer">Supprimer mon compte</button>
         <button class="btn clair" id="social-deconnexion" type="button">Se déconnecter</button>
-        <p>La suppression du compte depuis le site reste à activer.</p>
-      </details>
-      <div class="profil-rubrique">
-        <h3>Mes souvenirs</h3>
-        <div id="profil-souvenirs"></div>
-        <form id="profil-souvenir">
-          <label>Lien HTTPS de la photo <input name="photo" type="url" required maxlength="500"></label>
-          <label>Ton souvenir <textarea name="legende" maxlength="200" required></textarea></label>
-          <button class="btn">Ajouter un souvenir privé</button>
-        </form>
+        
+      </section>
       </div>
       <div class="profil-rubrique"><h3>À venir</h3><ul id="profil-a-venir"></ul></div>
     </section>
     <section data-mode="public" hidden>
       <h2 id="social-public-nom"></h2>
-      <p id="social-public-bio"></p>
+      <p id="social-public-bio"></p><ul id="profil-public-prevues"></ul><div id="posts-publics"></div><p id="profil-public-compteurs"></p><button id="profil-suivre" type="button" class="btn" hidden>S’abonner</button><button id="profil-ami" type="button" class="btn clair" hidden>Ajouter en ami</button>
     </section>
     <section>
       <h3>Sorties faites</h3>
       <ul id="social-sorties"></ul>
     </section>
+      <section class="profil-rubrique" data-mode="compte" hidden><h3>Publications</h3><div id="posts-prives"></div><button type="button" class="btn" id="ajouter-post">＋ Ajouter un post</button>
+<div id="composer-post" hidden><form id="profil-post">
+<label>Titre <input name="titre" maxlength="80"></label>
+<label>Description <textarea name="caption" maxlength="800" rows="5" required placeholder="Qu’as-tu envie de partager ?"></textarea></label>
+<label class="profil-depot">＋ Ajouter des images<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+<div id="post-miniatures" class="publication-photos"></div>
+<label><input name="public" type="checkbox"> Rendre public</label><button class="btn">Publier</button></form></div></section>
     <p role="status"></p>
   </div>
 </dialog>
+<dialog id="profil-panneau" aria-labelledby="profil-panneau-titre"><div class="profil-panneau-entete"><h2 id="profil-panneau-titre"></h2><button type="button" class="btn clair" id="profil-panneau-fermer" aria-label="Fermer">✕</button></div><div id="profil-panneau-contenu"></div><p id="profil-panneau-etat" role="status"></p></dialog>
 <script type="module" src="./social.js"></script>
 </body>
 </html>
