@@ -17,7 +17,7 @@ function afficherIdentite(user, profil, visites) {
   dialog.querySelector("#profil-verifie").hidden = user.app_metadata?.identity_verified !== true;
 
   const preferences = user.user_metadata?.lifeexplorer_preferences || {};
-  const reglages = dialog.querySelector("#profil-preferences").elements;
+  const reglages = document.querySelector("#profil-preferences").elements;
   reglages.langue.value = preferences.langue === "en" ? "en" : "fr";
   for (const cle of ["room", "rappel", "message"]) reglages[cle].checked = preferences[cle] === true;
   for (const champ of champsPrives) profile.elements[champ].value = typeof infos[champ] === "string" ? infos[champ] : "";
@@ -80,6 +80,7 @@ const pageUrl = location.origin + location.pathname;
 const redirectTo = pageUrl + "?mon-profil=1";
 function show(message = "") {
   notice.textContent = message;
+  if (panneauProfil.open) document.querySelector("#profil-panneau-etat").textContent = message;
   if (!dialog.open) {
     dialog.showModal();
   }
@@ -123,8 +124,8 @@ function renderVisits(rows, editable) {
         if (error) throw error;
         await loadAccount();
       }), boutonAmi("Créer un post", () => {
-        dialog.querySelector("#composer-post").open = true;
-        const champ = dialog.querySelector("#profil-post").elements.caption;
+        ouvrirPanneauProfil("Ajouter un post", composerProfil);
+        const champ = postForm.elements.caption;
         if (!champ.value) champ.value = visit.title + " — ";
         champ.focus();
       }));
@@ -159,8 +160,7 @@ async function loadAccount() {
   dialog.querySelector("#social-avatar").textContent = fields.avatar.value;
   dialog.querySelector("#social-nom").textContent = p.data?.pseudo || "Mon profil";
   dialog.querySelector("#social-bio").textContent = fields.bio.value;
-  dialog.querySelector("#social-modifier").open = !p.data;
-  dialog.querySelector("#profil-edition").hidden = Boolean(p.data);
+
   await afficherCompteurs(id, false);
   if (!p.data) notice.textContent = "Choisis un pseudo et enregistre ton profil pour accéder à tes favoris et à tes sorties.";
   profileLink.href = pageUrl + "?profil=" + encodeURIComponent(id);
@@ -284,7 +284,7 @@ async function chargerPhotoProfil(id) {
   image.src = photoLocale;
   avatar.append(image);
 }
-dialog.querySelector("#profil-photo-fichier").addEventListener("change", event => {
+document.querySelector("#profil-photo-fichier").addEventListener("change", event => {
   const champ = event.target;
   const fichier = champ.files[0];
   if (!fichier || !user) return;
@@ -440,9 +440,7 @@ document.addEventListener("click", event => {
 });
 
 dialog.querySelector("#profil-reglages").addEventListener("click", () => {
-  const panneau = dialog.querySelector("#profil-edition");
-  panneau.hidden = !panneau.hidden;
-  if (!panneau.hidden) panneau.scrollIntoView({block:"nearest"});
+  ouvrirPanneauProfil("Paramètres", editionProfil);
 });
 dialog.querySelector("#profil-compte").addEventListener("submit", event => {
   event.preventDefault();
@@ -473,7 +471,7 @@ dialog.querySelector("#profil-export").addEventListener("click", () => run(async
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }));
 
-dialog.querySelector("#profil-preferences").addEventListener("submit", event => {
+document.querySelector("#profil-preferences").addEventListener("submit", event => {
   event.preventDefault();
   run(async () => {
     if (!user) return;
@@ -621,7 +619,7 @@ document.querySelector("#recherche-membre").addEventListener("submit", event => 
   });
 });
 for (const [bouton, champ] of [["profil-photo-rapide","profil-photo-fichier"]]) {
-  dialog.querySelector("#" + bouton).addEventListener("click", () => dialog.querySelector("#" + champ).click());
+  dialog.querySelector("#" + bouton).addEventListener("click", () => document.querySelector("#" + champ).click());
 }
 for (const bouton of dialog.querySelectorAll("[data-profil-vue],[data-profil-cible]")) {
   bouton.addEventListener("click", () => {
@@ -650,7 +648,7 @@ function dateParisCompte() {
 async function afficherSortiesPrevues(id, publicView = false) {
   const element = dialog.querySelector(publicView ? "#profil-public-prevues" : "#profil-a-venir");
   if (!element) return;
-  let requete = client.from("event_plans").select("event_id,title,event_date,is_public")
+  let requete = client.from("event_plans").select("event_id,title,event_date,is_public,visit_date")
     .eq("user_id", id).gte("event_date", dateParisCompte()).order("event_date");
   if (publicView) requete = requete.eq("is_public",true);
   const {data,error} = await requete;
@@ -664,17 +662,15 @@ async function afficherSortiesPrevues(id, publicView = false) {
   }
   for (const item of data) {
     const li = document.createElement("li");
-    li.textContent = item.title + " · " + item.event_date;
+    li.className = "profil-sortie-prevue";
+    const evenement = EVENEMENTS.find(e => e.id === item.event_id);
+    const date = textePost("time", dateCourteProfil(item.visit_date || item.event_date));
+    date.dateTime = item.visit_date || item.event_date;
+    li.append(textePost("span", evenement?.emoji || "◇"), textePost("strong",item.title), date);
     if (!publicView) {
-      li.append(boutonAmi(item.is_public ? "Rendre privé" : "Rendre public", async () => {
-        const {error} = await client.from("event_plans").update({is_public:!item.is_public}).eq("user_id",id).eq("event_id",item.event_id);
-        if (error) throw error;
-        await afficherSortiesPrevues(id);
-      }), boutonAmi("Retirer", async () => {
-        const {error} = await client.from("event_plans").delete().eq("user_id",id).eq("event_id",item.event_id);
-        if (error) throw error;
-        await afficherSortiesPrevues(id);
-      }));
+      const modifier = boutonAmi("✎", () => ouvrirEditionSortie(id,item,evenement));
+      modifier.setAttribute("aria-label","Modifier " + item.title);
+      li.append(modifier);
     }
     element.append(li);
   }
@@ -731,7 +727,9 @@ async function chargerPosts(id, prive) {
         if (data && image.isConnected) image.src = data.signedUrl;
       });
     }
-    article.append(images,textePost("p",post.caption));
+    if (post.title) article.append(textePost("h3",post.title));
+    if (post.photos) article.append(images);
+    article.append(textePost("p",post.caption));
     const likes = post.profile_post_likes;
     const aime = likes.some(l => l.user_id === user?.id);
     article.append(textePost("small",likes.length + " J’aime"));
@@ -789,8 +787,8 @@ postForm.addEventListener("submit",event => {
     const bouton = postForm.querySelector("button"), fields = postForm.elements;
     if (!user || !profilPret || bouton.disabled) return;
     const photos = [...fields.photos.files], caption = fields.caption.value.trim();
-    if (!caption || photos.length < 1 || photos.length > 4 || photos.some(p => !["image/jpeg","image/png","image/webp"].includes(p.type) || p.size > 2097152)) {
-      show("Ajoute une légende et 1 à 4 photos JPEG, PNG ou WebP de 2 Mo maximum chacune.");
+    if (!caption || photos.length > 4 || photos.some(p => !["image/jpeg","image/png","image/webp"].includes(p.type) || p.size > 2097152)) {
+      show("Ajoute une description. Tu peux joindre jusqu’à 4 images de 2 Mo chacune.");
       return;
     }
     const userId = user.id, id = crypto.randomUUID(), fichiers = [];
@@ -802,14 +800,105 @@ postForm.addEventListener("submit",event => {
         if (error) throw error;
         fichiers.push(chemin);
       }
-      const {error} = await client.from("profile_posts").insert({id,user_id:userId,caption,photos:photos.length,is_public:fields.public.checked});
+      const {error} = await client.from("profile_posts").insert({id,user_id:userId,caption,title:fields.titre.value.trim() || null,photos:photos.length,is_public:fields.public.checked});
       if (error) throw error;
     } catch (error) {
       if (fichiers.length) await mediaPosts.remove(fichiers);
       throw error;
     } finally { bouton.disabled = false; }
     postForm.reset();
+    actualiserMiniatures();
+    panneauProfil.close();
     await chargerPosts(userId,true);
     show("Publication enregistrée.");
   });
 });
+
+const panneauProfil = document.querySelector("#profil-panneau");
+const contenuPanneau = document.querySelector("#profil-panneau-contenu");
+const editionProfil = dialog.querySelector("#profil-edition");
+const composerProfil = dialog.querySelector("#composer-post");
+let deplacementProfil;
+function restaurerPanneauProfil() {
+  if (!deplacementProfil) return;
+  const {noeud,repere} = deplacementProfil;
+  repere.replaceWith(noeud);
+  noeud.hidden = true;
+  deplacementProfil = undefined;
+}
+function ouvrirPanneauProfil(titre,noeud) {
+  restaurerPanneauProfil();
+  contenuPanneau.replaceChildren();
+  document.querySelector("#profil-panneau-titre").textContent = titre;
+  document.querySelector("#profil-panneau-etat").textContent = "";
+  if (noeud.parentNode) {
+    const repere = document.createComment("Emplacement du formulaire");
+    noeud.replaceWith(repere);
+    deplacementProfil = {noeud,repere};
+  }
+  noeud.hidden = false;
+  contenuPanneau.append(noeud);
+  if (!panneauProfil.open) panneauProfil.showModal();
+}
+panneauProfil.addEventListener("close", () => {
+  if (panneauProfil.open) return;
+  restaurerPanneauProfil();
+  contenuPanneau.replaceChildren();
+});
+document.querySelector("#profil-panneau-fermer").addEventListener("click",() => panneauProfil.close());
+dialog.querySelector("#ouvrir-infos-profil").addEventListener("click",() => {
+  ouvrirPanneauProfil("Informations du compte",textePost("p",dialog.querySelector("#profil-membre").textContent));
+});
+dialog.querySelector("#ajouter-post").addEventListener("click",() => ouvrirPanneauProfil("Ajouter un post",composerProfil));
+let miniatures = [];
+function actualiserMiniatures() {
+  miniatures.forEach(url => URL.revokeObjectURL(url));
+  miniatures = [];
+  const conteneur = document.querySelector("#post-miniatures");
+  conteneur.replaceChildren();
+  for (const fichier of [...postForm.elements.photos.files].slice(0,4)) {
+    if (!["image/jpeg","image/png","image/webp"].includes(fichier.type) || fichier.size > 2097152) continue;
+    const img = new Image();
+    img.alt = "Aperçu de " + fichier.name;
+    img.src = URL.createObjectURL(fichier);
+    miniatures.push(img.src);
+    conteneur.append(img);
+  }
+}
+postForm.elements.photos.addEventListener("change",actualiserMiniatures);
+function dateCourteProfil(date) {
+  return new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"short",timeZone:"UTC"}).format(new Date(date+"T12:00:00Z"));
+}
+function ouvrirEditionSortie(id,item,evenement) {
+  const form = document.createElement("form");
+  const label = textePost("label","Date prévue");
+  const date = document.createElement("input");
+  date.type = "date";
+  date.value = item.visit_date || "";
+  date.min = [item.event_date,dateParisCompte()].sort().at(-1);
+  date.max = evenement?.fin || item.event_date;
+  label.append(date);
+  const partage = document.createElement("input");
+  partage.type = "checkbox";
+  partage.checked = item.is_public;
+  const visibilite = textePost("label"," Rendre public sur mon profil");
+  visibilite.prepend(partage);
+  const sauver = textePost("button","Enregistrer");
+  sauver.className = "btn";
+  form.append(label,visibilite,sauver,boutonAmi("Retirer de mon agenda",async () => {
+    const {error} = await client.from("event_plans").delete().eq("user_id",id).eq("event_id",item.event_id);
+    if (error) throw error;
+    panneauProfil.close();
+    await afficherSortiesPrevues(id);
+  }));
+  form.addEventListener("submit",event => {
+    event.preventDefault();
+    run(async () => {
+      const {error} = await client.from("event_plans").update({is_public:partage.checked,visit_date:date.value || null}).eq("user_id",id).eq("event_id",item.event_id);
+      if (error) throw error;
+      panneauProfil.close();
+      await afficherSortiesPrevues(id);
+    });
+  });
+  ouvrirPanneauProfil(item.title,form);
+}
