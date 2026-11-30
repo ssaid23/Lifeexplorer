@@ -14,6 +14,11 @@ const imageHTTPS = valeur => {
 };
 function afficherIdentite(user, profil, visites) {
   const infos = user.user_metadata?.lifeexplorer || {};
+  afficherSouvenirs();
+  const preferences = user.user_metadata?.lifeexplorer_preferences || {};
+  const reglages = dialog.querySelector("#profil-preferences").elements;
+  reglages.langue.value = preferences.langue === "en" ? "en" : "fr";
+  for (const cle of ["room", "rappel", "message"]) reglages[cle].checked = preferences[cle] === true;
   for (const champ of champsPrives) profile.elements[champ].value = typeof infos[champ] === "string" ? infos[champ] : "";
   const nom = [infos.prenom, infos.initiale ? infos.initiale + "." : ""].filter(Boolean).join(" ");
   dialog.querySelector("#social-nom").textContent = nom || profil?.pseudo || "Mon profil";
@@ -368,7 +373,7 @@ dialog.querySelector("#profil-export").addEventListener("click", () => run(async
   if (user?.id !== id) return;
   const erreur = resultats.find(r => r.error);
   if (erreur) throw erreur.error;
-  const donnees = {compte:{email:user.email, inscription:user.created_at, profilPrive:user.user_metadata?.lifeexplorer}, ...Object.fromEntries(tables.map((table,i) => [table,resultats[i].data]))};
+  const donnees = {compte:{email:user.email, inscription:user.created_at, profilPrive:user.user_metadata?.lifeexplorer, preferences:user.user_metadata?.lifeexplorer_preferences, souvenirs:souvenirs()}, ...Object.fromEntries(tables.map((table,i) => [table,resultats[i].data]))};
   const url = URL.createObjectURL(new Blob([JSON.stringify(donnees,null,2)],{type:"application/json"}));
   const lien = document.createElement("a");
   lien.href = url;
@@ -376,5 +381,67 @@ dialog.querySelector("#profil-export").addEventListener("click", () => run(async
   lien.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }));
+
+const souvenirs = () => Array.isArray(user?.user_metadata?.lifeexplorer_souvenirs) ? user.user_metadata.lifeexplorer_souvenirs : [];
+let ecritureSouvenir = false;
+async function sauverSouvenirs(liste) {
+  if (ecritureSouvenir || !user) return;
+  ecritureSouvenir = true;
+  const id = user.id;
+  try {
+    const {data,error} = await client.auth.updateUser({data:{lifeexplorer_souvenirs:liste}});
+    if (error) throw error;
+    if (user?.id !== id) return;
+    user = data.user;
+    afficherSouvenirs();
+    return true;
+  } finally {
+    ecritureSouvenir = false;
+  }
+}
+function afficherSouvenirs() {
+  const galerie = dialog.querySelector("#profil-souvenirs");
+  galerie.replaceChildren();
+  for (const item of souvenirs()) {
+    const url = imageHTTPS(item?.photo);
+    if (!url) continue;
+    const carte = document.createElement("figure");
+    const image = new Image();
+    image.src = url;
+    image.alt = "";
+    image.loading = "lazy";
+    image.referrerPolicy = "no-referrer";
+    const legende = document.createElement("figcaption");
+    legende.textContent = item.legende;
+    const retirer = document.createElement("button");
+    retirer.type = "button";
+    retirer.textContent = "Retirer";
+    retirer.addEventListener("click", () => run(() => sauverSouvenirs(souvenirs().filter(x => x.id !== item.id))));
+    carte.append(image, legende, retirer);
+    galerie.append(carte);
+  }
+}
+dialog.querySelector("#profil-souvenir").addEventListener("submit", event => {
+  event.preventDefault();
+  run(async () => {
+    const champs = event.target.elements;
+    const photo = imageHTTPS(champs.photo.value);
+    const legende = champs.legende.value.trim();
+    if (!photo || !legende) { show("Ajoute un lien HTTPS et une légende."); return; }
+    if (souvenirs().length >= 12) { show("La galerie accepte 12 souvenirs."); return; }
+    if (await sauverSouvenirs([...souvenirs(), {id:crypto.randomUUID(), photo, legende}])) event.target.reset();
+  });
+});
+dialog.querySelector("#profil-preferences").addEventListener("submit", event => {
+  event.preventDefault();
+  run(async () => {
+    if (!user) return;
+    const champs = event.target.elements;
+    const preferences = {langue:champs.langue.value, room:champs.room.checked, rappel:champs.rappel.checked, message:champs.message.checked};
+    const {error} = await client.auth.updateUser({data:{lifeexplorer_preferences:preferences}});
+    if (error) throw error;
+    show("Préférences enregistrées.");
+  });
+});
 
 if (publicId && /^[0-9a-f-]{36}$/i.test(publicId)) run(() => openPublic(publicId));
