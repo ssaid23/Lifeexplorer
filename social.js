@@ -7,15 +7,14 @@ const profile = dialog.querySelector("#social-profil");
 const history = dialog.querySelector("#social-sorties");
 const notice = dialog.querySelector("[role=status]");
 const account = document.querySelector("#bouton-compte");
-const champsPrives = ["prenom","initiale","age","quartier","statut","langues","photo","couverture","interets","ambiance","modeSortie","disponibilites","budget","taille","mobilite"];
+const champsPrives = ["prenom","initiale","age","quartier","statut","langues","photo","interets","ambiance","modeSortie","disponibilites","budget","taille","mobilite"];
 const imageHTTPS = valeur => {
   try { const url = new URL(valeur); return url.protocol === "https:" && !url.username && !url.password ? url.href : ""; }
   catch { return ""; }
 };
 function afficherIdentite(user, profil, visites) {
   const infos = user.user_metadata?.lifeexplorer || {};
-  dialog.querySelector("#profil-verifie").hidden = !user.email_confirmed_at;
-  actualiserPresence();
+  dialog.querySelector("#profil-verifie").hidden = user.app_metadata?.identity_verified !== true;
   afficherSouvenirs();
   const preferences = user.user_metadata?.lifeexplorer_preferences || {};
   const reglages = dialog.querySelector("#profil-preferences").elements;
@@ -35,8 +34,6 @@ function afficherIdentite(user, profil, visites) {
     img.addEventListener("error", () => img.remove(), {once:true});
     avatar.append(img);
   }
-  const couverture = imageHTTPS(infos.couverture);
-  dialog.querySelector("#profil-couverture").style.backgroundImage = couverture ? "url(" + JSON.stringify(couverture) + ")" : "";
   const tags = dialog.querySelector("#profil-tags");
   tags.replaceChildren();
   for (const valeur of String(infos.interets || "").split(",").map(x => x.trim()).filter(Boolean)) {
@@ -45,16 +42,7 @@ function afficherIdentite(user, profil, visites) {
     tags.append(tag);
   }
   dialog.querySelector("#profil-sorties-total").textContent = visites.length;
-  const aVenir = dialog.querySelector("#profil-a-venir");
-  const dates = new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Paris"});
-  const prochaines = EVENEMENTS.filter(e => favoris.has(e.id) && e.date >= dates.format(new Date()));
-  aVenir.replaceChildren();
-  for (const texte of prochaines.length ? prochaines.map(e => e.titre + " · " + e.date + " · Favori") : ["Aucune sortie à venir dans tes favoris."]) {
-    const li = document.createElement("li");
-    if (prochaines.length) li.textContent = texte;
-    else remplirEtatVide(li, "Aucune sortie à venir");
-    aVenir.append(li);
-  }
+  run(() => afficherSortiesPrevues(user.id));
 }
 
 const profileLink = dialog.querySelector("#social-lien");
@@ -93,8 +81,7 @@ const redirectTo = pageUrl + "?mon-profil=1";
 function show(message = "") {
   notice.textContent = message;
   if (!dialog.open) {
-    if (dialog.classList.contains("page-compte")) dialog.show();
-    else dialog.showModal();
+    dialog.showModal();
   }
 }
 
@@ -169,7 +156,7 @@ async function loadAccount() {
   if (user?.id !== id) return;
   afficherIdentite(user, p.data, v.data);
   renderVisits(v.data, true);
-  await Promise.all([chargerPhotoProfil(id), chargerCouverture(id)]);
+  await chargerPhotoProfil(id);
 }
 
 async function run(action) {
@@ -180,8 +167,8 @@ function mode(value) {
   const page = value === "compte";
   if (dialog.open && dialog.classList.contains("page-compte") !== page) dialog.close();
   dialog.classList.toggle("page-compte", page);
-  document.body.classList.toggle("page-profil", page);
-  dialog.querySelector("#social-fermer").textContent = page ? "← Retour à LifeExplorer" : "Fermer";
+
+  dialog.querySelector("#social-fermer").textContent = "Fermer";
   if (page && !new URLSearchParams(location.search).has("mon-profil")) {
     const url = new URL(location.href);
     url.searchParams.set("mon-profil", "1");
@@ -217,6 +204,7 @@ async function openPublic(id) {
   renderVisits(rows, false);
   await afficherCompteurs(id, true);
   await afficherBoutonAmi(id);
+  await afficherSortiesPrevues(id,true);
   show();
 }
 
@@ -373,7 +361,7 @@ profile.addEventListener("submit", event => {
     if (!user) return openAccount();
     const fields = profile.elements;
     const infos = Object.fromEntries(champsPrives.map(champ => [champ, fields[champ].value.trim()]));
-    if ((infos.photo && !imageHTTPS(infos.photo)) || (infos.couverture && !imageHTTPS(infos.couverture))) {
+    if ((infos.photo && !imageHTTPS(infos.photo))) {
       show("Les images doivent utiliser un lien HTTPS.");
       return;
     }
@@ -426,6 +414,7 @@ document.addEventListener("click", event => {
   const button = event.target.closest("[data-sortie-faite]");
   if (!button) return;
   const selected = {event_id: button.dataset.sortieFaite, title: button.dataset.sortieTitre, event_date: button.dataset.sortieDate || null};
+  if (selected.event_date >= dateParisCompte()) { show("Tu pourras confirmer ta participation après la sortie."); return; }
   run(async () => {
     if (!user) return openAccount();
     const {error} = await client.from("event_visits").upsert({user_id: user.id, ...selected}, {ignoreDuplicates: true});
@@ -562,36 +551,6 @@ dialog.querySelector("#profil-preferences").addEventListener("submit", event => 
 });
 
 if (publicId && /^[0-9a-f-]{36}$/i.test(publicId)) run(() => openPublic(publicId));
-
-let couvertureLocale;
-async function chargerCouverture(id) {
-  const {data,error} = await client.storage.from("profile-photos").download(id + "/cover");
-  if (error || user?.id !== id || !dialog.classList.contains("page-compte")) return;
-  if (couvertureLocale) URL.revokeObjectURL(couvertureLocale);
-  couvertureLocale = URL.createObjectURL(data);
-  dialog.querySelector("#profil-couverture").style.backgroundImage = "url(" + couvertureLocale + ")";
-}
-dialog.querySelector("#profil-couverture-fichier").addEventListener("change", event => run(async () => {
-  const champ = event.target, fichier = champ.files[0];
-  if (!fichier || !user) return;
-  const id = user.id;
-  champ.disabled = true;
-  try {
-    if (!["image/jpeg", "image/png", "image/webp"].includes(fichier.type) || fichier.size > 2 * 1024 * 1024) {
-      show("Choisis une image JPEG, PNG ou WebP de 2 Mo maximum.");
-      return;
-    }
-    const {error} = await client.storage.from("profile-photos").upload(id + "/cover", fichier, {upsert:true,contentType:fichier.type});
-    if (error) throw error;
-    if (user?.id === id) {
-      await chargerCouverture(id);
-      show("Couverture enregistrée.");
-    }
-  } finally {
-    champ.disabled = false;
-    champ.value = "";
-  }
-}));
 
 async function afficherCompteurs(id, publicView) {
   const bouton = dialog.querySelector("#profil-suivre");
@@ -747,7 +706,7 @@ depot.addEventListener("drop", event => {
   formulaireSouvenir.elements.photo.files = transfert.files;
   actualiserDepot();
 });
-for (const [bouton, champ] of [["profil-photo-rapide","profil-photo-fichier"],["profil-banniere","profil-couverture-fichier"]]) {
+for (const [bouton, champ] of [["profil-photo-rapide","profil-photo-fichier"]]) {
   dialog.querySelector("#" + bouton).addEventListener("click", () => dialog.querySelector("#" + champ).click());
 }
 for (const bouton of dialog.querySelectorAll("[data-profil-vue],[data-profil-cible]")) {
@@ -769,10 +728,60 @@ function remplirEtatVide(li, titre) {
     document.querySelector('[data-vue="evenements"]').click();
   }));
 }
-function actualiserPresence() {
-  const statut = dialog.querySelector("#profil-presence");
-  statut.textContent = !navigator.onLine ? "⚫ Hors ligne" : document.hidden ? "🟠 Absent" : "🟢 En ligne";
-  statut.title = "État de ta session sur cet appareil";
+
+
+function dateParisCompte() {
+  return new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Paris"}).format(new Date());
 }
-for (const nom of ["online","offline"]) window.addEventListener(nom,actualiserPresence);
-document.addEventListener("visibilitychange",actualiserPresence);
+async function afficherSortiesPrevues(id, publicView = false) {
+  const element = dialog.querySelector(publicView ? "#profil-public-prevues" : "#profil-a-venir");
+  if (!element) return;
+  let requete = client.from("event_plans").select("event_id,title,event_date,is_public")
+    .eq("user_id", id).gte("event_date", dateParisCompte()).order("event_date");
+  if (publicView) requete = requete.eq("is_public",true);
+  const {data,error} = await requete;
+  if (error) { element.textContent = "Agenda personnel indisponible."; return; }
+  if (!publicView && user?.id !== id) return;
+  element.replaceChildren();
+  if (!data.length && !publicView) {
+    const li = document.createElement("li");
+    remplirEtatVide(li,"Aucune sortie à venir");
+    element.append(li);
+  }
+  for (const item of data) {
+    const li = document.createElement("li");
+    li.textContent = item.title + " · " + item.event_date;
+    if (!publicView) {
+      li.append(boutonAmi(item.is_public ? "Rendre privé" : "Rendre public", async () => {
+        const {error} = await client.from("event_plans").update({is_public:!item.is_public}).eq("user_id",id).eq("event_id",item.event_id);
+        if (error) throw error;
+        await afficherSortiesPrevues(id);
+      }), boutonAmi("Retirer", async () => {
+        const {error} = await client.from("event_plans").delete().eq("user_id",id).eq("event_id",item.event_id);
+        if (error) throw error;
+        await afficherSortiesPrevues(id);
+      }));
+    }
+    element.append(li);
+  }
+}
+document.addEventListener("click", event => {
+  const bouton = event.target.closest("[data-sortie-prevue]");
+  if (!bouton) return;
+  run(async () => {
+    if (!user || !profilPret) return openAccount();
+    const {sortiePrevue,sortieTitre,sortieDate} = bouton.dataset;
+    if (!sortieDate || sortieDate < dateParisCompte()) { show("Cette sortie est terminée."); return; }
+    const {error} = await client.from("event_plans").upsert({
+      user_id:user.id,event_id:sortiePrevue,title:sortieTitre,event_date:sortieDate
+    },{ignoreDuplicates:true});
+    if (error) throw error;
+    await openAccount();
+    show("Sortie ajoutée à tes événements à venir.");
+  });
+});
+dialog.addEventListener("cancel", event => {
+  if (!dialog.classList.contains("page-compte")) return;
+  event.preventDefault();
+  quitterPageProfil();
+});
