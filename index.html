@@ -220,6 +220,10 @@ body.page-profil .app{display:none}
 #amis ul{display:grid;gap:10px;list-style:none;padding:0}
 #amis li{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 #amis li button{margin-inline-start:8px}
+#bouton-compte{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+#photo-entete{width:32px;height:32px;border-radius:50%;object-fit:cover}
+#notifications li{margin:10px 0}
+#notifications li button{margin-inline-start:8px}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -232,7 +236,7 @@ body.page-profil .app{display:none}
   <nav class="menu" aria-label="Navigation">
     <button data-vue="evenements" class="on">▦ Découvrir</button>
     <button data-vue="favoris">♥ Mes favoris</button>
-    <button data-vue="amis">Fil des amis</button>
+    <button data-vue="amis">♧ Fil des amis</button>
     <button data-vue="rooms">💬 Mes rooms</button>
   </nav>
   <div class="theme"><span>Thème</span><button class="sw" data-act="theme" id="themeBtn" aria-label="Changer le thème">☾</button></div>
@@ -240,7 +244,8 @@ body.page-profil .app{display:none}
 <div class="col">
 <header class="top">
   <input id="q" type="search" placeholder="Chercher un événement, un lieu, un quartier" aria-label="Rechercher">
-  <a class="btn clair" id="bouton-compte" href="?mon-profil=1">Se connecter</a>
+  <button class="btn clair" type="button" data-vue="notifications" aria-label="Notifications">🔔</button>
+  <a class="btn clair" id="bouton-compte" href="?mon-profil=1"><img id="photo-entete" alt="" hidden><span id="libelle-compte">Se connecter</span></a>
 </header>
 <main id="contenu">
   <section id="evenements">
@@ -274,9 +279,15 @@ body.page-profil .app{display:none}
     <h1>Fil des amis</h1>
     <p id="amis-etat" role="status"></p>
     <h2>Sorties partagées</h2><ul id="amis-fil"></ul>
-    <h2>Amis et demandes</h2><ul id="amis-demandes"></ul>
+
   </section>
-  <section id="rooms" hidden>
+  <section id="notifications" hidden>
+<h1>Notifications</h1><h2>Demandes d’amitié</h2><ul id="amis-demandes"></ul>
+<h2>Trouver un membre</h2>
+<form id="recherche-membre"><label>Pseudo <input name="pseudo" minlength="2" maxlength="24" required type="search"></label><button class="btn">Rechercher</button></form>
+<ul id="membres-trouves" aria-live="polite"></ul>
+</section>
+<section id="rooms" hidden>
     <div class="tete"><h2>Mes rooms</h2></div>
     <div id="mesRooms"></div>
   </section>
@@ -573,7 +584,7 @@ const favoris = () => favorisCompte;
 window.lifeExplorerFavoris = ids => { favorisCompte = ids; rListe(); rFavoris(); };
 function ouvrirAccesCompte() { document.querySelector("#bouton-compte").click(); }
 document.addEventListener("click", event => {
-  const bouton = event.target.closest('[data-vue="favoris"], [data-vue="rooms"], [data-vue="amis"], [data-act="fav"], [data-act="nouvelle"], [data-act="rejoindre"], [data-sortie-faite]');
+  const bouton = event.target.closest('[data-vue="favoris"], [data-vue="rooms"], [data-vue="amis"], [data-vue="notifications"], [data-act="fav"], [data-act="nouvelle"], [data-act="rejoindre"], [data-sortie-faite]');
   if (!bouton || document.documentElement.dataset.profilPret === "oui") return;
   event.preventDefault();
   event.stopImmediatePropagation();
