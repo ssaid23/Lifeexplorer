@@ -202,6 +202,18 @@ label{display:grid;gap:4px;font-weight:600}
 #profil-souvenirs figure{margin:0;padding:8px;background:#2b2633;border-radius:10px;overflow-wrap:anywhere}
 #profil-souvenirs img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
 #profil-souvenirs figcaption{margin:8px 0}
+
+body.page-profil{background:#151419}
+body.page-profil .app{display:none}
+#compte-social.page-compte{position:static;max-height:none;width:min(1060px,calc(100% - 24px));margin:20px auto;border-radius:20px;overflow:visible}
+#compte-social.page-compte .pad{padding:clamp(14px,3vw,30px)}
+#compte-social.page-compte .profil-couverture{height:clamp(125px,24vw,230px);background-color:#092340;display:flex;justify-content:flex-end;align-items:flex-start;padding:14px}
+#compte-social.page-compte .profil-avatar{width:clamp(64px,12vw,110px);height:clamp(64px,12vw,110px);margin-top:-22px}
+#compte-social.page-compte .profil-entete{flex-wrap:wrap}
+#compte-social.page-compte .profil-statistiques{grid-template-columns:repeat(3,minmax(0,1fr))}
+.profil-photo-action{cursor:pointer}
+.profil-photo-action input{width:1px;height:1px;position:absolute;opacity:0}
+.profil-photo-action:focus-within{outline:2px solid currentColor}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -821,17 +833,18 @@ document.addEventListener("click", e => {
       </form>
     </section>
     <section data-mode="compte" hidden>
-      <div class="profil-couverture" id="profil-couverture"></div>
+      <div class="profil-couverture" id="profil-couverture"><button type="button" class="btn clair" id="profil-changer-couverture">Changer la couverture</button></div>
       <header class="profil-entete">
         <span class="profil-avatar" id="social-avatar"></span>
         <div><h2 id="social-nom">Mon profil</h2><p id="profil-identite"></p><p id="profil-membre"></p></div>
+        <label class="btn clair profil-photo-action">Changer ma photo <input id="profil-photo-fichier" type="file" accept="image/jpeg,image/png,image/webp"></label>
         <button type="button" id="profil-reglages" aria-label="Paramètres du compte">⚙</button>
       </header>
       <p id="social-bio"></p>
       <div id="profil-tags" class="profil-tags"></div>
       <div class="profil-statistiques">
         <div><strong id="profil-sorties-total">—</strong>Sorties faites</div><div><strong>—</strong>Rooms créées / rejointes</div>
-        <div><strong>—</strong>Contacts</div><div><strong>—</strong>Note reçue</div>
+        <div><strong>—</strong>Contacts</div>
       </div>
       <details id="social-modifier">
         <summary>Modifier mon profil</summary>
