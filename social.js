@@ -29,6 +29,7 @@ function afficherIdentite(user, profil, visites) {
     const option = new Option(valeur,valeur); option.dataset.ancien = "oui"; choix.add(option);
   }
   for (const option of choix.options) option.selected = interets.includes(option.value);
+  afficherChoixInterets(choix);
   dialog.querySelector("#social-nom").textContent = nom || profil?.pseudo || "Mon profil";
   dialog.querySelector("#profil-identite").textContent = [infos.age ? infos.age + " ans" : "", infos.quartier, infos.statut, infos.langues].filter(Boolean).join(" · ");
   dialog.querySelector("#profil-membre").textContent = user.created_at ? "Membre depuis " + new Date(user.created_at).toLocaleDateString("fr-FR", {month:"long",year:"numeric"}) : "";
@@ -153,11 +154,15 @@ function renderVisits(rows, editable) {
 
 async function loadAccount() {
   const id = user.id;
-  const [p, v] = await Promise.all([
+  const [p, premiereLecture] = await Promise.all([
     client.from("social_profiles").select("pseudo,avatar,bio,is_public").eq("user_id", id).maybeSingle(),
     client.from("event_visits").select("event_id,title,event_date,is_public,review").eq("user_id", id).order("recorded_at", {ascending: false})
   ]);
-  if (p.error || v.error) throw p.error || v.error;
+  if (p.error) throw p.error;
+  let v = premiereLecture;
+  if (v.error?.code === "42703") {
+    v = await client.from("event_visits").select("event_id,title,event_date,is_public").eq("user_id",id).order("recorded_at",{ascending:false});
+  }
   if (user?.id !== id) return;
   definirProfilPret(Boolean(p.data));
   const fields = profile.elements;
@@ -174,7 +179,8 @@ async function loadAccount() {
   await chargerFavoris(id);
   if (user?.id !== id) return;
   afficherIdentite(user, p.data, v.data);
-  renderVisits(v.data, true);
+  renderVisits(v.data || [], true);
+  if (v.error) show("Historique indisponible : " + v.error.message);
   run(() => chargerPosts(id,true));
   await chargerPhotoProfil(id);
 }
@@ -629,7 +635,7 @@ async function afficherSortiesPrevues(id, publicView = false) {
     .eq("user_id", id).gte("event_date", dateParisCompte()).order("event_date");
   if (publicView) requete = requete.eq("is_public",true);
   const {data,error} = await requete;
-  if (error) { element.textContent = "Agenda personnel indisponible."; return; }
+  if (error) { element.textContent = "Agenda personnel indisponible : " + error.message; return; }
   if (!publicView && user?.id !== id) return;
   element.replaceChildren();
   if (!data.length && !publicView) {
@@ -762,7 +768,8 @@ postForm.addEventListener("submit",event => {
   event.preventDefault();
   run(async () => {
     const bouton = postForm.querySelector("button"), fields = postForm.elements;
-    if (!user || !profilPret || bouton.disabled) return;
+    if (bouton.disabled) return;
+    if (!user || !profilPret) { show("Enregistre d’abord ton profil avant de publier."); return; }
     const photos = [...fields.photos.files], caption = fields.caption.value.trim();
     if (!caption || photos.length > 4 || photos.some(p => !["image/jpeg","image/png","image/webp"].includes(p.type) || p.size > 2097152)) {
       show("Ajoute une description. Tu peux joindre jusqu’à 4 images de 2 Mo chacune.");
@@ -777,7 +784,11 @@ postForm.addEventListener("submit",event => {
         if (error) throw error;
         fichiers.push(chemin);
       }
-      const {error} = await client.from("profile_posts").insert({id,user_id:userId,caption,title:fields.titre.value.trim() || null,photos:photos.length,is_public:fields.public.checked});
+      const titre = fields.titre.value.trim();
+      let {error} = await client.from("profile_posts").insert({id,user_id:userId,caption,title:titre || null,photos:photos.length,is_public:fields.public.checked});
+      if (error?.code === "PGRST204" && photos.length) {
+        ({error} = await client.from("profile_posts").insert({id,user_id:userId,caption:[titre,caption].filter(Boolean).join("\n").slice(0,800),photos:photos.length,is_public:fields.public.checked}));
+      }
       if (error) throw error;
     } catch (error) {
       if (fichiers.length) await mediaPosts.remove(fichiers);
@@ -913,3 +924,47 @@ document.querySelector("#profil-supprimer").addEventListener("click", () => {
   });
   ouvrirPanneauProfil("Supprimer mon compte",form);
 });
+
+function afficherChoixInterets(select) {
+  const conteneur = document.querySelector("#profil-interets-choix");
+  conteneur.replaceChildren();
+  for (const groupe of select.children) {
+    if (groupe.tagName === "OPTGROUP") conteneur.append(textePost("h4",groupe.label));
+    for (const option of groupe.tagName === "OPTGROUP" ? groupe.children : [groupe]) {
+      const bouton = textePost("button",option.textContent);
+      bouton.type = "button";
+      bouton.setAttribute("aria-pressed",String(option.selected));
+      bouton.addEventListener("click",() => {
+        option.selected = !option.selected;
+        bouton.setAttribute("aria-pressed",String(option.selected));
+      });
+      conteneur.append(bouton);
+    }
+  }
+}
+profileLink.addEventListener("click",event => {
+  event.preventDefault();
+  run(async () => {
+    await navigator.clipboard.writeText(profileLink.href);
+    show("Lien public copié. Ton profil complet reste accessible depuis Mon profil.");
+  });
+});
+document.querySelector("#profil-retirer-photo").addEventListener("click", () => run(async () => {
+  if (!user) return;
+  const id = user.id;
+  const {error} = await client.storage.from("profile-photos").remove([id + "/avatar"]);
+  if (error) throw error;
+  const infos = user.user_metadata?.lifeexplorer;
+  if (infos?.photo) {
+    const {error} = await client.auth.updateUser({data:{lifeexplorer:{...infos,photo:null}}});
+    if (error) throw error;
+  }
+  if (user?.id !== id) return;
+  if (photoLocale) URL.revokeObjectURL(photoLocale);
+  photoLocale = undefined;
+  const photo = document.querySelector("#photo-entete");
+  photo.hidden = true;
+  photo.removeAttribute("src");
+  dialog.querySelector("#social-avatar").replaceChildren(personnagePixel(id));
+  show("Photo retirée.");
+}));
