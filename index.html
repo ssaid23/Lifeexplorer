@@ -243,6 +243,9 @@ body.page-profil .app{display:none}
 #souvenir-compteur{display:block;text-align:right}
 .profil-vide{text-align:center;padding:18px;list-style:none}
 .profil-vide svg{width:50px;height:50px;color:#cdb3ff}
+#compte-social.page-compte{position:fixed;max-height:min(88vh,900px);overflow:auto;margin:auto;width:min(760px,calc(100% - 24px))}
+#compte-social.page-compte .profil-portrait{margin-top:0}
+.profil-info{font-size:.85rem}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -466,6 +469,7 @@ function ouvrirEv(id) {
     <p>${esc(e.description)}</p>
     ${e.lien && /^https?:/i.test(e.lien) ? `<p><a href="${esc(e.lien)}" target="_blank" rel="noopener noreferrer">${/(quefaire|opendata)\.paris\.fr/i.test(e.lien) ? "Fiche Que faire à Paris" : "Site de l’activité"}</a></p>` : ""}
     ${e.source ? `<p class="meta">Source : ${esc(e.source)}</p>` : ""}
+    <button class="btn clair" type="button" data-sortie-prevue="${esc(id)}" data-sortie-titre="${esc(e.titre)}" data-sortie-date="${esc(e.date)}">Ajouter à mes événements à venir</button>
     <button class="btn clair" type="button" data-sortie-faite="${esc(id)}" data-sortie-titre="${esc(e.titre)}" data-sortie-date="${esc(e.date)}">J’y suis allé</button>
     <h3>Rooms pour y aller ensemble</h3>
     ${roomsDe(id).map(roomLigne).join("") || `<p class="vide">Aucune room pour l’instant. Crée la première !</p>`}
@@ -876,25 +880,23 @@ document.addEventListener("click", e => {
       </form>
     </section>
     <section data-mode="compte" hidden>
-      <div class="profil-couverture" id="profil-couverture"><button type="button" class="btn clair" id="profil-banniere">Modifier la bannière</button></div>
       <header class="profil-entete">
         <div class="profil-portrait"><span class="profil-avatar" id="social-avatar"></span><button type="button" id="profil-photo-rapide" aria-label="Changer la photo de profil">📷</button></div>
-        <div><h2><span id="social-nom">Mon profil</span> <span id="profil-verifie" title="Adresse e-mail vérifiée" aria-label="Adresse e-mail vérifiée" hidden>✓</span></h2><p class="profil-presence" id="profil-presence"></p><p id="profil-identite"></p><p id="profil-membre"></p></div>
+        <div><h2><span id="social-nom">Mon profil</span> <span id="profil-verifie" title="Identité vérifiée" aria-label="Adresse e-mail vérifiée" hidden>✓</span></h2><p id="profil-identite"></p><details class="profil-info"><summary aria-label="Informations sur le compte">ⓘ</summary><p id="profil-membre"></p></details></div>
         
         <button type="button" id="profil-reglages" aria-label="Paramètres du compte">⚙</button>
       </header>
       <section class="profil-bio"><h3>Bio</h3><p id="social-bio"></p></section>
       <div id="profil-tags" class="profil-tags"></div>
       <div class="profil-statistiques">
-        <button type="button" data-profil-cible="social-sorties"><span aria-hidden="true">⚔</span><strong id="profil-sorties-total">—</strong>Sorties faites</button>
-        <button type="button" data-profil-vue="rooms"><span aria-hidden="true">💬</span><strong>0</strong>Rooms liées au compte</button>
-        <button type="button" data-profil-vue="notifications"><span aria-hidden="true">♟</span><strong id="profil-abonnes">—</strong>Abonnés</button>
-        <button type="button" data-profil-vue="notifications"><span aria-hidden="true">＋</span><strong id="profil-abonnements">—</strong>Abonnements</button>
+        <button type="button" data-profil-cible="social-sorties"><strong id="profil-sorties-total">—</strong>Sorties faites</button>
+        <button type="button" data-profil-vue="rooms"><strong>0</strong>Rooms</button>
+        <button type="button" data-profil-vue="notifications"><strong id="profil-abonnes">—</strong>Abonnés</button>
+        <button type="button" data-profil-vue="notifications"><strong id="profil-abonnements">—</strong>Abonnements</button>
       </div>
       <div id="profil-edition" hidden><details id="social-modifier">
         <summary>Modifier mon profil</summary>
         <label>Photo de profil <input id="profil-photo-fichier" type="file" accept="image/jpeg,image/png,image/webp"></label>
-        <label>Photo de couverture <input id="profil-couverture-fichier" type="file" accept="image/jpeg,image/png,image/webp"></label>
         <form id="social-profil">
           <label>Pseudo <input name="pseudo" required maxlength="24"></label>
           <label>Prénom <input name="prenom" maxlength="40"></label>
@@ -905,7 +907,6 @@ document.addEventListener("click", e => {
           <label>Langues parlées <input name="langues" maxlength="100"></label>
           <label>Avatar de secours <input name="avatar" maxlength="12"></label>
           <label>Lien HTTPS de la photo de profil <input name="photo" type="url" maxlength="500"></label>
-          <label>Lien HTTPS de la couverture <input name="couverture" type="url" maxlength="500"></label>
           <label>Bio <textarea name="bio" maxlength="160" placeholder="Mon événement idéal… Ce que je recherche ici… Mon péché mignon…"></textarea></label>
           <label>Centres d’intérêt (séparés par des virgules) <input name="interets" maxlength="160" placeholder="Concerts, expos, sport"></label>
           <label>Ambiance <select name="ambiance"><option value="">Au choix</option><option>Calme</option><option>Festive</option><option>Découverte</option><option>Sportive</option></select></label>
@@ -941,7 +942,7 @@ document.addEventListener("click", e => {
     </section>
     <section data-mode="public" hidden>
       <h2 id="social-public-nom"></h2>
-      <p id="social-public-bio"></p><p id="profil-public-compteurs"></p><button id="profil-suivre" type="button" class="btn" hidden>S’abonner</button><button id="profil-ami" type="button" class="btn clair" hidden>Ajouter en ami</button>
+      <p id="social-public-bio"></p><ul id="profil-public-prevues"></ul><p id="profil-public-compteurs"></p><button id="profil-suivre" type="button" class="btn" hidden>S’abonner</button><button id="profil-ami" type="button" class="btn clair" hidden>Ajouter en ami</button>
     </section>
     <section>
       <h3>Sorties faites</h3>
