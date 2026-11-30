@@ -246,6 +246,9 @@ body.page-profil .app{display:none}
 #compte-social.page-compte{position:fixed;max-height:min(88vh,900px);overflow:auto;margin:auto;width:min(760px,calc(100% - 24px))}
 #compte-social.page-compte .profil-portrait{margin-top:0}
 .profil-info{font-size:.85rem}
+.publication-profil{border:1px solid var(--line);padding:14px;border-radius:14px;margin:12px 0}
+.publication-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px}
+.publication-photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -942,21 +945,13 @@ document.addEventListener("click", e => {
     </section>
     <section data-mode="public" hidden>
       <h2 id="social-public-nom"></h2>
-      <p id="social-public-bio"></p><ul id="profil-public-prevues"></ul><p id="profil-public-compteurs"></p><button id="profil-suivre" type="button" class="btn" hidden>S’abonner</button><button id="profil-ami" type="button" class="btn clair" hidden>Ajouter en ami</button>
+      <p id="social-public-bio"></p><ul id="profil-public-prevues"></ul><div id="posts-publics"></div><p id="profil-public-compteurs"></p><button id="profil-suivre" type="button" class="btn" hidden>S’abonner</button><button id="profil-ami" type="button" class="btn clair" hidden>Ajouter en ami</button>
     </section>
     <section>
       <h3>Sorties faites</h3>
       <ul id="social-sorties"></ul>
     </section>
-      <div class="profil-rubrique" data-mode="compte" hidden>
-        <h3>Mes souvenirs</h3>
-        <div id="profil-souvenirs"></div>
-        <form id="profil-souvenir">
-          <label class="profil-depot" id="souvenir-depot"><span aria-hidden="true">📷</span><span id="souvenir-fichier-nom">Dépose une photo ou choisis un fichier</span><input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required></label>
-          <label>Ton souvenir <textarea name="legende" rows="5" maxlength="200" required></textarea></label><output id="souvenir-compteur">0 / 200</output>
-          <button class="btn clair">Ajouter un souvenir privé</button>
-        </form>
-      </div>
+      <section class="profil-rubrique" data-mode="compte" hidden><h3>Publications</h3><div id="posts-prives"></div><details id="composer-post"><summary>Ajouter un post</summary><form id="profil-post"><label>Photos (1 à 4)<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required></label><label>Légende<textarea name="caption" maxlength="800" required></textarea></label><label><input name="public" type="checkbox"> Rendre public</label><button class="btn">Publier</button></form></details></section>
     <p role="status"></p>
   </div>
 </dialog>
