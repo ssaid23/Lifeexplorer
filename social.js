@@ -52,7 +52,7 @@ function afficherIdentite(user, profil, visites) {
     tags.append(tag);
   }
   dialog.querySelector("#profil-sorties-total").textContent = visites.length;
-  run(() => afficherSortiesPrevues(user.id));
+
 }
 
 const profileLink = dialog.querySelector("#social-lien");
@@ -83,7 +83,7 @@ async function verifierProfil(id) {
   if (error) throw error;
   if (user?.id !== id) return;
   definirProfilPret(Boolean(data));
-  if (data) await chargerFavoris(id);
+  if (data) {await chargerFavoris(id); if(location.hash==="#favoris") afficherDestination();}
 }
 
 const pageUrl = location.origin + location.pathname;
@@ -110,7 +110,8 @@ function renderVisits(rows, editable) {
   }
   for (const visit of rows) {
     const li = document.createElement("li");
-    li.textContent = visit.title + (visit.event_date ? " · " + visit.event_date : "");
+    li.append(textePost("strong", visit.title));
+    if (visit.event_date) li.append(" · " + dateCourteProfil(visit.event_date));
     if (visit.review) { const avis = document.createElement("blockquote"); avis.textContent = visit.review; li.append(avis); }
     if (editable) {
       const label = document.createElement("label");
@@ -179,7 +180,7 @@ async function loadAccount() {
   afficherIdentite(user, p.data, v.data || []);
   renderVisits(v.data || [], true);
   if (v.error) show("Historique indisponible : " + v.error.message);
-  await chargerPhotoProfil(id);
+  await Promise.all([chargerPhotoProfil(id), afficherSortiesPrevues(id)]);
 }
 
 async function run(action) {
@@ -196,7 +197,7 @@ function mode(value) {
     const url = new URL(location.href);
     url.searchParams.set("mon-profil", "1");
     window.history.pushState(null, "", url);
-    window.scrollTo(0, 0);
+
   }
   history.parentElement.hidden = value === "connexion";
   if (value === "compte") choisirOngletProfil("faites");
@@ -216,6 +217,10 @@ async function openAccount() {
 
 async function openPublic(id) {
   mode("public");
+  dialog.querySelector("#profil-public-prevues").replaceChildren();
+  dialog.querySelector("#profil-public-compteurs").textContent="";
+  dialog.querySelector("#profil-ami").hidden=true;
+  dialog.querySelector("#profil-suivre").hidden=true;
   dialog.querySelector("#social-public-nom").textContent = "Profil public";
   dialog.querySelector("#social-public-bio").textContent = "";
   const {data, error} = await client.from("social_profiles").select("pseudo,avatar,bio").eq("user_id", id).eq("is_public", true).maybeSingle();
@@ -224,7 +229,7 @@ async function openPublic(id) {
   const {data: rows, error: visitsError} = await client.from("event_visits").select("user_id,event_id,title,event_date,review")
     .eq("user_id", id).eq("is_public", true).order("event_date", {ascending: false});
   if (visitsError) throw visitsError;
-  dialog.querySelector("#social-public-nom").textContent = data.avatar + " " + data.pseudo;
+  dialog.querySelector("#social-public-nom").textContent = data.pseudo;
   dialog.querySelector("#social-public-bio").textContent = data.bio;
   renderVisits(rows, false);
   await afficherCompteurs(id, true);
@@ -241,6 +246,7 @@ client.auth.onAuthStateChange((_event, session) => {
     definirProfilPret(false);
     favoris = new Set();
     window.lifeExplorerFavoris([]);
+    if (!user) {history.replaceChildren(); dialog.querySelector("#profil-a-venir").replaceChildren();}
     if (user) {
       const id = user.id;
       setTimeout(() => verifierProfil(id).catch(error => {
@@ -446,6 +452,7 @@ document.addEventListener("click", event => {
     const {error} = await client.from("event_visits").upsert({user_id: user.id, ...selected}, {ignoreDuplicates: true});
     if (error) throw error;
     await openAccount();
+    choisirOngletProfil("faites");
     show("Sortie ajoutée à ton carnet.");
   });
 });
@@ -606,7 +613,7 @@ for (const [bouton, champ] of [["profil-photo-rapide","profil-photo-fichier"]]) 
 }
 for (const bouton of dialog.querySelectorAll("[data-profil-vue],[data-profil-cible]")) {
   bouton.addEventListener("click", () => {
-    if (bouton.dataset.profil-cible) { choisirOngletProfil("faites"); dialog.querySelector("#" + bouton.dataset.profil-cible).scrollIntoView({block:"center"}); }
+    if (bouton.dataset.profilCible) { choisirOngletProfil("faites"); dialog.querySelector("#" + bouton.dataset.profilCible).scrollIntoView({block:"center"}); }
     else {
       quitterPageProfil();
       document.querySelector('[data-vue="' + bouton.dataset.profilVue + '"]').click();
@@ -652,9 +659,18 @@ async function afficherSortiesPrevues(id, publicView = false) {
     li.className = "profil-sortie-prevue";
     const date = textePost("time", dateCourteProfil(item.visit_date || item.event_date));
     date.dateTime = item.visit_date || item.event_date;
-    li.append(textePost("span", evenement?.emoji || "◇"), textePost("strong",item.title), date);
+    if (evenement?.affiche) {
+      const image = new Image(44,44);
+      image.style.cssText = "border-radius:10px;object-fit:cover";
+      image.alt = ""; image.loading="lazy"; image.referrerPolicy="no-referrer";
+      image.onerror=()=>image.replaceWith(textePost("span",evenement.emoji||"◇"));
+      image.src=imageHTTPS(evenement.affiche);
+      li.append(image);
+    } else li.append(textePost("span",evenement?.emoji||"◇"));
+    li.append(textePost("strong",item.title),date);
     if (!publicView) {
       const modifier = boutonAmi("✎", () => ouvrirEditionSortie(id,item,evenement));
+      modifier.innerHTML=icone("edit");
       modifier.setAttribute("aria-label","Modifier " + item.title);
       li.append(modifier);
       if (dateLimite < dateParisCompte()) {
@@ -664,6 +680,7 @@ async function afficherSortiesPrevues(id, publicView = false) {
           const retrait = await client.from("event_plans").delete().eq("user_id",id).eq("event_id",item.event_id);
           if (retrait.error) throw retrait.error;
           await loadAccount();
+          choisirOngletProfil("faites");
           show("Sortie ajoutée à ton historique.");
         }));
       }
@@ -683,6 +700,7 @@ document.addEventListener("click", event => {
     },{ignoreDuplicates:true});
     if (error) throw error;
     await openAccount();
+    choisirOngletProfil("prevues");
     show("Sortie ajoutée à tes événements à venir.");
   });
 });
@@ -909,8 +927,7 @@ function appliquerThemeCompte(theme) {
   if (!["light","dark"].includes(theme)) return;
   document.body.classList.toggle("dark",theme==="dark");
   try { localStorage.setItem("lifeexplorer-theme",theme); } catch {}
-  const bouton = document.querySelector("#themeBtn");
-  if (bouton) bouton.textContent=theme==="dark"?"☀":"☾";
+
 }
 function choisirOngletProfil(onglet) {
   const faites=onglet==="faites";
