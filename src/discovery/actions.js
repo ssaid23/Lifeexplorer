@@ -23,6 +23,7 @@ document.addEventListener("click", e => {
   else if (act === "cat") { cat = v; rFiltres(); rListe(); }
   else if (act === "rapide") { rapide = rapide === v ? "" : v; jourSel = ""; rFiltres(); rListe(); }
   else if (act === "ev") ouvrirEv(id);
+  else if (act === "room-login") { fen.close(); ouvrirAccesCompte(); }
   else if (act === "fermer") fen.close();
 });
 

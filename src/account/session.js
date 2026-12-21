@@ -8,7 +8,7 @@ client.auth.onAuthStateChange((_event, session) => {
     definirProfilPret(false);
     favoris = new Set();
     if (user) window.lifeExplorerFavoris([]); else window.lifeExplorerFavorisLocaux();
-    if (fen.open) fen.close();
+    if (idPrecedent && fen.open) fen.close();
     document.querySelector("#mesRooms").replaceChildren();
     if (!user) {history.replaceChildren(); dialog.querySelector("#profil-a-venir").replaceChildren();}
     if (user) {
@@ -28,6 +28,8 @@ client.auth.onAuthStateChange((_event, session) => {
     if (user) { const id = user.id; setTimeout(() => run(() => chargerPhotoProfil(id)), 0); }
     else if (!document.querySelector("#notifications").hidden) document.querySelector('[data-vue="evenements"]').click();
   }
+  const zone = fen.querySelector(".fiche-rooms[data-event]");
+  if (fen.open && zone && idPrecedent !== user?.id) setTimeout(()=>{if(zone.isConnected && fen.open) window.lifeExplorerRooms?.(zone.dataset.event);},0);
   if (_event === "INITIAL_SESSION" && profileRequested && !publicId) setTimeout(() => run(openAccount), 0);
 });
 account.addEventListener("click", event => {

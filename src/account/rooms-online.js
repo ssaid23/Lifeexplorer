@@ -119,3 +119,7 @@ async function actualiserCompteurRooms(id) {
   const {count,error}=await client.from("room_members").select("room_id",{count:"exact",head:true}).eq("user_id",id);
   if(user?.id===id) dialog.querySelector("#profil-rooms-total").textContent=error?"—":String(count??0);
 }
+
+// Une fiche peut être affichée pendant le chargement du module de compte.
+const ficheOuverte = fen.querySelector(".fiche-rooms[data-event]");
+if (fen.open && ficheOuverte) window.lifeExplorerRooms(ficheOuverte.dataset.event);
