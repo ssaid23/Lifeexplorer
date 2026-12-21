@@ -26,9 +26,10 @@ function ouvrirEv(id) {
       <button type="button" class="btn clair" data-act="share" data-id="${esc(id)}" aria-label="Partager cette sortie" title="Partager">${icone("share")}</button>
     </div>
     ${officiel?`<a class="officiel" href="${esc(e.lien)}" target="_blank" rel="noopener noreferrer">Voir sur ${esc(officiel.hostname.replace(/^www\./,""))} ${icone("arrow")}</a>`:""}
+    ${e.fin && e.fin>e.date?'<p class="meta">Période annoncée. Vérifie les jours et horaires précis sur le site de l’organisateur.</p>':""}
     <p class="description">${esc(e.description)}</p>
-    <div class="fiche-rooms"><h3>Y aller ensemble</h3>
-      <p class="meta">Les rooms nécessitent la connexion à LifeExplorer.</p>
+    <div class="fiche-rooms" data-event="${esc(id)}"><h3>Y aller ensemble</h3>
+      <p class="meta">Les rooms nécessitent la connexion à LifeExplorer.</p><button class="btn clair" type="button" data-act="room-login">Se connecter</button>
       <button type="button" class="btn clair" data-act="share" data-id="${esc(id)}">Proposer à des amis</button></div>
     ${av.length?"<h3>Avis et photos</h3>"+av.map(avisHtml).join(""):""}
     ${e.source?`<p class="meta source">${esc(e.source)}</p>`:""}
