@@ -19,6 +19,7 @@ function afficherIdentite(user, profil, visites) {
   const preferences = user.user_metadata?.lifeexplorer_preferences || {};
   const reglages = document.querySelector("#profil-preferences").elements;
   reglages.langue.value = preferences.langue === "en" ? "en" : "fr";
+  reglages.theme.value = preferences.theme || (document.body.classList.contains("dark") ? "dark" : "light");
   for (const cle of ["room", "rappel", "message"]) reglages[cle].checked = preferences[cle] === true;
   for (const champ of champsPrives) profile.elements[champ].value = typeof infos[champ] === "string" ? infos[champ] : "";
   const nom = infos.prenom;
@@ -198,6 +199,8 @@ function mode(value) {
     window.scrollTo(0, 0);
   }
   history.parentElement.hidden = value === "connexion";
+  if (value === "compte") choisirOngletProfil("faites");
+  if (value === "public") history.parentElement.setAttribute("aria-label","Activités réalisées");
   history.replaceChildren();
   for (const element of dialog.querySelectorAll("[data-mode]")) {
     element.hidden = element.dataset.mode !== value;
@@ -233,6 +236,7 @@ async function openPublic(id) {
 client.auth.onAuthStateChange((_event, session) => {
   const idPrecedent = user?.id;
   user = session?.user || null;
+  if (user?.user_metadata?.lifeexplorer_preferences?.theme) appliquerThemeCompte(user.user_metadata.lifeexplorer_preferences.theme);
   if (idPrecedent !== user?.id) {
     definirProfilPret(false);
     favoris = new Set();
@@ -447,16 +451,17 @@ document.addEventListener("click", event => {
 });
 
 dialog.querySelector("#profil-reglages").addEventListener("click", () => {
-  ouvrirPanneauProfil("Paramètres", editionProfil);
+  ouvrirPanneauProfil("Paramètres", document.querySelector("#profil-parametres"));
 });
 document.querySelector("#profil-preferences").addEventListener("submit", event => {
   event.preventDefault();
   run(async () => {
     if (!user) return;
     const champs = event.target.elements;
-    const preferences = {langue:champs.langue.value, room:champs.room.checked, rappel:champs.rappel.checked, message:champs.message.checked};
+    const preferences = {langue:champs.langue.value, theme:champs.theme.value, room:champs.room.checked, rappel:champs.rappel.checked, message:champs.message.checked};
     const {error} = await client.auth.updateUser({data:{lifeexplorer_preferences:preferences}});
     if (error) throw error;
+    appliquerThemeCompte(preferences.theme);
     show("Préférences enregistrées.");
   });
 });
@@ -601,7 +606,7 @@ for (const [bouton, champ] of [["profil-photo-rapide","profil-photo-fichier"]]) 
 }
 for (const bouton of dialog.querySelectorAll("[data-profil-vue],[data-profil-cible]")) {
   bouton.addEventListener("click", () => {
-    if (bouton.dataset.profil-cible) dialog.querySelector("#" + bouton.dataset.profil-cible).scrollIntoView({block:"center"});
+    if (bouton.dataset.profil-cible) { choisirOngletProfil("faites"); dialog.querySelector("#" + bouton.dataset.profil-cible).scrollIntoView({block:"center"}); }
     else {
       quitterPageProfil();
       document.querySelector('[data-vue="' + bouton.dataset.profilVue + '"]').click();
@@ -899,3 +904,35 @@ function ouvrirPhotoSortie(visit) {
   });
   ouvrirPanneauProfil("Ajouter une photo à " + visit.title,form);
 }
+
+function appliquerThemeCompte(theme) {
+  if (!["light","dark"].includes(theme)) return;
+  document.body.classList.toggle("dark",theme==="dark");
+  try { localStorage.setItem("lifeexplorer-theme",theme); } catch {}
+  const bouton = document.querySelector("#themeBtn");
+  if (bouton) bouton.textContent=theme==="dark"?"☀":"☾";
+}
+function choisirOngletProfil(onglet) {
+  const faites=onglet==="faites";
+  for (const [id,actif] of [["profil-tab-faites",faites],["profil-tab-prevues",!faites]]) {
+    const bouton=dialog.querySelector("#"+id);
+    bouton.setAttribute("aria-selected",String(actif));
+    bouton.tabIndex=actif?0:-1;
+  }
+  dialog.querySelector("#profil-historique").hidden=!faites;
+  dialog.querySelector("#profil-prevues").hidden=faites;
+}
+const barreProfil=dialog.querySelector(".profil-onglets");
+barreProfil.addEventListener("click",event=>{
+  const bouton=event.target.closest("[role=tab]");
+  if (bouton) choisirOngletProfil(bouton.id==="profil-tab-faites"?"faites":"prevues");
+});
+barreProfil.addEventListener("keydown",event=>{
+  if (!["ArrowLeft","ArrowRight","Home","End"].includes(event.key)) return;
+  event.preventDefault();
+  const ancien=barreProfil.querySelector('[aria-selected="true"]');
+  const cible=event.key==="Home"?"faites":event.key==="End"?"prevues":ancien.id==="profil-tab-faites"?"prevues":"faites";
+  choisirOngletProfil(cible);
+  barreProfil.querySelector('[aria-selected="true"]').focus();
+});
+dialog.querySelector("#profil-modifier-direct").addEventListener("click",() => ouvrirPanneauProfil("Modifier mon profil",document.querySelector("#social-modifier")));
