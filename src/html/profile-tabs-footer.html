@@ -1,0 +1,15 @@
+      <div class="profil-onglets" role="tablist" aria-label="Mes activités"><button type="button" id="profil-tab-faites" role="tab" aria-selected="true" aria-controls="profil-historique">Activités réalisées</button><button type="button" id="profil-tab-prevues" tabindex="-1" role="tab" aria-selected="false" aria-controls="profil-prevues">Activités à venir</button></div><div id="profil-prevues" role="tabpanel" aria-labelledby="profil-tab-prevues" hidden><ul id="profil-a-venir"></ul></div>
+    </section>
+    <section data-mode="public" hidden>
+      <h2 id="social-public-nom"></h2>
+      <p id="social-public-bio"></p><ul id="profil-public-prevues"></ul><p id="profil-public-compteurs"></p><button id="profil-suivre" type="button" class="btn" hidden>S’abonner</button><button id="profil-ami" type="button" class="btn clair" hidden>Ajouter en ami</button>
+    </section>
+    <section role="tabpanel" id="profil-historique" aria-labelledby="profil-tab-faites"><ul id="social-sorties"></ul></section>
+      
+    <p role="status"></p>
+  </div>
+</dialog>
+<dialog id="profil-panneau" aria-labelledby="profil-panneau-titre"><div class="profil-panneau-entete"><h2 id="profil-panneau-titre"></h2><button type="button" class="btn clair" id="profil-panneau-fermer" aria-label="Fermer">✕</button></div><div id="profil-panneau-contenu"></div><p id="profil-panneau-etat" role="status"></p></dialog>
+<script type="module" src="./social.js?v=decouvrir1"></script>
+</body>
+</html>

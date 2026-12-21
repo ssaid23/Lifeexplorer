@@ -1,0 +1,19 @@
+#profil-photo-rapide{position:absolute;right:0;bottom:0;border:2px solid var(--panel);border-radius:50%;width:36px;height:36px}
+#profil-verifie{color:#479cf8;font-size:.74em}
+.profil-vide{text-align:center;padding:16px;list-style:none}
+.publication-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}
+.publication-photos figure{margin:0}
+#profil-tags span:nth-child(3n+2){background:#153d37;color:#aff1d4}
+#profil-identite{color:var(--mut)}
+#compte-social .profil-nom-ligne #profil-reglages{border:none;border-radius:12px}
+#profil-panneau .profil-switch input{width:42px}
+#profil-panneau #profil-interets-choix{display:flex;flex-wrap:wrap}
+#profil-panneau fieldset{margin:0}
+#profil-a-venir .visuel{width:44px;height:44px;border-radius:10px;font-size:0}
+#profil-a-venir .visuel span{font-size:0}
+#profil-a-venir .visuel img{width:44px;height:44px}
+#compte-social .profil-statistiques-inline button:hover{color:var(--rose)}
+#compte-social [role=status]:empty{display:none}
+#compte-social [role=status]{color:var(--mut)}
+#profil-panneau textarea{min-height:110px}
+

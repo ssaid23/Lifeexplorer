@@ -1,0 +1,6 @@
+#compte-social{width:min(680px,calc(100% - 24px));max-height:85vh}
+#compte-social .profil-entete{display:flex;align-items:center;gap:16px;margin:20px 0}
+#compte-social .profil-avatar{font-size:2rem;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#eee9ff}
+#compte-social #social-sorties{display:grid;gap:12px;padding:0;list-style:none}
+#compte-social #social-sorties li{padding:12px;border:1px solid #d9d1e8;border-radius:12px}
+#compte-social input[type=checkbox]{width:auto}

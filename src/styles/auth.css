@@ -1,0 +1,13 @@
+#compte-social:has([data-mode="connexion"]:not([hidden])){width:min(450px,calc(100% - 24px))}
+.auth-intro{margin:12px 0 20px}
+.auth-intro h2{margin:0 0 6px}
+.auth-intro p{margin:0}
+.auth-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;border:1px solid #c7c2d0;border-radius:12px;background:white;color:#24212a;font-weight:700;cursor:pointer}
+.auth-separateur{display:flex;align-items:center;gap:12px;margin:16px 0;font-size:.9rem}
+.auth-separateur::before,.auth-separateur::after{content:"";height:1px;background:var(--line);flex:1}
+.auth-choix{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
+.auth-choix button{min-height:38px;border:0;border-radius:8px;background:transparent;color:inherit;cursor:pointer;font-weight:700}
+.auth-choix button[aria-pressed="true"]{background:#6d3ee2;color:white}
+#social-email-action{width:100%;min-height:44px}
+.auth-lien{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;padding:8px 0}
+

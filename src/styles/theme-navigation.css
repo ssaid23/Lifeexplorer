@@ -1,0 +1,46 @@
+/* LifeExplorer · Découvrir */
+:root{--bg:#f8f7fc;--panel:#fff;--side:#f3f1fa;--mut:#625e73;--line:#dedbea;--txt:#1b172d;--soft:#ece9f4;--rose:#c61660;
+  --titre:'Bricolage Grotesque','Segoe UI',sans-serif;--texte:Figtree,'Segoe UI',system-ui,sans-serif;
+  --pad:clamp(22px,2.4vw,48px);--hero-h:clamp(268px,21vw,370px);--action:linear-gradient(112deg,#c12166,#682e91);color-scheme:light}
+body.dark{--bg:#0d0d1b;--panel:#19172b;--side:#111023;--line:#333046;--mut:#c1bcd5;--soft:#27233a;--txt:#fcfbff;--rose:#ff3982;color-scheme:dark}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:default}
+a{color:inherit;text-underline-offset:3px}
+.ico{display:inline-block;width:1.28em;height:1.28em;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;pointer-events:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:var(--action);border-radius:13px;font-weight:700;text-decoration:none}
+.btn:hover,.fav:hover,.cloche:hover{filter:brightness(1.13)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #a48aff;outline-offset:3px}
+.app{display:grid;min-height:100vh;grid-template-columns:clamp(204px,15.2vw,260px) minmax(0,1fr)}
+.side{isolation:isolate;overflow:hidden;padding:clamp(26px,2.4vw,44px) 5.4%;gap:clamp(32px,3vw,60px);background:linear-gradient(170deg,var(--side) 50%,color-mix(in srgb,var(--side),#7641b8 14%));border-right:1px solid color-mix(in srgb,var(--line),transparent 40%)}
+.side:before,.side:after{content:"";position:absolute;inset:auto 0 0;height:38vh;pointer-events:none;z-index:-1}
+.side:before{background:radial-gradient(ellipse at 42% 65%,#8a50bc5c,transparent 64%)}
+.side:after{background:linear-gradient(transparent 35%,var(--side) 94%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 180'%3E%3Cpath fill='%238a61b5' d='M48 124V98h12V86h4V75l6-9v-6l6 15v11h3V66h3V55Q83 41 96 33l1-9 3-5 3 5 1 9q13 8 14 22v11h4v20h4V72l6-11 6 11v16h6v36zM99 23V10h2v13zM96 14h8v2h-8z'/%3E%3Cpath fill='%23201a35' d='M0 72l24 8 11 22 22-4 5 9 14-9 12 4 10-7 12 7 11-2 16 12 12-15 17 6 18-21 27 3 14-22 15 1v116H0zM87 85V68a3 3 0 0 1 6 0v17zm10 0V68a3 3 0 0 1 6 0v17zm10 0V68a3 3 0 0 1 6 0v17z'/%3E%3C/svg%3E") center 66%/100% auto no-repeat;opacity:.38}
+.side .logo{margin:0 auto 0 4%;gap:9px;font-size:clamp(22px,1.66vw,28px);font-weight:800;letter-spacing:-.034em}
+.logo svg{width:clamp(34px,2.8vw,48px);height:auto}
+.menu{gap:7px}.menu button{display:flex;align-items:center;gap:clamp(14px,1.4vw,26px);font-size:clamp(16px,1.2vw,20px);padding:16px 10%;font-weight:500;color:var(--txt);border-radius:16px;transition:background .16s}
+.menu button.on{background:linear-gradient(112deg,#fd38772b,#9b60ee26);color:var(--rose)}
+.dark .menu button.on{background:linear-gradient(112deg,#6b1c42,#33214d);color:white}
+.menu .ico{width:1.46em;height:1.46em;stroke-width:1.55}
+.col{position:relative;isolation:isolate;--hero-base:#0e0e1ce8}
+.col:before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:var(--hero-h);background:
+ linear-gradient(to bottom,transparent 47%,var(--bg) 100%),linear-gradient(90deg,var(--bg) 1%,#f8f7fcdb 32%,#f8f7fc21 82%),
+ url("assets/paris-soir.jpg") 65% 45%/cover}
+.dark .col:before{background-image:linear-gradient(to bottom,#0d0c1933,transparent 46%,var(--bg) 100%),linear-gradient(90deg,var(--bg) 0%,var(--hero-base) 20%,#0d0d1b19 72%),url("assets/paris-soir.jpg")}
+.top,main,.pied{width:100%;margin-inline:auto;max-width:1640px;padding-inline:var(--pad)}
+.top{display:flex;align-items:center;position:relative;z-index:3;gap:18px;padding-block:clamp(20px,1.6vw,32px) 0;background:none}
+.recherche{position:relative;width:min(47%,680px);display:flex;align-items:center;min-width:0;margin-right:auto}
+.recherche .ico{position:absolute;left:19px;width:23px;height:23px;z-index:1}
+.top input,.agenda-filtres label,.regler,.bascule{border:1px solid #bbb3ca;background:#ffffffd9;backdrop-filter:blur(16px);color:var(--txt);border-radius:15px}
+.dark :is(.top input,.agenda-filtres label,.regler,.bascule){background:linear-gradient(110deg,#261e37bd,#302642ae);border-color:#746387}
+.top input{width:100%;max-width:none;padding:0 18px 0 54px;height:clamp(46px,3.3vw,56px);font-size:clamp(15px,1.14vw,19px);border-radius:24px;font-weight:500}
+.dark .top input{border-color:#514265}
+input::placeholder{color:var(--mut);opacity:1}
+.cloche{display:grid;place-items:center;width:44px;height:44px;border:0;background:#ffffffce;color:var(--txt);border-radius:50%}
+.dark .cloche{color:white;background:#1412234a}
+.cloche .ico{width:26px;height:26px}
+#bouton-compte{min-height:44px;background:#ffffffdb;backdrop-filter:blur(10px);border-radius:24px;padding:8px 18px;color:var(--txt);font-size:.96rem}
+.dark #bouton-compte{background:#211c34dd;box-shadow:inset 0 0 0 1px #ffffff38}
+#bouton-compte:has(img:not([hidden])){background:none;box-shadow:none;padding:0;gap:10px;backdrop-filter:none;color:var(--txt)}
+#bouton-compte:has(img:not([hidden])) #libelle-compte{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+#bouton-compte img[hidden]~svg{display:none}
+#photo-entete{width:48px;height:48px;box-shadow:0 0 0 2px #ffffff61}

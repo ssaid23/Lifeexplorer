@@ -1,0 +1,18 @@
+name: Cohérence des sources
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/build-site.cjs --check
+      - run: node --input-type=module --check < social.js
+      - run: node -e "const fs=require('node:fs');const vm=require('node:vm');for(const m of fs.readFileSync('index.html','utf8').matchAll(/<script>([\\s\\S]*?)<\\/script>/g))new vm.Script(m[1]);"

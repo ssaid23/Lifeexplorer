@@ -1,0 +1,37 @@
+    <section data-mode="compte" hidden>
+      <header class="profil-entete profil-entete-compact">
+        <div class="profil-portrait"><span class="profil-avatar" id="social-avatar"></span><button type="button" id="profil-photo-rapide" aria-label="Changer la photo de profil"><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-camera"/></svg></button></div>
+        <div class="profil-identite-compact"><div class="profil-nom-ligne"><h2><span id="social-nom">Mon profil</span> <span id="profil-verifie" title="Identité vérifiée" aria-label="Identité vérifiée" hidden>✓</span></h2>
+          <button type="button" id="profil-reglages" aria-label="Paramètres du compte"><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-gear"/></svg></button><button type="button" class="btn clair" id="ouvrir-infos-profil" aria-label="Informations sur le compte"><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-info"/></svg></button></div>
+          <p id="profil-identite"></p><p id="profil-membre" hidden></p>
+          <div class="profil-statistiques profil-statistiques-inline">
+            <button type="button" data-profil-cible="social-sorties"><strong id="profil-sorties-total">0</strong>Sorties faites</button>
+            <button type="button" data-profil-vue="rooms"><strong>0</strong>Rooms</button>
+            <button type="button" data-profil-vue="notifications"><strong id="profil-abonnes">—</strong>Abonnés</button>
+            <button type="button" data-profil-vue="notifications"><strong id="profil-abonnements">—</strong>Abonnements</button>
+          </div>
+        </div>
+      </header>
+      <section class="profil-bio"><h3>Biographie</h3><p id="social-bio"></p></section>
+      <div id="profil-tags" class="profil-tags"></div>
+      <button type="button" class="btn clair profil-action-modifier" id="profil-modifier-direct">Modifier mon profil</button>
+      <div id="profil-edition" hidden><section id="social-modifier"><h3>Modifier mon profil</h3><button type="button" class="btn clair" id="profil-retirer-photo">Retirer ma photo</button>
+        <form id="social-profil">
+          <label>Pseudo <input name="pseudo" required maxlength="24"></label>
+          <label>Prénom <input name="prenom" maxlength="40"></label>
+          <label>Âge <input name="age" type="number" min="18" max="120"></label>
+          <label>Arrondissement <input name="quartier" maxlength="60"></label>
+          <label>Études ou métier <input name="statut" maxlength="60"></label>
+          <label>Langues parlées <input name="langues" maxlength="100"></label>
+          <label>Bio <textarea name="bio" maxlength="160" placeholder="Mon événement idéal… Ce que je recherche ici… Mon péché mignon…"></textarea></label>
+          <label>Centres d’intérêt <select name="interets" multiple hidden>
+<optgroup label="Culture"><option>Concerts</option><option>Expos</option><option>Cinéma</option><option>Théâtre</option><option>Musées</option><option>Lecture</option></optgroup>
+<optgroup label="Plein air et sport"><option>Randonnée</option><option>Course</option><option>Vélo</option><option>Escalade</option><option>Danse</option></optgroup>
+<optgroup label="Rencontres et loisirs"><option>Jeux de société</option><option>Jeux vidéo</option><option>Gastronomie</option><option>Soirées</option><option>Ateliers créatifs</option><option>Photographie</option><option>Bénévolat</option></optgroup></select><div id="profil-interets-choix" class="profil-tags"></div></label>
+          <label>Ambiance <select name="ambiance"><option value="">Au choix</option><option>Calme</option><option>Festive</option><option>Découverte</option><option>Sportive</option></select></label>
+          <label>Mode de sortie <select name="modeSortie"><option value="">Au choix</option><option>En solo</option><option>En groupe</option><option>Les deux</option></select></label>
+          <label class="profil-switch"><span>Rendre publics mon pseudo, mon avatar et ma bio</span><input type="checkbox" role="switch" name="is_public"></label>
+          <button class="btn">Enregistrer le profil</button>
+        </form>
+      <p><a id="social-lien" hidden>Copier le lien de mon profil</a></p>
+      </section>
