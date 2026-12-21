@@ -9,9 +9,9 @@
 <!--
   GUIDE DÉBUTANT : où modifier
   1. Couleurs et polices : le bloc ":root" ci-dessous.
-  2. Événements affichés : importés chaque nuit dans evenements.json ; la liste EVENEMENTS ne sert que d'exemples de secours.
+  2. Événements affichés : importés chaque nuit dans evenements.json.
   3. Catégories : la liste CATEGORIES. Taille maximale d'une room : MAX_ROOM.
-  Pour tester : double-clique sur ce fichier. Pour modifier : ouvre-le avec Visual Studio Code, enregistre, recharge la page.
+  Pour tester, servir le dossier en HTTP. Pour modifier : ouvre-le avec Visual Studio Code, enregistre, recharge la page.
 -->
 <style>
 :root{--bg:#F2F0FA;--side:#fff;--panel:#fff;--line:#E3DEF3;--txt:#1A1033;--mut:#6A6190;--ink:var(--txt);--soft:#EEE9FB;
@@ -21,7 +21,6 @@ body.dark{--bg:#0F111C;--side:#141726;--panel:#1A1E2E;--line:#262B40;--txt:#F2F0
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 var(--texte)}
 h1,h2,h3,.logo{font-family:var(--titre);line-height:1.1;margin:0}
-.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
 .col{min-width:0}
 .side{position:sticky;top:0;height:100vh;background:var(--side);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:26px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--txt);font-size:1.35rem;font-weight:600}
@@ -31,77 +30,12 @@ h1,h2,h3,.logo{font-family:var(--titre);line-height:1.1;margin:0}
 .menu button{font:inherit;font-weight:600;text-align:left;background:none;border:0;color:var(--mut);padding:11px 14px;border-radius:12px;cursor:pointer}
 .menu button:hover,.menu button.on{background:var(--soft);color:var(--txt)}
 .theme{margin-top:auto;display:flex;align-items:center;justify-content:space-between;color:var(--mut);font-weight:600}
-.sw{border:0;border-radius:99px;background:var(--violet);color:#fff;width:54px;height:28px;cursor:pointer}
-.top{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:16px;padding:14px 28px;background:var(--bg)}
-.top input{flex:1;max-width:420px;border-radius:99px;padding:11px 18px}
-.liens{display:flex;gap:6px;margin-left:auto}
-.liens button{font:inherit;font-weight:600;background:none;border:0;color:var(--mut);padding:8px 12px;border-radius:99px;cursor:pointer}
-.liens button:hover{color:var(--txt);background:var(--soft)}
-.avatar{width:42px;height:42px;border-radius:50%;border:2px solid var(--rose);background:var(--soft);font-size:1.3rem;cursor:pointer}
-main{padding:0 28px 60px;max-width:1280px}
-.entete{padding:8px 0 0}
-.entete h1{font-size:clamp(2rem,4vw,2.8rem);font-weight:800}
-.date-chip{display:inline-block;margin:0 0 8px;background:var(--rose);color:#fff;border-radius:99px;padding:3px 14px;font-weight:700;font-size:.9rem;text-transform:capitalize}
-.bloc-t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:32px 0 14px}
-.st{font-size:1.25rem;font-weight:800}
-.sous{color:var(--mut);font-size:.9rem}
-.rail{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity}
-.rc{position:relative;flex:0 0 190px;height:250px;border-radius:16px;overflow:hidden;cursor:pointer;scroll-snap-align:start;background:var(--panel)}
-.rc .info,.carte .corps{color:#fff}
-.rc .info{position:absolute;inset:auto 0 0 0;padding:40px 12px 12px;background:linear-gradient(transparent,rgba(8,10,24,.92))}
-.rc h3{font-size:1rem}
-.rc small{display:block;opacity:.8;font-size:.8rem}
-.dbadge{position:absolute;right:10px;top:10px;z-index:2;background:rgba(15,17,28,.78);color:#fff;border-radius:99px;padding:3px 10px;font-size:.78rem;font-weight:800}
-.dbadge.auj{background:var(--rose)}
-.rc .add{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);opacity:0;z-index:2;padding:7px 16px}
-.rc:hover .add,.rc:focus-within .add{opacity:1}
-.pouls{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 14px;overflow-x:auto}
-.pouls svg{min-width:680px;width:100%;display:block}
-.pouls text{fill:var(--mut);font:600 12px var(--texte)}
-.pin{cursor:pointer}.pin circle{stroke:var(--panel);stroke-width:3}
-.duo{display:grid;grid-template-columns:2fr 1fr;gap:24px}
-.top2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
-.top2 .carte{aspect-ratio:16/10}
-.jour{display:flex;align-items:baseline;gap:10px;margin:30px 0 14px;font-size:1.15rem;text-transform:capitalize}
-.jour b{font-size:2.6rem;font-weight:800;color:var(--rose);line-height:.9}
-.jour small{font:600 1rem var(--texte);color:var(--mut)}
-.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
-.carte{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;cursor:pointer;background:var(--panel);transition:transform .15s}
-.carte:hover{transform:translateY(-3px)}
-.aff{display:flex;flex-direction:column;justify-content:space-between;padding:16px;position:relative;overflow:hidden}
-.aff span{font-size:3rem;position:relative}
-.aff b{font:800 1.6rem/1.05 var(--titre);position:relative}
-.cut::before{content:"";position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.22);right:-18%;top:-12%}
-.carte .aff,.rc .aff{position:absolute;inset:0}
-.carte .aff b,.rc .aff b{display:none}
-.carte .aff span,.rc .aff span{font-size:3.4rem}
-dialog .aff{aspect-ratio:16/9}
-.carte .corps{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;background:linear-gradient(transparent 40%,rgba(8,10,24,.92))}
-.corps h3{font-size:1.05rem;margin-top:4px}
-.carte .meta{color:rgba(255,255,255,.8);margin:2px 0}
-.carte .fav{position:absolute;right:8px;top:8px;color:#fff;background:rgba(15,17,28,.55);border-radius:50%;width:36px;height:36px;padding:0}
-.stk{position:absolute;left:10px;top:10px;z-index:1;background:var(--citron);color:#1A1033;border-radius:99px;padding:2px 12px;font-weight:800;font-size:.85rem}
-.badge-cat{align-self:flex-start;border-radius:99px;padding:2px 9px;font-size:.78rem;font-weight:800;background:rgba(255,255,255,.2);color:#fff}
-.bas{display:flex;justify-content:space-between;align-items:center;margin:6px 0 0;font-weight:700}
-.bas span{background:rgba(255,255,255,.2);border-radius:99px;padding:0 10px;font-size:.82rem}
 .meta{color:var(--mut);margin:4px 0;font-size:.95rem}
 .tete{padding:20px 0 10px}.tete h2{font-size:2rem;font-weight:800}
 input,select,textarea{font:inherit;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--txt);width:100%}
-.filtres,.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
-.toolbar>*{max-width:210px}.toolbar select,.toolbar input{width:auto}
-.filtres label,.toolbar label{display:flex;gap:6px;align-items:center;font-weight:600;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:5px 14px;cursor:pointer}
-.filtres input[type=checkbox]{width:auto;accent-color:var(--rose)}
-#cats,#rapides,.jours{display:flex;gap:8px;flex-wrap:wrap}
-#rapides{margin:8px 0}
-.jours{align-items:center;padding:2px 2px 10px}
-#jours{max-width:100%;cursor:pointer}
-.puce{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--txt);border-radius:99px;padding:6px 14px;cursor:pointer;white-space:nowrap}
-.puce.on{background:var(--c,var(--violet));color:var(--fg,#fff);border-color:transparent}
-.pt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .btn{font:inherit;font-weight:700;background:linear-gradient(135deg,var(--rose),var(--violet));color:#fff;border:0;border-radius:99px;padding:10px 20px;cursor:pointer}
 .btn.clair{background:var(--soft);color:var(--txt)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-.fav{background:none;border:0;font-size:1.3rem;cursor:pointer;color:var(--rose)}
 dialog{border:1px solid var(--line);border-radius:22px;padding:0;width:min(660px,94vw);max-height:90vh;overflow:auto;background:var(--panel);color:var(--txt)}
 dialog::backdrop{background:rgba(8,10,24,.7)}
 .x{position:absolute;right:12px;top:12px;border:0;background:var(--panel);color:var(--txt);border-radius:50%;width:38px;height:38px;cursor:pointer;z-index:2}
@@ -129,9 +63,6 @@ label{display:grid;gap:4px;font-weight:600}
 .squelette{aspect-ratio:3/4;border-radius:16px;background:linear-gradient(90deg,var(--soft),var(--panel),var(--soft));background-size:200% 100%;animation:shimmer 1.2s infinite}
 @keyframes shimmer{to{background-position:-200% 0}}
 :focus-visible{outline:3px solid var(--violet);outline-offset:2px}
-@media(max-width:1000px){.duo{grid-template-columns:1fr}}
-@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;align-items:center;gap:12px;padding:10px 14px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.menu{flex-direction:row}.menu button{white-space:nowrap}.theme{margin:0 0 0 auto}.theme span,.liens{display:none}main{padding:0 16px 50px}.top{padding:10px 16px}}
-@media(max-width:600px){.toolbar>*{max-width:none;flex:1 1 44%}#carteMap{height:330px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 #compte-social{width:min(680px,calc(100% - 24px));max-height:85vh}
 #compte-social .profil-entete{display:flex;align-items:center;gap:16px;margin:20px 0}
@@ -139,20 +70,6 @@ label{display:grid;gap:4px;font-weight:600}
 #compte-social #social-sorties{display:grid;gap:12px;padding:0;list-style:none}
 #compte-social #social-sorties li{padding:12px;border:1px solid #d9d1e8;border-radius:12px}
 #compte-social input[type=checkbox]{width:auto}
-.catalogue-etat{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;margin:12px 0}
-.catalogue-etat p{margin:0;font-weight:700}
-#prixMax{width:5rem;min-width:0}
-:where(button,a,input,select,summary):focus-visible{outline:3px solid #7b5cff;outline-offset:3px}
-@media(max-width:600px){
-  .toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .toolbar>*{width:100%;min-width:0;min-height:44px;margin:0}
-  #jours{min-height:44px}
-}
-.agenda-filtres>label{min-width:0}
-.agenda-filtres select{min-width:0;max-width:100%}
-.agenda-options{margin:8px 0}
-.agenda-options summary{cursor:pointer;font-weight:700;padding:8px 0}
-#favoris h1{margin:18px 0}
 .repere-vignette{position:relative;display:grid;place-items:center;width:46px;height:42px;border:2px solid white;border-radius:9px;background:#6d3ee2;color:white;box-shadow:0 2px 8px #21143780;font-size:1.2rem}
 .repere-vignette::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:8px solid transparent;border-top:11px solid white}
 .repere-vignette img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:7px}
@@ -183,9 +100,6 @@ label{display:grid;gap:4px;font-weight:600}
 #social-email-action{width:100%;min-height:44px}
 .auth-lien{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;padding:8px 0}
 
-#compte-social:has([data-mode="compte"]:not([hidden])){width:min(850px,calc(100% - 20px));color:#f6f3fa;background:#1a1820;border:1px solid #494253}
-#compte-social:has([data-mode="compte"]:not([hidden])) :is(input,textarea,select){color:#f6f3fa;background:#292531;border-color:#5d5369}
-.profil-couverture{height:clamp(90px,19vw,175px);border-radius:14px;background:linear-gradient(125deg,#082447,#35215d);background-size:cover;background-position:center}
 #compte-social .profil-entete{margin-top:-13px;align-items:center}
 #compte-social .profil-avatar{overflow:hidden;flex:none;border:3px solid #1a1820;background:#33235a}
 .profil-avatar{position:relative}
@@ -193,29 +107,11 @@ label{display:grid;gap:4px;font-weight:600}
 #profil-reglages{margin-left:auto;border:1px solid #645a72;border-radius:8px;background:transparent;color:inherit;min-width:42px;min-height:42px;cursor:pointer}
 .profil-tags{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .profil-tags span{background:#3d285c;color:#efe4ff;border-radius:20px;padding:5px 11px}
-.profil-statistiques{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
-.profil-statistiques div{background:#2b2633;padding:10px;border-radius:10px;text-align:center}
 .profil-statistiques strong{display:block;font-size:1.35rem}
 .profil-rubrique{margin-top:18px;border-top:1px solid #484050}
 #social-profil,#profil-compte{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
 @media(max-width:560px){.profil-statistiques{grid-template-columns:repeat(2,minmax(0,1fr))}#social-profil,#profil-compte{grid-template-columns:minmax(0,1fr)}}
-#profil-souvenirs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
-#profil-souvenirs figure{margin:0;padding:8px;background:#2b2633;border-radius:10px;overflow-wrap:anywhere}
-#profil-souvenirs img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
-#profil-souvenirs figcaption{margin:8px 0}
-
-body.page-profil{background:#151419}
-body.page-profil .app{display:none}
-#compte-social.page-compte{position:static;max-height:none;width:min(1060px,calc(100% - 24px));margin:20px auto;border-radius:20px;overflow:visible}
 #compte-social.page-compte .pad{padding:clamp(14px,3vw,30px)}
-#compte-social.page-compte .profil-couverture{height:clamp(125px,24vw,230px);background-color:#092340;display:flex;justify-content:flex-end;align-items:flex-start;padding:14px}
-#compte-social.page-compte .profil-avatar{width:clamp(64px,12vw,110px);height:clamp(64px,12vw,110px);margin-top:-22px}
-#compte-social.page-compte .profil-entete{flex-wrap:wrap}
-#compte-social.page-compte .profil-statistiques{grid-template-columns:repeat(3,minmax(0,1fr))}
-.profil-photo-action{cursor:pointer}
-.profil-photo-action input{width:1px;height:1px;position:absolute;opacity:0}
-.profil-photo-action:focus-within{outline:2px solid currentColor}
-#compte-social.page-compte .profil-statistiques{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}
 #profil-edition{padding:16px;margin:12px 0;border-radius:12px;border:1px solid #494253}
 #amis ul{display:grid;gap:10px;list-style:none;padding:0}
 #amis li{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
@@ -224,30 +120,19 @@ body.page-profil .app{display:none}
 #photo-entete{width:32px;height:32px;border-radius:50%;object-fit:cover}
 #notifications li{margin:10px 0}
 #notifications li button{margin-inline-start:8px}
-
-#compte-social.page-compte .profil-couverture{background-image:repeating-linear-gradient(125deg,#ffffff0a 0 1px,transparent 1px 25px),linear-gradient(135deg,#13152b,#332047)}
 .profil-portrait{position:relative;border-radius:50%;padding:3px;background:linear-gradient(135deg,#ff79b5,#8561f5);box-shadow:0 0 22px #c65bfa55;margin-top:-32px}
 #compte-social.page-compte .profil-avatar{width:clamp(120px,16vw,152px);height:clamp(120px,16vw,152px);margin:0}
 #profil-photo-rapide{position:absolute;right:2px;bottom:2px;border-radius:50%;border:2px solid #1a1820;width:40px;height:40px;background:#eee5ff;cursor:pointer}
 #profil-verifie{color:#82bcff;font-size:.72em}
-.profil-presence{color:#aaa4b2;font-size:.86rem}
+
 .profil-bio{margin:20px 0 8px}
-.profil-bio h3{margin:0 0 6px}
-.profil-tags span:nth-child(3n+2){background:#153d37;color:#aff1d4}
 .profil-tags span:nth-child(3n){background:#54293d;color:#ffd0e8}
 .profil-statistiques button{border:1px solid #4c4058;border-radius:12px;background:#2b2633;color:inherit;padding:12px;cursor:pointer}
 .profil-statistiques button:hover{border-color:#ea89ce;background:#3b2a48}
-.profil-depot{display:grid;gap:6px;place-items:center;padding:20px;border:1px dashed #9981b4;border-radius:12px;cursor:pointer}
-.profil-depot.is-over{background:#432f55}
-#profil-souvenir textarea{min-height:105px}
-#souvenir-compteur{display:block;text-align:right}
-.profil-vide{text-align:center;padding:18px;list-style:none}
+
 .profil-vide svg{width:50px;height:50px;color:#cdb3ff}
 #compte-social.page-compte{position:fixed;max-height:min(88vh,900px);overflow:auto;margin:auto;width:min(760px,calc(100% - 24px))}
-#compte-social.page-compte .profil-portrait{margin-top:0}
 .profil-info{font-size:.85rem}
-.publication-profil{border:1px solid var(--line);padding:14px;border-radius:14px;margin:12px 0}
-.publication-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px}
 .publication-photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
 
 #compte-social.page-compte,#profil-panneau{color:var(--txt);background:var(--panel);border:1px solid var(--line);box-shadow:0 24px 80px #100c2960;border-radius:22px}
@@ -265,8 +150,6 @@ body.page-profil .app{display:none}
 .profil-sortie-prevue{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .profil-sortie-prevue time{color:var(--mut);font-size:.85rem}
 #profil-a-venir,#profil-public-prevues{list-style:none;padding:0}
-#post-miniatures{margin:10px 0}
-
 #social-fermer{display:block;margin-inline-start:auto}
 #compte-social.page-compte .profil-avatar{width:clamp(108px,16vw,136px);height:clamp(108px,16vw,136px)}
 #profil-panneau .profil-switch{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -278,53 +161,373 @@ body.page-profil .app{display:none}
 #profil-interets-choix button{padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--txt);cursor:pointer}
 #profil-interets-choix button[aria-pressed=true]{background:var(--soft);border-color:#9070e8}
 #profil-interets-choix h4{width:100%;margin:6px 0 0}
+#compte-social.page-compte .profil-entete-compact{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:22px;margin:12px 0 24px}
+#compte-social.page-compte .profil-entete-compact .profil-avatar{width:108px;height:108px}
+#compte-social.page-compte .profil-entete-compact .profil-portrait{width:max-content;margin:0}
+.profil-nom-ligne{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.profil-nom-ligne h2{flex:1;min-width:100px;margin:0;font-size:clamp(1.3rem,3vw,1.8rem)}
+#compte-social .profil-nom-ligne #profil-reglages{margin:0}
+#compte-social.page-compte .profil-statistiques-inline{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0 0}
+#compte-social.page-compte .profil-statistiques-inline button{display:inline-flex;gap:4px;align-items:baseline;background:none;border:0;padding:4px 0;font-size:.88rem}
+#compte-social.page-compte .profil-statistiques-inline strong{font-size:1.04rem}
+.profil-action-modifier{width:100%;margin:12px 0 18px}
+.profil-onglets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--line);margin:14px 0}
+.profil-onglets button{padding:12px 5px;background:none;border:0;border-bottom:3px solid transparent;color:var(--mut);font-weight:700;cursor:pointer}
+.profil-onglets button[aria-selected=true]{border-bottom-color:#9c65e5;color:var(--txt)}
+#profil-historique[hidden],#profil-prevues[hidden]{display:none}
+@media(max-width:480px){#compte-social.page-compte .profil-entete-compact{grid-template-columns:82px minmax(0,1fr);gap:12px}#compte-social.page-compte .profil-entete-compact .profil-avatar{width:78px;height:78px}#compte-social.page-compte .profil-statistiques-inline{gap:4px 12px}}
+/* LifeExplorer · Découvrir */
+:root{--bg:#f8f7fc;--panel:#fff;--side:#f3f1fa;--mut:#625e73;--line:#dedbea;--txt:#1b172d;--soft:#ece9f4;--rose:#c61660;
+  --titre:'Bricolage Grotesque','Segoe UI',sans-serif;--texte:Figtree,'Segoe UI',system-ui,sans-serif;
+  --pad:clamp(22px,2.4vw,48px);--hero-h:clamp(268px,21vw,370px);--action:linear-gradient(112deg,#c12166,#682e91);color-scheme:light}
+body.dark{--bg:#0d0d1b;--panel:#19172b;--side:#111023;--line:#333046;--mut:#c1bcd5;--soft:#27233a;--txt:#fcfbff;--rose:#ff3982;color-scheme:dark}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:default}
+a{color:inherit;text-underline-offset:3px}
+.ico{display:inline-block;width:1.28em;height:1.28em;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;pointer-events:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:var(--action);border-radius:13px;font-weight:700;text-decoration:none}
+.btn:hover,.fav:hover,.cloche:hover{filter:brightness(1.13)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #a48aff;outline-offset:3px}
+.app{display:grid;min-height:100vh;grid-template-columns:clamp(204px,15.2vw,260px) minmax(0,1fr)}
+.side{isolation:isolate;overflow:hidden;padding:clamp(26px,2.4vw,44px) 5.4%;gap:clamp(32px,3vw,60px);background:linear-gradient(170deg,var(--side) 50%,color-mix(in srgb,var(--side),#7641b8 14%));border-right:1px solid color-mix(in srgb,var(--line),transparent 40%)}
+.side:before,.side:after{content:"";position:absolute;inset:auto 0 0;height:38vh;pointer-events:none;z-index:-1}
+.side:before{background:radial-gradient(ellipse at 42% 65%,#8a50bc5c,transparent 64%)}
+.side:after{background:linear-gradient(transparent 35%,var(--side) 94%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 180'%3E%3Cpath fill='%238a61b5' d='M48 124V98h12V86h4V75l6-9v-6l6 15v11h3V66h3V55Q83 41 96 33l1-9 3-5 3 5 1 9q13 8 14 22v11h4v20h4V72l6-11 6 11v16h6v36zM99 23V10h2v13zM96 14h8v2h-8z'/%3E%3Cpath fill='%23201a35' d='M0 72l24 8 11 22 22-4 5 9 14-9 12 4 10-7 12 7 11-2 16 12 12-15 17 6 18-21 27 3 14-22 15 1v116H0zM87 85V68a3 3 0 0 1 6 0v17zm10 0V68a3 3 0 0 1 6 0v17zm10 0V68a3 3 0 0 1 6 0v17z'/%3E%3C/svg%3E") center 66%/100% auto no-repeat;opacity:.38}
+.side .logo{margin:0 auto 0 4%;gap:9px;font-size:clamp(22px,1.66vw,28px);font-weight:800;letter-spacing:-.034em}
+.logo svg{width:clamp(34px,2.8vw,48px);height:auto}
+.menu{gap:7px}.menu button{display:flex;align-items:center;gap:clamp(14px,1.4vw,26px);font-size:clamp(16px,1.2vw,20px);padding:16px 10%;font-weight:500;color:var(--txt);border-radius:16px;transition:background .16s}
+.menu button.on{background:linear-gradient(112deg,#fd38772b,#9b60ee26);color:var(--rose)}
+.dark .menu button.on{background:linear-gradient(112deg,#6b1c42,#33214d);color:white}
+.menu .ico{width:1.46em;height:1.46em;stroke-width:1.55}
+.col{position:relative;isolation:isolate;--hero-base:#0e0e1ce8}
+.col:before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:var(--hero-h);background:
+ linear-gradient(to bottom,transparent 47%,var(--bg) 100%),linear-gradient(90deg,var(--bg) 1%,#f8f7fcdb 32%,#f8f7fc21 82%),
+ url("assets/paris-soir.jpg") 65% 45%/cover}
+.dark .col:before{background-image:linear-gradient(to bottom,#0d0c1933,transparent 46%,var(--bg) 100%),linear-gradient(90deg,var(--bg) 0%,var(--hero-base) 20%,#0d0d1b19 72%),url("assets/paris-soir.jpg")}
+.top,main,.pied{width:100%;margin-inline:auto;max-width:1640px;padding-inline:var(--pad)}
+.top{display:flex;align-items:center;position:relative;z-index:3;gap:18px;padding-block:clamp(20px,1.6vw,32px) 0;background:none}
+.recherche{position:relative;width:min(47%,680px);display:flex;align-items:center;min-width:0;margin-right:auto}
+.recherche .ico{position:absolute;left:19px;width:23px;height:23px;z-index:1}
+.top input,.agenda-filtres label,.regler,.bascule{border:1px solid #bbb3ca;background:#ffffffd9;backdrop-filter:blur(16px);color:var(--txt);border-radius:15px}
+.dark :is(.top input,.agenda-filtres label,.regler,.bascule){background:linear-gradient(110deg,#261e37bd,#302642ae);border-color:#746387}
+.top input{width:100%;max-width:none;padding:0 18px 0 54px;height:clamp(46px,3.3vw,56px);font-size:clamp(15px,1.14vw,19px);border-radius:24px;font-weight:500}
+.dark .top input{border-color:#514265}
+input::placeholder{color:var(--mut);opacity:1}
+.cloche{display:grid;place-items:center;width:44px;height:44px;border:0;background:#ffffffce;color:var(--txt);border-radius:50%}
+.dark .cloche{color:white;background:#1412234a}
+.cloche .ico{width:26px;height:26px}
+#bouton-compte{min-height:44px;background:#ffffffdb;backdrop-filter:blur(10px);border-radius:24px;padding:8px 18px;color:var(--txt);font-size:.96rem}
+.dark #bouton-compte{background:#211c34dd;box-shadow:inset 0 0 0 1px #ffffff38}
+#bouton-compte:has(img:not([hidden])){background:none;box-shadow:none;padding:0;gap:10px;backdrop-filter:none;color:var(--txt)}
+#bouton-compte:has(img:not([hidden])) #libelle-compte{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+#bouton-compte img[hidden]~svg{display:none}
+#photo-entete{width:48px;height:48px;box-shadow:0 0 0 2px #ffffff61}
+.entete{padding:clamp(30px,3vw,60px) 0 clamp(32px,3vw,60px)}
+.entete h1{font-size:clamp(48px,4.7vw,84px);font-weight:800;letter-spacing:-.033em;word-spacing:.04em;line-height:1.07}
+.entete h1 span{color:var(--rose)}
+.agenda-filtres{display:flex;gap:clamp(8px,1vw,18px);align-items:center;scroll-margin-top:14px}
+.agenda-filtres label,.regler,.bascule{height:clamp(44px,3vw,52px);position:relative;display:flex;align-items:center;min-width:0}
+.agenda-filtres label{width:clamp(185px,15.3vw,265px);font-weight:500}
+.agenda-filtres label:focus-within{outline:3px solid #a48aff;outline-offset:2px}
+.agenda-filtres select{background:transparent;appearance:none;border:0;outline:0;cursor:pointer;height:100%;padding:0 34px 0 46px;font-size:clamp(14px,1.07vw,18px);text-overflow:ellipsis}
+.agenda-filtres option{background:var(--panel);color:var(--txt)}
+.agenda-filtres label svg{position:absolute;left:16px}.agenda-filtres label svg:last-child{left:auto;right:13px;width:16px}
+.regler{flex:none;aspect-ratio:1;justify-content:center}.regler.actif,.regler[aria-expanded=true]{color:white;background:var(--action)}
+.bascule{margin-left:auto;flex:none;padding:0;gap:0}
+.bascule button{display:flex;align-items:center;justify-content:center;gap:9px;padding:0 clamp(14px,1.85vw,32px);border:0;border-radius:14px;background:none;color:inherit;height:100%;font-size:clamp(15px,1.07vw,18px);font-weight:600}
+.bascule [aria-pressed=true]{color:white;background:var(--action);box-shadow:0 0 0 1px #c34f91}
+#options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;font-size:14px;border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--panel);margin-top:16px}
+#options input,#options select{width:100%;background:var(--bg)}
+.rythme{display:grid;grid-template-columns:21% minmax(0,1fr);align-items:center;margin-top:clamp(18px,2vw,36px);padding:clamp(10px,1.2vw,24px) 0;border-block:1px solid var(--line);gap:10px}
+.rythme h2{font-size:clamp(19px,1.53vw,26px);letter-spacing:-.024em}
+#mesure{font-size:clamp(14px,1.1vw,18px);color:var(--mut);margin:4px 0 0;font-variant-numeric:tabular-nums}
+#pouls{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));height:91px}
+#pouls svg{width:100%;height:68px;position:absolute;inset:0;pointer-events:none;color:var(--rose)}
+#pouls button{background:transparent;position:relative;border:none;color:var(--mut);padding:0;display:grid;justify-items:center;align-items:end;font-size:clamp(13px,1vw,17px)}
+#pouls button+button:after{content:"";position:absolute;width:1px;background:linear-gradient(transparent,var(--line),transparent);height:68px;left:0;top:3px;z-index:-1}
+#pouls button span{text-transform:capitalize;white-space:nowrap}#pouls button:is(:hover,[aria-pressed=true]) span{color:var(--rose)}
+#pouls i{width:11px;height:11px;border:2px solid #fff;background:var(--rose);border-radius:50%;position:absolute;top:var(--niveau);left:50%;transform:translate(-50%,-50%) scale(0);transition:transform .16s}
+#pouls :is(.pic,button:hover,button:focus-visible,[aria-pressed=true]) i{transform:translate(-50%,-50%) scale(1);box-shadow:0 0 0 4px #ff41842e}
+.catalogue-etat{display:flex;align-items:baseline;justify-content:flex-start;gap:14px;margin:clamp(18px,1.55vw,28px) 0}
+.catalogue-etat h2{font-size:clamp(26px,2.2vw,39px);letter-spacing:-.035em}
+#resultats{font-size:.9rem;color:var(--mut)}
+#effacer-filtres{border:0;background:transparent;color:var(--rose);font-weight:700;margin-left:auto}
+.grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.1vw,20px)}
+.carte{position:relative;border:1px solid var(--line);background:var(--panel);border-radius:16px;overflow:hidden;transition:border-color .18s,transform .18s;box-shadow:0 6px 16px #2b195508}
+.carte:hover,.carte:focus-within{transform:translateY(-3px);border-color:#986ca9}
+.ouvrir-fiche{display:flex;flex-direction:column;width:100%;height:100%;text-align:left;background:none;border:0;color:inherit;padding:0}
+.ouvrir-fiche:focus-visible{outline-offset:-3px;border-radius:inherit}
+.visuel{position:relative;width:100%;aspect-ratio:1.46;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 78% 15%,#ffffff3b 0 24%,transparent 24.5%),linear-gradient(128deg,#160d33,var(--teinte));color:white;font:800 1.15rem var(--titre)}
+.visuel img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;transition:transform .4s}
+.ouvrir-fiche:hover img{transform:scale(1.035)}
+.corps{width:100%;padding:14px clamp(13px,1.04vw,20px) 13px;flex:1;display:flex;flex-direction:column}
+.corps h3{line-height:1.22;font-size:clamp(17px,1.34vw,23px);font-weight:800;letter-spacing:-.014em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;margin:0 0 9px;overflow-wrap:anywhere}
+.corps p{display:flex;align-items:center;gap:9px;line-height:1.55;font-size:clamp(14px,1vw,17px);color:var(--mut);margin:2px 0}
+.corps p span,.corps time{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.corps time:first-letter,.ligne-info span:first-letter{text-transform:uppercase}
+.corps p .ico{width:1.17em;height:1.17em;color:var(--txt)}
+.prix{color:var(--rose);font-family:var(--titre);font-size:clamp(19px,1.42vw,25px);margin-top:auto;padding-top:10px;font-weight:800;line-height:1.24}
+.prix.inconnu{font:700 .93rem var(--texte);color:var(--mut)}
+.fav{display:grid;place-items:center;height:44px;width:44px;border:0;border-radius:50%;background:#080819a1;backdrop-filter:blur(7px);color:white;padding:0}
+.fav .ico{width:23px;height:23px}.fav[aria-pressed=true] .ico{fill:#ff3982;stroke:#ff3982}
+.carte .fav{position:absolute;top:10px;right:10px}
+#voir-plus{display:flex;margin:24px auto}
+#etat-chargement,.aucun,.vide{color:var(--mut)}
+.aucun,.vide{grid-column:1/-1;text-align:center;padding:46px 16px;border:1px dashed var(--line);border-radius:18px;background:var(--panel)}
+
+dialog::backdrop{background:#060618a8;backdrop-filter:blur(5px)}
+body:has(dialog[open]){overflow:hidden}
+dialog{overscroll-behavior:contain}
+dialog[open]{animation:profil-entree .18s ease-out}
+#fen .visuel{aspect-ratio:2.3}#fen .visuel img{object-position:center 36%}
+#fen .x{width:44px;height:44px;color:#fff;background:#151425bf;backdrop-filter:blur(8px)}
+.fiche{padding:clamp(18px,2.1vw,32px);overflow-wrap:anywhere}
+.fiche-haut,.ligne-info{display:flex;align-items:center;gap:12px}
+.fiche-haut{justify-content:space-between;margin-bottom:12px;color:var(--rose);font-weight:800}
+.fiche-haut span{border-radius:8px;background:var(--soft);color:var(--txt);padding:4px 10px;font-size:.88rem}
+.fiche h2{letter-spacing:-.03em;font-size:clamp(24px,2.2vw,34px);margin:0 0 18px}
+.ligne-info{margin:9px 0}.ligne-info>svg{color:var(--rose);align-self:flex-start;margin-top:3px}
+.fiche a{color:var(--rose);display:inline-flex;align-items:center;gap:4px;font-weight:700}
+.fiche a svg{width:16px}.ligne-info a{margin-left:4px}
+.fiche .description{line-height:1.65;color:var(--mut)}
+.actions-fiche{margin:20px 0 16px;flex-wrap:wrap}
+.actions-fiche>.btn:first-child{flex:1}
+.actions-fiche>.fav,.actions-fiche>.btn.clair{border-radius:12px;min-width:46px;width:46px;height:auto;min-height:46px;padding:0;background:var(--soft);color:var(--txt)}
+.source{margin-top:24px;font-size:.84rem}
+#retour-fiche:not(:empty){position:sticky;bottom:0;padding:10px 14px;display:block;text-align:center;background:var(--txt);color:var(--bg);border-radius:10px}
+#compte-social .pad{position:relative;padding-top:68px}
+#compte-social.page-compte .pad{padding-top:64px}
+#social-fermer{position:absolute;top:14px;right:18px;min-height:38px;font-size:.9rem}
+#compte-social.page-compte .profil-entete-compact{grid-template-columns:134px minmax(0,1fr);margin:0;gap:24px}
+#compte-social.page-compte .profil-entete-compact .profil-avatar{width:128px;height:128px;border-color:var(--panel)}
+#profil-photo-rapide{display:grid;place-items:center;color:var(--txt);background:var(--soft);border-color:var(--panel)}
+.profil-nom-ligne #profil-reglages,.profil-nom-ligne #ouvrir-infos-profil{border:0;background:none;color:var(--mut);padding:8px;min-width:42px}
+#profil-identite,.profil-bio p{margin:5px 0;overflow-wrap:anywhere}
+.profil-bio p{white-space:pre-line}.profil-bio h3{font-size:1.06rem}
+.profil-bio:has(p:empty),#profil-tags:empty{display:none}
+.profil-onglets button{font:700 1rem var(--texte);min-height:48px}
+.profil-onglets button[aria-selected=true]{border-color:var(--rose)}
+#compte-social #social-sorties li,#profil-a-venir li{border-color:var(--line);overflow-wrap:anywhere}
+#social-sorties li>button,#profil-a-venir button{margin:8px 6px 0 0;padding:8px 13px;border-radius:12px;border:0;background:var(--soft);color:var(--txt);font-weight:700}
+#social-sorties li>label{display:flex;align-items:center;margin-top:10px;color:var(--mut)}
+#social-sorties blockquote{margin:10px 0;padding-left:12px;border-left:3px solid var(--rose)}
+#profil-a-venir li>button:nth-of-type(2){grid-column:2/-1;justify-self:start}
+#profil-panneau fieldset{border:1px solid var(--line);border-radius:12px;min-width:0}
+#profil-panneau button{max-width:100%}
+#profil-parametres>button{margin:16px 6px 0 0}
+#profil-panneau :is(input,textarea,select){min-width:0}
+#profil-panneau h3{display:none}
+#profil-panneau [role=status]:empty{display:none}
+#profil-interets-choix{display:flex;flex-wrap:wrap;gap:6px}
+#contenu>section:not(#evenements){padding-top:clamp(36px,4vw,82px);max-width:1100px}
+#contenu>section:not(#evenements) h1,.tete h2{font-size:clamp(32px,3vw,54px);letter-spacing:-.04em;margin:0 0 32px}
+#notifications ul{list-style:none;padding:0}
+#notifications li,#mesRooms .vide{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--panel)}
+#recherche-membre{display:flex;align-items:end;gap:10px}#recherche-membre label{flex:1;min-width:0}
+#notifications h2,#amis h2{margin-top:20px}
+.pied{font-size:.84rem}
+@media(min-width:1800px){.col:before{background-position:center,center,70% 41%}}
+@media(max-width:1240px){
+  .grille{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .agenda-filtres label{flex:1;min-width:0}
+  .agenda-filtres label svg{left:10px;width:18px}
+  .agenda-filtres label svg:last-child{right:7px}
+  .agenda-filtres select{padding-inline:34px 25px}
+  .bascule button{gap:6px;padding:0 14px}
+}
+@media(max-width:1020px){
+  .app{display:block}
+  .side{position:fixed;inset:auto 0 0;z-index:10;display:block;height:auto;border:0;border-top:1px solid var(--line);padding:6px 8px calc(5px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--side) 94%,transparent);backdrop-filter:blur(15px)}
+  .side:before,.side:after,.side .logo{display:none}
+  .menu{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+  .menu button{flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:6px 0;font:600 12px var(--texte);border-radius:12px}
+  .menu .ico{width:22px;height:22px}
+  .pied{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(86px + env(safe-area-inset-bottom))}
+  .top{padding-inline:var(--pad)}
+  .top .logo{display:flex;margin:0;font-size:20px;gap:6px}
+  .recherche{width:min(42%,520px)}
+  .rythme{grid-template-columns:185px 1fr}
+  .entete h1{font-size:clamp(40px,6.1vw,58px)}
+}
+@media(min-width:1021px){.top .logo{display:none}}
+@media(max-width:780px){
+  :root{--pad:16px;--hero-h:260px}
+  .top{gap:8px;flex-wrap:wrap;padding-top:14px}
+  .top .logo{margin-right:auto}.top .logo svg{width:30px}
+  .recherche{order:3;flex:0 0 100%;width:100%;margin-top:6px}
+  .recherche .ico{left:14px;width:20px}.top input{padding-left:45px;font-size:16px}
+  #photo-entete{width:38px;height:38px}
+  #bouton-compte{padding:6px 12px;font-size:14px}
+  .entete{padding:24px 0}.entete h1{font-size:clamp(29px,8.2vw,46px)}
+  .agenda-filtres{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px}
+  .agenda-filtres label{width:100%}
+  .agenda-filtres label:nth-child(2){grid-column:2/4}
+  .agenda-filtres .regler{grid-column:3;grid-row:2}
+  .bascule{justify-self:stretch;margin:0;grid-column:2;grid-row:2;display:grid;grid-template-columns:1fr 1fr}
+  .bascule button{padding:0;font-size:14px}
+  .bascule button .ico{width:17px}
+  #options{grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+  #options label:first-child{grid-column:1/-1}
+  .rythme{display:block;padding:14px 0 10px;margin-top:16px}
+  .rythme>div:first-child{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  #mesure{font-size:13px;margin:0}
+  #pouls button{font-size:clamp(10px,2.85vw,14px)}
+  .grille{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .catalogue-etat{margin:16px 0;gap:4px 12px;flex-wrap:wrap;min-height:0}
+  .catalogue-etat h2{font-size:23px}
+  #resultats,#effacer-filtres{font-size:13px}
+  .carte .fav{width:38px;height:38px;top:6px;right:6px}.fav .ico{width:20px;height:20px}
+  .corps{padding:11px}.corps h3{font-size:16px}
+  .corps p{font-size:13px;gap:5px}.prix{font-size:17px}.prix.inconnu{font-size:13px}
+  .visuel{aspect-ratio:1.23}
+  #fen .visuel{aspect-ratio:1.75}
+  #carteMap{height:52svh}
+  #compte-social.page-compte .profil-entete-compact{grid-template-columns:86px minmax(0,1fr);gap:14px}
+  #compte-social.page-compte .profil-entete-compact .profil-avatar{width:80px;height:80px}
+  #profil-photo-rapide{width:34px;height:34px;right:-3px;bottom:-3px}
+  #compte-social.page-compte .profil-statistiques-inline{gap:3px 12px}
+  #compte-social.page-compte .profil-statistiques-inline button{font-size:.8rem}
+  .profil-nom-ligne{gap:0;overflow-wrap:anywhere}
+  #compte-social .profil-nom-ligne h2{font-size:1.3rem}
+  .profil-onglets button{font-size:.9rem}
+  .profil-sortie-prevue{gap:6px;font-size:.88rem}
+}
+@media(max-width:510px){
+  .bascule button .ico{display:none}
+  .agenda-filtres select{font-size:13px;padding-left:29px;padding-right:16px}
+  .agenda-filtres{grid-template-columns: minmax(0,1.15fr) minmax(0,1fr) 42px;gap:6px}
+  .agenda-filtres label svg:first-child{left:8px;width:16px}
+  .agenda-filtres label svg:last-child{width:13px}
+  .col:before{background-position:center,center,70% 50%}
+  .actions-fiche .btn:first-child{font-size:14px;padding:10px}
+}
+@media(max-width:370px){
+  :root{--pad:12px}
+  .menu button{font-size:11px}.top .logo{font-size:17px;gap:2px}.top .logo svg{width:25px}
+  #bouton-compte{padding:6px 9px;font-size:13px}
+  .agenda-filtres label svg:first-child{display:none}.agenda-filtres select{padding-left:8px}
+  .grille{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.carte:hover,.carte:focus-within,.ouvrir-fiche:hover img{transform:none}}
+
+#profil-photo-rapide{position:absolute;right:0;bottom:0;border:2px solid var(--panel);border-radius:50%;width:36px;height:36px}
+#profil-verifie{color:#479cf8;font-size:.74em}
+.profil-vide{text-align:center;padding:16px;list-style:none}
+.publication-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}
+.publication-photos figure{margin:0}
+#profil-tags span:nth-child(3n+2){background:#153d37;color:#aff1d4}
+#profil-identite{color:var(--mut)}
+#compte-social .profil-nom-ligne #profil-reglages{border:none;border-radius:12px}
+#profil-panneau .profil-switch input{width:42px}
+#profil-panneau #profil-interets-choix{display:flex;flex-wrap:wrap}
+#profil-panneau fieldset{margin:0}
+#profil-a-venir .visuel{width:44px;height:44px;border-radius:10px;font-size:0}
+#profil-a-venir .visuel span{font-size:0}
+#profil-a-venir .visuel img{width:44px;height:44px}
+#compte-social .profil-statistiques-inline button:hover{color:var(--rose)}
+#compte-social [role=status]:empty{display:none}
+#compte-social [role=status]{color:var(--mut)}
+#profil-panneau textarea{min-height:110px}
+
+.groupe-proche{display:grid;place-items:center;min-width:40px;height:40px;border-radius:22px;border:2px solid white;background:var(--action);color:white;box-shadow:0 0 0 5px #f530812b,0 3px 8px #170f3566;font:800 15px var(--texte)}
+.groupe-proche:hover{transform:scale(1.09)}
+#carteMap{isolation:isolate;overflow:hidden}
+#carteMap .leaflet-popup-content button{color:#211437}
+#carteMap .leaflet-popup-content button:hover{color:#120d20}
+#etat-carte{font-size:.92rem;color:var(--mut)}
+#pouls button:focus-visible{outline-offset:0;border-radius:8px}
+#pouls .pic i{pointer-events:none}
+#pouls button{min-width:0}
+#profil-panneau .profil-switch{padding-block:3px}
+#compte-social .profil-nom-ligne h2{overflow-wrap:anywhere}
+@media(max-width:510px){.bascule button{font-size:13px}.catalogue-etat h2{font-size:21px}}
+@media(max-width:399px){.agenda-filtres label:nth-child(3) svg:first-child{display:none}.agenda-filtres label:nth-child(3) select{padding-left:12px}}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <symbol id="le-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.5 7.5-2.8 6.2-6.2 2.8 2.8-6.2z"/></symbol>
+  <symbol id="le-heart" viewBox="0 0 24 24"><path d="M20.5 4.9a5.6 5.6 0 0 0-7.9 0l-.6.7-.7-.7A5.6 5.6 0 0 0 3.4 13L12 21l8.5-8a5.7 5.7 0 0 0 0-8.1Z"/></symbol>
+  <symbol id="le-users" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.5"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 4a3.5 3.5 0 0 1 0 7m2 3a6 6 0 0 1 4 6"/></symbol>
+  <symbol id="le-room" viewBox="0 0 24 24"><path d="M21 11a9 8.5 0 0 1-9 8.5 10 10 0 0 1-4-.8L3 21l1.2-5A9 8.5 0 1 1 21 11Z"/></symbol>
+  <symbol id="le-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 6-3 6-3 8h18c0-2-3-2-3-8ZM10 21h4M12 2v1"/></symbol>
+  <symbol id="le-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="le-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4"/></symbol>
+  <symbol id="le-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="le-budget" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="9" ry="3.5"/><path d="M3 6v12a9 3.5 0 0 0 18 0V6M3 12a9 3.5 0 0 0 18 0"/></symbol>
+  <symbol id="le-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="le-list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.3M3 12h.3M3 19h.3"/></symbol>
+  <symbol id="le-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.75"/></symbol>
+  <symbol id="le-filters" viewBox="0 0 24 24"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></symbol>
+  <symbol id="le-share" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H4v11h16V10h-2"/></symbol>
+  <symbol id="le-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="le-camera" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="15" rx="3"/><path d="m6 6 2-3h8l2 3"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="le-edit" viewBox="0 0 24 24"><path d="m3 21 1-5L17 3l4 4L8 20zM14 6l4 4"/></symbol>
+  <symbol id="le-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></symbol>
+  <symbol id="le-gear" viewBox="0 0 24 24"><path d="m9 4 1-2h4l1 2 2 1 2.5-.2 2 3.5-1.6 2v3.4l1.6 2-2 3.5L17 19l-2 1-1 2h-4l-1-2-2-1-2.5.2-2-3.5 1.6-2v-3.4l-1.6-2 2-3.5L7 5Z"/><circle cx="12" cy="12" r="3.2"/></symbol>
+</svg>
 <div class="app">
 <aside class="side">
-  <a class="logo" href="#" aria-label="LifeExplorer"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF3D8B"/><stop offset="1" stop-color="#FF8A1F"/></linearGradient></defs><circle cx="24" cy="24" r="22" fill="url(#lg)" stroke="none"/><circle cx="24" cy="24" r="17.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="2 3"/><path d="M24 8v5M24 13l4 11 5 14h-4.5c-1-4-2.5-6-4.5-6s-3.5 2-4.5 6H15l5-14z" fill="#fff"/><path d="M20.6 24h6.8M18.4 30h11.2" stroke="#FF3D8B" stroke-width="1.6"/></svg><span><b>Life</b>Explorer</span></a>
+  <a class="logo" href="#agenda" data-vue="evenements" aria-label="LifeExplorer, accueil">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x2="1" y2="1"><stop stop-color="#ff226f"/><stop offset="1" stop-color="#fe438e"/></linearGradient></defs>
+    <path d="M4 28C9 12 30-2 41 6c9 7 3 21-7 30S8 48 4 40Q2 36 4 28ZM13 29c1 6 11 4 19-4S43 9 37 8 22 13 17 20q-5 6-4 9Z" fill-rule="evenodd" fill="url(#lg)"/><path d="m28 27 9 4 2-3-8-4z" fill="#aa1856"/></svg>
+    <span>LifeExplorer</span>
+  </a>
   <nav class="menu" aria-label="Navigation">
-    <button data-vue="evenements" class="on">▦ Découvrir</button>
-    <button data-vue="favoris">♥ Mes favoris</button>
-    <button data-vue="amis">♧ Fil des amis</button>
-    <button data-vue="rooms">💬 Mes rooms</button>
+    <button data-vue="evenements" class="on" aria-current="page"><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-compass"/></svg>Découvrir</button>
+    <button data-vue="favoris"><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-heart"/></svg>Mes favoris</button>
+    <button data-vue="amis"><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-users"/></svg>Fil des amis</button>
+    <button data-vue="rooms"><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-room"/></svg>Mes rooms</button>
   </nav>
-  <div class="theme"><span>Thème</span><button class="sw" data-act="theme" id="themeBtn" aria-label="Changer le thème">☾</button></div>
 </aside>
 <div class="col">
 <header class="top">
-  <input id="q" type="search" placeholder="Chercher un événement, un lieu, un quartier" aria-label="Rechercher">
-  <button class="btn clair" type="button" data-vue="notifications" aria-label="Notifications">🔔</button>
-  <a class="btn clair" id="bouton-compte" href="?mon-profil=1"><img id="photo-entete" alt="" hidden><span id="libelle-compte">Se connecter</span></a>
+  <a class="logo" href="#agenda" data-vue="evenements" aria-label="LifeExplorer, accueil">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg-mobile" x2="1" y2="1"><stop stop-color="#ff226f"/><stop offset="1" stop-color="#fe438e"/></linearGradient></defs>
+    <path d="M4 28C9 12 30-2 41 6c9 7 3 21-7 30S8 48 4 40Q2 36 4 28ZM13 29c1 6 11 4 19-4S43 9 37 8 22 13 17 20q-5 6-4 9Z" fill-rule="evenodd" fill="url(#lg-mobile)"/><path d="m28 27 9 4 2-3-8-4z" fill="#aa1856"/></svg>
+    <span>LifeExplorer</span>
+  </a>
+  <label class="recherche"><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-search"/></svg><input id="q" type="search" placeholder="Rechercher une sortie, un lieu…" aria-label="Rechercher une sortie, un lieu ou un quartier"></label>
+  <button class="cloche" type="button" data-vue="notifications" aria-label="Notifications" title="Notifications"><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-bell"/></svg></button>
+  <a class="btn clair" id="bouton-compte" href="?mon-profil=1"><img id="photo-entete" alt="" hidden><span id="libelle-compte">Se connecter</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-down"/></svg></a>
 </header>
 <main id="contenu">
   <section id="evenements">
-    <div class="entete"><p class="date-chip" id="auj"></p><h1>Que faire à Paris ?</h1></div>
-    <div class="bloc-t"><h2 class="st">Le pouls de Paris</h2><span class="sous">Événements par jour, sur 14 jours</span></div>
-    <div class="pouls" id="pouls"></div>
-    <div class="bloc-t" id="agenda"><h2 class="st">Tout l’agenda, jour par jour</h2></div>
-    <div class="toolbar agenda-filtres">
-      <label>Date <select id="jours" aria-label="Date"><option value="">Toutes les dates</option></select></label>
-      <label>Catégorie <select id="cats" aria-label="Catégorie"></select></label>
-      <button type="button" class="btn clair" data-act="map" id="bouton-carte" aria-pressed="false">Carte</button>
-    </div>
-    <details class="agenda-options">
-      <summary>Plus de filtres</summary>
-      <div class="toolbar">
-        <select id="tri" aria-label="Trier les événements"><option value="date">Trier par date</option><option value="prix">Prix croissant</option><option value="titre">Nom A–Z</option></select>
-        <select id="quartier" aria-label="Filtrer par quartier"><option value="">Tous les quartiers</option></select>
-        <label>Budget max. <input id="prixMax" type="number" min="0" step="0.01" placeholder="€" aria-label="Budget maximum en euros"></label>
-        <label><input type="checkbox" id="gratuit"> Gratuit seulement</label>
+    <div class="entete"><h1>Que faire à <span>Paris</span> ?</h1></div>
+    <div class="agenda-filtres" id="agenda">
+      <label><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-cal"/></svg><select id="jours" aria-label="Date"><option value="">Toutes les dates</option></select><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-down"/></svg></label>
+      <label><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-grid"/></svg><select id="cats" aria-label="Catégorie"><option value="Tout">Toutes catégories</option></select><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-down"/></svg></label>
+      <label><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-budget"/></svg><select id="budget" aria-label="Budget"><option value="">Tous les budgets</option><option value="0">Gratuit</option><option value="10">10 € maximum</option><option value="15">15 € maximum</option><option value="25">25 € maximum</option><option value="50">50 € maximum</option><option value="libre">Sur mesure</option></select><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-down"/></svg></label>
+      <button type="button" class="regler" title="Plus de filtres" aria-label="Plus de filtres" aria-controls="options" aria-expanded="false"><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-filters"/></svg></button>
+      <div class="bascule" role="group" aria-label="Affichage">
+        <button type="button" data-act="list" aria-pressed="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-list"/></svg>Liste</button>
+        <button type="button" data-act="map" id="bouton-carte" aria-pressed="false"><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-pin"/></svg>Carte</button>
       </div>
-    </details>
-    <div class="catalogue-etat"><p id="resultats" role="status"></p><button type="button" class="btn clair" id="effacer-filtres" hidden>Effacer les filtres</button></div>
-    <div id="liste"></div><div id="carteMap" hidden></div><p id="etat-carte" role="status" hidden></p>
+    </div>
+    <div id="options" hidden>
+      <label>Quartier<select id="quartier"><option value="">Tous les quartiers</option></select></label>
+      <label>Prix maximum (€)<input id="prixMax" type="number" min="0" step="0.01" placeholder="Sans limite"></label>
+      <label>Trier par<select id="tri"><option value="date">Date</option><option value="prix">Prix croissant</option><option value="titre">Nom A–Z</option></select></label>
+    </div>
+    <div class="rythme">
+      <div><h2>Le pouls de Paris</h2><p id="mesure">Sorties par jour</p></div>
+      <div id="pouls" role="group" aria-label="Filtrer par jour sur les sept prochains jours"></div>
+    </div>
+    <div class="catalogue-etat">
+      <h2>Les sorties à venir</h2>
+      <span id="resultats" role="status"></span>
+      <button type="button" id="effacer-filtres" hidden>Effacer les filtres</button>
+    </div>
+    <p id="etat-chargement" role="status">Chargement des sorties…</p>
+    <div id="liste"></div><button id="voir-plus" class="btn clair" hidden>Voir plus de sorties</button>
+    <div id="carteMap" hidden></div><p id="etat-carte" role="status" hidden></p>
   </section>
-  <section id="favoris" hidden>
+    <section id="favoris" hidden>
     
     <h1 id="titre-favoris" tabindex="-1">Mes favoris</h1>
     <div class="grille" id="liste-favoris"></div>
@@ -371,20 +574,7 @@ function datesWeekend(aujourdHui) {
   return [samedi, decalerJour(samedi, 1)];
 }
 
-/* Exemples fictifs : remplace-les par de vrais événements.
-   date : iso(0) = aujourd'hui, iso(3) = dans 3 jours… ou écris "2026-12-05".
-   affiche : adresse web de l'affiche, ou "" pour une affiche générée avec l'emoji et les couleurs. */
-let EVENEMENTS = [
-  {id:"e1", titre:"Lumières de Seine", categorie:"Expos", date:iso(0), heure:"11:00", lieu:"Galerie Exemple", adresse:"12 rue Exemple, 75011 Paris", quartier:"Bastille", prix:12, emoji:"💡", c1:"#1F3FBF", c2:"#6C5CE7", affiche:"", lien:"", description:"Une exposition immersive de photographies nocturnes de Paris. Visite libre d’environ 1 h 30, accessible à tous. Billets à réserver en ligne."},
-  {id:"e2", titre:"Soirée jazz en cave", categorie:"Concerts", date:iso(0), heure:"20:30", lieu:"Le Caveau Exemple", adresse:"4 rue Exemple, 75006 Paris", quartier:"Saint-Germain", prix:18, emoji:"🎷", c1:"#2A2A52", c2:"#B0305A", affiche:"", lien:"", description:"Trio live dans une cave voûtée, deux sets de 45 minutes. Petite salle : mieux vaut réserver."},
-  {id:"e3", titre:"Atelier poterie", categorie:"Ateliers créatifs", date:iso(1), heure:"14:00", lieu:"Atelier Terre Exemple", adresse:"8 rue Exemple, 75020 Paris", quartier:"Belleville", prix:45, emoji:"🏺", c1:"#C2410C", c2:"#BE185D", affiche:"", lien:"", description:"Modelage et tournage avec une céramiste, matériel fourni. Ta pièce est cuite et récupérable la semaine suivante."},
-  {id:"e4", titre:"Balade street art", categorie:"Balades", date:iso(2), heure:"15:00", lieu:"Métro Place d’Italie", adresse:"Place d’Italie, 75013 Paris", quartier:"Butte-aux-Cailles", prix:0, emoji:"🎨", c1:"#B45309", c2:"#DC2626", affiche:"", lien:"", description:"Parcours à pied de 2 heures entre les fresques du 13e arrondissement. Gratuit, sans réservation, chaussures confortables conseillées."},
-  {id:"e5", titre:"Marché de créateurs", categorie:"Marchés", date:iso(2), heure:"10:00", lieu:"Place Exemple", adresse:"Place Exemple, 75003 Paris", quartier:"République", prix:0, emoji:"🧺", c1:"#0F766E", c2:"#15803D", affiche:"", lien:"", description:"Bijoux, céramiques et illustrations vendus directement par leurs auteurs. Entrée libre toute la journée."},
-  {id:"e6", titre:"Ciné en plein air", categorie:"Famille", date:iso(4), heure:"21:00", lieu:"Prairie Exemple", adresse:"Parc Exemple, 75019 Paris", quartier:"La Villette", prix:0, emoji:"🎬", c1:"#7C2D12", c2:"#1E3A8A", affiche:"", lien:"", description:"Film familial projeté sur grand écran, sur l’herbe. Apporte ta couverture ; ouverture du site à 19 h 30."},
-  {id:"e7", titre:"Atelier linogravure", categorie:"Ateliers créatifs", date:iso(5), heure:"18:30", lieu:"Atelier Encre Exemple", adresse:"3 rue Exemple, 75004 Paris", quartier:"Le Marais", prix:35, emoji:"✂️", c1:"#047857", c2:"#1D4ED8", affiche:"", lien:"", description:"Dessine, grave et imprime ta propre carte. Aucun niveau requis, durée 2 h."},
-  {id:"e8", titre:"Portes ouvertes d’ateliers d’artistes", categorie:"Expos", date:iso(7), heure:"13:00", lieu:"Passage Exemple", adresse:"Passage Exemple, 75020 Paris", quartier:"Ménilmontant", prix:0, emoji:"🖼️", c1:"#5B21B6", c2:"#BE123C", affiche:"", lien:"", description:"Rencontre avec des peintres et sculpteurs du quartier dans leurs ateliers. Entrée libre de 13 h à 19 h."}
-];
-
+let EVENEMENTS = [];
 /* ============ 2. DONNÉES ENREGISTRÉES (dans ton navigateur) ============ */
 /* Tout est stocké dans le navigateur de chaque visiteur. Pour que tout le monde voie les mêmes rooms,
    il faudra une vraie base de données (étape suivante). */
@@ -402,34 +592,140 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 const prix = p => p === 0 ? "Gratuit" : p == null ? "Tarif sur la fiche de l’événement" : p + " €";
 const jour = d => new Date(d + "T12:00").toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"});
-const court = d => new Date(d + "T12:00").toLocaleDateString("fr-FR", {weekday:"short", day:"numeric"});
 const COUL = {"Tout":["#1A1033","#fff"],"Concerts":["#FF3D8B","#fff"],"Expos":["#7B3FE4","#fff"],"Ateliers créatifs":["#FF8A1F","#1A1033"],"Balades":["#14C8A8","#1A1033"],"Marchés":["#FFD23F","#1A1033"],"Famille":["#2D9CFF","#fff"],"Autres":["#5B4B8A","#fff"]};
-const coul = e => COUL[e.categorie] || COUL["Autres"];
-const parts = d => { const x = new Date(d + "T12:00"); return [x.toLocaleDateString("fr-FR", {weekday:"long"}), x.getDate(), x.toLocaleDateString("fr-FR", {month:"long"})]; };
-function rapideOk(e, aujourdHui = iso(0), demain = iso(1)) {
-  if (rapide === "auj") return e.date === aujourdHui;
-  if (rapide === "dem") return e.date === demain;
-  if (rapide === "we") return datesWeekend(aujourdHui).includes(e.date);
-  return true;
+/* Découverte : même sélection pour le graphique, la liste et la carte. */
+const icone = nom => `<svg class="ico" aria-hidden="true"><use href="#le-${nom}"/></svg>`;
+const dateCourte = new Intl.DateTimeFormat("fr-FR", {weekday:"short",day:"numeric",month:"short",timeZone:"UTC"});
+const court = d => dateCourte.format(new Date(d+"T12:00Z"));
+const normaliser = valeur => valeur.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/['’\-]/g," ");
+const textesRecherche = new WeakMap();
+function indexRecherche(e) {
+  if (!textesRecherche.has(e)) textesRecherche.set(e, normaliser([e.titre,e.lieu,e.quartier,e.adresse,e.categorie,e.description].join(" ")));
+  return textesRecherche.get(e);
 }
-const ev = id => EVENEMENTS.find(e => e.id === id) || {titre:"Événement", date:"2000-01-01", heure:""};
+const ev = id => EVENEMENTS.find(e => e.id === id);
 const roomsDe = id => S.rooms.filter(r => r.evId === id);
 const quand = e => jour(e.date) + (e.heure ? " à " + e.heure : "");
-const img = u => encodeURI(u).replace(/'/g, "%27");
 const fen = $("#fen");
-let cat = "Tout", jourSel = "", rapide = "";
-$("#jours").addEventListener("change", event => {
-  const valeur = event.target.value;
-  rapide = valeur.startsWith(":") ? valeur.slice(1) : "";
-  jourSel = rapide ? "" : valeur;
-  rFiltres();
+let cat = "Tout", jourSel = "", rapide = "", selection = [], limite = 24;
+const dateCatalogue = e => e.date;
+function datesChoisies(auj) {
+  if (jourSel) return [jourSel];
+  if (rapide === "auj") return [auj];
+  if (rapide === "dem") return [decalerJour(auj,1)];
+  if (rapide === "we") return datesWeekend(auj);
+  if (rapide === "sept") return Array.from({length:7},(_,i) => decalerJour(auj,i));
+  return [];
+}
+function rFiltres() {
+  const auj = iso(0), demain = decalerJour(auj,1);
+  const dates = [...new Set(EVENEMENTS.map(dateCatalogue))].filter(d => d > demain).sort();
+  $("#jours").replaceChildren(new Option("Toutes les dates",""),new Option("Aujourd’hui",":auj"),
+    new Option("Demain",":dem"),new Option("Ce week-end",":we"),new Option("Sur 7 jours",":sept"),
+    ...dates.map(d => new Option(court(d),d)));
+  if (jourSel && jourSel !== auj && jourSel !== demain && !dates.includes(jourSel)) $("#jours").add(new Option(court(jourSel),jourSel));
+  $("#jours").value = rapide ? ":"+rapide : jourSel===auj ? ":auj" : jourSel===demain ? ":dem" : jourSel;
+  $("#cats").replaceChildren(new Option("Toutes catégories","Tout"),...CATEGORIES.map(c => new Option(c,c)));
+  $("#cats").value = cat;
+}
+function affiche(e, fiche=false) {
+  const fond = COUL[e.categorie] || COUL.Autres;
+  const image = /^https:\/\//i.test(e.affiche) ? `<img src="${esc(e.affiche)}" alt="" referrerpolicy="no-referrer" loading="${fiche ? 'eager' : 'lazy'}" decoding="async">` : "";
+  return `<div class="visuel" style="--teinte:${fond[0]}"><span>${esc(e.categorie)}</span>${image}</div>`;
+}
+document.addEventListener("error", event => {
+  if (event.target.matches?.(".visuel img, .repere-vignette img")) event.target.remove();
+},true);
+function coeur(e) {
+  const actif = estFav(e.id);
+  return `<button class="fav" type="button" data-act="fav" data-id="${esc(e.id)}" aria-pressed="${actif}" aria-label="${actif ? 'Retirer des favoris' : 'Ajouter aux favoris'} · ${esc(e.titre)}">${icone("heart")}</button>`;
+}
+function carte(e) {
+  const lieu = [e.lieu,e.quartier].filter(Boolean).join(" · ") || e.adresse || "Lieu à préciser";
+  const date = court(e.date)+(e.heure ? " · "+e.heure : "");
+  return `<article class="carte">
+    <button class="ouvrir-fiche" data-act="ev" data-id="${esc(e.id)}">
+      ${affiche(e)}
+      <div class="corps">
+        <h3 title="${esc(e.titre)}">${esc(e.titre)}</h3>
+        <p>${icone("cal")}<time datetime="${e.date}">${date}</time></p>
+        <p>${icone("pin")}<span title="${esc(lieu)}">${esc(lieu)}</span></p>
+        <strong class="prix${e.prix == null ? " inconnu" : ""}">${e.prix == null ? "Tarif à consulter" : prix(e.prix)}</strong>
+      </div>
+    </button>${coeur(e)}
+  </article>`;
+}
+function afficherLot(ajout=false) {
+  const grille = $("#liste .grille");
+  if (grille) grille.insertAdjacentHTML("beforeend",selection.slice(ajout ? limite-24 : 0,limite).map(carte).join(""));
+  $("#voir-plus").hidden = carteActive || limite >= selection.length;
+  if (ajout && grille) grille.children[limite-24]?.querySelector("button")?.focus({preventScroll:true});
+}
+function rListe(conserver=false) {
+  const q = normaliser($("#q").value.trim()), mots = q.split(/\s+/);
+  const quartier = $("#quartier").value, max = $("#prixMax").value, tri = $("#tri").value;
+  const auj = iso(0), dates = datesChoisies(auj);
+  const base = EVENEMENTS.filter(e => (cat==="Tout" || cat===e.categorie) &&
+    (!quartier || e.quartier===quartier) && (max==="" || (e.prix!=null && e.prix<=Number(max))) &&
+    (!q || mots.every(mot => indexRecherche(e).includes(mot))));
+  rPouls(base,dates,auj);
+  selection = dates.length ? base.filter(e => dates.includes(dateCatalogue(e))) : base;
+  selection.sort((a,b) => {
+    if (tri === "titre") return a.titre.localeCompare(b.titre,"fr");
+    if (tri === "prix" && a.prix!==b.prix) return (a.prix??Infinity)-(b.prix??Infinity);
+    return (a.date+a.heure).localeCompare(b.date+b.heure);
+  });
+  const n=selection.length;
+  $("#resultats").textContent=n.toLocaleString("fr-FR")+" sortie"+(n===1?"":"s");
+  $("#effacer-filtres").hidden=!(q || quartier || max || dates.length || cat!=="Tout" || tri!=="date");
+  $(".regler").classList.toggle("actif",!!quartier || tri!=="date" || $("#budget").value==="libre");
+  $("#liste").hidden=carteActive;
+  $("#voir-plus").hidden=true;
+  if (carteActive) { chargerCarte(selection); if(dernieresPositions.length && !dernieresPositions.some(e=>mapInstance.getBounds().contains([e.lat,e.lon])))mapInstance.fitBounds(dernieresPositions.map(e=>[e.lat,e.lon]),{maxZoom:15,padding:[46,60],animate:false}); return; }
+  if (!conserver) limite=24;
+  $("#liste").innerHTML=n ? '<div class="grille"></div>' :
+    '<div class="aucun"><h3>Aucune sortie trouvée</h3><p>Essaie une autre date ou élargis ta recherche.</p><button class="btn clair" data-act="reset">Voir toutes les sorties</button></div>';
+  afficherLot();
+}
+function render() {
+  const quartiers = [...new Set(EVENEMENTS.map(e=>e.quartier).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr",{numeric:true}));
+  const q=$("#quartier"), avant=q.value;
+  q.replaceChildren(new Option("Tous les quartiers",""),...quartiers.map(x=>new Option(x,x)));
+  if (quartiers.includes(avant)) q.value=avant;
+  rFiltres(); rListe(); rMesRooms(); rFavoris();
+}
+function options(ouvert) {
+  $(".regler").setAttribute("aria-expanded",String(ouvert));
+  $("#options").hidden=!ouvert;
+}
+$(".regler").onclick=()=>options($("#options").hidden);
+$("#jours").onchange=event=>{
+  const valeur=event.target.value;
+  rapide=valeur.startsWith(":")?valeur.slice(1):"";
+  jourSel=rapide?"":valeur;
   rListe();
-});
-
-$("#cats").addEventListener("change", event => {
-  cat = event.target.value;
+};
+$("#cats").onchange=event=>{cat=event.target.value;rListe();};
+$("#budget").onchange=event=>{
+  const valeur=event.target.value;
+  if (valeur==="libre") {options(true); $("#prixMax").focus(); return;}
+  $("#prixMax").value=valeur;
   rListe();
-});
+};
+$("#prixMax").oninput=event=>{
+  const valeur=event.target.value;
+  $("#budget").value=["","0","10","15","25","50"].includes(valeur)?valeur:"libre";
+  if(event.target.validity.valid) rListe();
+};
+$("#quartier").onchange=$("#tri").onchange=()=>rListe();
+$("#q").oninput=()=>{if($("#evenements").hidden) vue("evenements"); rListe();};
+$("#voir-plus").onclick=()=>{limite+=24;afficherLot(true);};
+$("#effacer-filtres").onclick=()=>{
+  cat="Tout"; jourSel=rapide="";
+  $("#q").value=$("#quartier").value=$("#prixMax").value=$("#budget").value="";
+  $("#tri").value="date";
+  options(false);rFiltres();rListe();
+};
 function moi() {
   toast("La publication des rooms et des avis sera disponible après leur raccordement aux comptes.");
   return "";
@@ -443,50 +739,8 @@ const photo = f => new Promise(ok => {
   r.readAsDataURL(f);
 });
 
-/* ============ 4. CATALOGUE JOUR PAR JOUR ============ */
-const affiche = e => { const [bg, fg] = coul(e);
-  return e.affiche ? `<div class="aff" style="background:url('${esc(img(e.affiche))}') center/cover,${bg}"></div>`
-    : `<div class="aff cut" style="background:${bg};color:${fg}"><span>${e.emoji}</span><b>${esc(e.titre)}</b></div>`; };
-
-const carte = e => {
-  const n = roomsDe(e.id).length;
-  return `<article class="carte" data-act="ev" data-id="${e.id}" tabindex="0" role="button" aria-label="Voir ${esc(e.titre)}" >${affiche(e)}${e.prix === 0 ? '<span class="stk">Gratuit</span>' : ""}
-    <div class="corps"><button class="fav" data-act="fav" data-id="${esc(e.id)}" aria-label="Favori">${estFav(e.id)?"♥":"♡"}</button><span class="badge-cat">${esc(e.categorie||"Autres")}</span><h3>${esc(e.titre)}</h3><p class="meta">${e.heure ? e.heure + " – " : ""}${esc(e.quartier)}</p>
-    <p class="bas"><b>${prix(e.prix)}</b>${n ? `<span>${n} room${n > 1 ? "s" : ""}</span>` : ""}</p></div></article>`;
-};
-
-function rFiltres() {
-  const aujourdHui = iso(0), demain = iso(1);
-  const ds = [...new Set(EVENEMENTS.map(e => e.date))]
-    .filter(date => date !== aujourdHui && date !== demain).sort();
-  const datesRapides = [
-    ["auj", "Aujourd’hui"],
-    ["dem", "Demain"],
-    ["we", "Ce week-end"]
-  ];
-  $("#jours").replaceChildren(new Option("Toutes les dates", ""),
-    ...datesRapides.map(([id, label]) => new Option(label, ":" + id)),
-    ...ds.map(d => new Option(court(d), d)));
-  if (jourSel && jourSel !== aujourdHui && jourSel !== demain && !ds.includes(jourSel)) {
-    $("#jours").add(new Option(court(jourSel), jourSel));
-  }
-  $("#jours").value = rapide ? ":" + rapide : jourSel === aujourdHui ? ":auj" : jourSel === demain ? ":dem" : jourSel;
-  $("#cats").replaceChildren(new Option("Toutes les catégories", "Tout"), ...CATEGORIES.map(c => new Option(c, c)));
-  $("#cats").value = cat;
-}
-
-function rListe() {
-  const q = $("#q").value.toLowerCase(), g = $("#gratuit").checked;
-  const l = EVENEMENTS.filter(e => (cat === "Tout" || e.categorie === cat) && (!jourSel || e.date === jourSel) && rapideOk(e) && (!g || e.prix === 0)
-      && (e.titre + e.lieu + e.quartier + e.description).toLowerCase().includes(q))
-    .sort((a,b) => (a.date + a.heure).localeCompare(b.date + b.heure));
-  $("#liste").innerHTML = [...new Set(l.map(e => e.date))].map(d =>
-    `<h2 class="jour"><b>${parts(d)[1]}</b>${parts(d)[0]}<small>${parts(d)[2]}</small></h2><div class="grille">${l.filter(e => e.date === d).map(carte).join("")}</div>`).join("")
-    || `<p class="vide">Aucun événement ne correspond. Essaie d’autres filtres.</p>`;
-}
-
 /* ============ 5. FENÊTRES : ÉVÉNEMENT, ROOMS ============ */
-const ouvrir = h => { fen.innerHTML = `<button class="x" data-act="fermer" aria-label="Fermer">✕</button>` + h; if (!fen.open) fen.showModal(); };
+const ouvrir = h => { fen.removeAttribute("aria-labelledby"); fen.innerHTML = `<button class="x" data-act="fermer" aria-label="Fermer">✕</button>` + h; if (!fen.open) fen.showModal(); };
 
 const roomLigne = r => `<div class="room"><div><b>${esc(r.nom)}</b><br><small>RDV : ${esc(r.rdv)} – par ${esc(r.orga)}</small></div>
   <span class="n">${r.participants.length}/${r.max}</span><button class="btn clair" data-act="room" data-id="${r.id}">Ouvrir</button></div>`;
@@ -494,28 +748,38 @@ const roomLigne = r => `<div class="room"><div><b>${esc(r.nom)}</b><br><small>RD
 const avisHtml = x => `<div class="avis"><b>${esc(x.auteur)}</b> <span>★ ${x.note}</span><p>${esc(x.texte)}</p>${x.photo ? `<img src="${x.photo}" alt="Photo partagée par ${esc(x.auteur)}">` : ""}</div>`;
 
 function ouvrirEv(id) {
-  const e = ev(id), av = S.avis.filter(x => x.evId === id).reverse();
-  ouvrir(`${affiche(e)}<div class="pad"><h2>${esc(e.titre)}</h2>
-    <p class="meta">${quand(e)}${e.fin && e.fin !== e.date ? " – jusqu’au " + jour(e.fin) : ""}</p>
-    <p><b>Lieu :</b> ${esc(e.lieu)}, ${esc(e.adresse)}<br><b>Tarif :</b> ${prix(e.prix)}${e.tarif ? " (" + esc(e.tarif) + ")" : ""}<br><b>Catégorie :</b> ${esc(e.categorie)}</p>
-    <p>${esc(e.description)}</p>
-    ${e.lien && /^https?:/i.test(e.lien) ? `<p><a href="${esc(e.lien)}" target="_blank" rel="noopener noreferrer">${/(quefaire|opendata)\.paris\.fr/i.test(e.lien) ? "Fiche Que faire à Paris" : "Site de l’activité"}</a></p>` : ""}
-    ${e.source ? `<p class="meta">Source : ${esc(e.source)}</p>` : ""}
-    <button class="btn clair" type="button" data-sortie-prevue="${esc(id)}" data-sortie-titre="${esc(e.titre)}" data-sortie-date="${esc(e.date)}">Ajouter à mes événements à venir</button>
-    <button class="btn clair" type="button" data-sortie-faite="${esc(id)}" data-sortie-titre="${esc(e.titre)}" data-sortie-date="${esc(e.date)}">J’y suis allé</button>
-    <h3>Rooms pour y aller ensemble</h3>
-    ${roomsDe(id).map(roomLigne).join("") || `<p class="vide">Aucune room pour l’instant. Crée la première !</p>`}
-    <button class="btn" data-act="nouvelle" data-id="${id}">Créer une room</button>
-    <h3>Avis et photos</h3>
-    ${av.map(avisHtml).join("") || `<p class="vide">Pas encore d’avis.</p>`}
-    <form data-form="avis" data-id="${id}">
-      <label>Ta note<select name="note">${[5,4,3,2,1].map(n => `<option>${n}</option>`).join("")}</select></label>
-      <label>Ton expérience<textarea name="texte" required maxlength="500"></textarea></label>
-      <label>Une photo (facultatif)<input type="file" name="photo" accept="image/*"></label>
-      <button class="btn">Publier mon avis</button>
-    </form></div>`);
+  const e=ev(id);
+  if (!e) return toast("Cette sortie n’est plus au catalogue.");
+  const av=S.avis.filter(x=>x.evId===id).reverse();
+  const termine=(e.fin||e.date)<iso(0);
+  const adresse=[e.lieu,e.adresse].filter(Boolean).join(" · ");
+  const position=aDesCoordonnees(e)?e.lat+","+e.lon:adresse;
+  const officiel=/^https?:\/\//i.test(e.lien);
+  const action=termine?"faite":"prevue";
+  ouvrir(`${affiche(e,true)}<div class="pad fiche">
+    <div class="fiche-haut"><span>${esc(e.categorie)}</span><strong>${e.prix==null?"Tarif à consulter":prix(e.prix)}</strong></div>
+    <h2 id="titre-fiche">${esc(e.titre)}</h2>
+    <p class="ligne-info">${icone("cal")}<span>${quand(e)}${e.fin && e.fin!==e.date?" · jusqu’au "+jour(e.fin):""}</span></p>
+    <p class="ligne-info">${icone("pin")}<span>${esc(adresse||"Lieu à préciser")}
+      ${position?`<a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(position)}" target="_blank" rel="noopener noreferrer">Itinéraire ${icone("arrow")}</a>`:""}</span></p>
+    ${e.tarif?`<p class="meta">${esc(e.tarif)}</p>`:""}
+    <div class="actions-fiche">
+      <button class="btn" type="button" data-sortie-${action}="${esc(id)}" data-sortie-titre="${esc(e.titre)}" data-sortie-date="${e.date}" data-sortie-fin="${esc(e.fin||e.date)}">${termine?"J’y suis allé":"Ajouter à mes événements à venir"}</button>
+      ${coeur(e)}
+      <button type="button" class="btn clair" data-act="share" data-id="${esc(id)}" aria-label="Partager cette sortie" title="Partager">${icone("share")}</button>
+    </div>
+    ${officiel?`<a class="officiel" href="${esc(e.lien)}" target="_blank" rel="noopener noreferrer">Site officiel de la sortie ${icone("arrow")}</a>`:""}
+    <p class="description">${esc(e.description)}</p>
+    <div class="fiche-rooms"><h3>Y aller ensemble</h3>
+      ${roomsDe(id).map(roomLigne).join("") || '<p class="meta">Les rooms en ligne ne sont pas encore disponibles.</p>'}
+      <button type="button" class="btn clair" data-act="share" data-id="${esc(id)}">Proposer à des amis</button></div>
+    ${av.length?"<h3>Avis et photos</h3>"+av.map(avisHtml).join(""):""}
+    ${e.source?`<p class="meta source">${esc(e.source)}</p>`:""}
+    <span role="status" id="retour-fiche"></span>
+  </div>`);
+  fen.setAttribute("aria-labelledby","titre-fiche");
+  fen.scrollTop=0;
 }
-
 function formRoom(id) {
   if (!moi()) return;
   const opts = Array.from({length: MAX_ROOM - 1}, (_, i) => i + 2).map(n => `<option value="${n}"${n === MAX_ROOM ? " selected" : ""}>${n} personnes</option>`).join("");
@@ -551,26 +815,27 @@ function rMesRooms() {
 
 /* ============ 6. ACTIONS ============ */
 function vue(v) {
-  document.querySelectorAll("main section").forEach(s => s.hidden = s.id !== v);
-  document.querySelectorAll("nav [data-vue]").forEach(b => b.classList.toggle("on", b.dataset.vue === v));
+  document.querySelectorAll("main > section").forEach(s => s.hidden = s.id !== v);
+  document.querySelectorAll("nav [data-vue]").forEach(b => {
+    b.classList.toggle("on",b.dataset.vue===v);
+    if(b.dataset.vue===v) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current");
+  });
+  if (v==="evenements" && carteActive) requestAnimationFrame(()=>mapInstance?.invalidateSize());
 }
-function render() {
-  rFiltres(); rListe(); rMesRooms();
-  $("#auj").textContent = new Date().toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"});
-}
-
 document.addEventListener("click", e => {
   if (e.target === fen) { fen.close(); return; }
   const el = e.target.closest("[data-act],[data-vue]"); if (!el) return;
   const {act, id, v} = el.dataset;
   if (el.dataset.vue) {
+    e.preventDefault();
     if (location.hash === "#favoris") history.replaceState(null, "", location.pathname + location.search);
     vue(el.dataset.vue);
     if (el.dataset.vue === "favoris") rFavoris();
     window.scrollTo(0, 0);
     return;
   }
-  if (act === "cat") { cat = v; rFiltres(); rListe(); }
+  if (act === "reset") $("#effacer-filtres").click();
+  else if (act === "cat") { cat = v; rFiltres(); rListe(); }
   else if (act === "rapide") { rapide = rapide === v ? "" : v; jourSel = ""; rFiltres(); rListe(); }
   else if (act === "ev") ouvrirEv(id);
   else if (act === "room") ouvrirRoom(id);
@@ -604,9 +869,6 @@ document.addEventListener("submit", async e => {
   }
 });
 
-document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("[role=button]")) e.target.click(); });
-$("#q").oninput = () => rListe();
-$("#gratuit").onchange = () => rListe();
 const CACHE_EVENTS="lifeexplorer-events-cache-v1", CACHE_TTL=6*60*60*1000;
 const validerEvenements = d => {
   if(!Array.isArray(d)) throw new Error("Le fichier événements doit contenir un tableau JSON.");
@@ -616,30 +878,53 @@ const validerEvenements = d => {
       quartier:String(e.quartier||""),description:String(e.description||""),prix:e.prix===""||e.prix==null?null:(Number.isFinite(+e.prix)?+e.prix:null),
       emoji:String(e.emoji||"🎉"),affiche:typeof e.affiche==="string"?e.affiche:"",lien:typeof e.lien==="string"?e.lien:""})).filter(e=>e.cible==="18-25");
 };
-try{const cached=JSON.parse(localStorage.getItem(CACHE_EVENTS)||"null");if(cached&&Date.now()-cached.time<CACHE_TTL){const clean=validerEvenements(cached.data);if(clean.length)EVENEMENTS=clean;}}catch(err){console.warn("Cache événements ignoré :",err);}
-fetch("evenements.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("evenements.json : HTTP "+r.status);return r.json();})
-  .then(data=>{const clean=validerEvenements(data);if(clean.length){EVENEMENTS=clean;try{localStorage.setItem(CACHE_EVENTS,JSON.stringify({time:Date.now(),data:clean}));}catch(err){console.warn("Cache événements non enregistré :",err);}}else console.warn("Import JSON valide mais sans événement exploitable.");})
-  .catch(err=>console.warn("Import evenements.json impossible ; conservation des dernières données disponibles :",err))
-  .finally(() => render());
-
-/* ============ 7. AMÉLIORATIONS ============ */
-$("#effacer-filtres").addEventListener("click", () => {
-  cat = "Tout";
-  jourSel = rapide = "";
-  $("#q").value = $("#quartier").value = $("#prixMax").value = "";
-  $("#gratuit").checked = false;
-  $("#tri").value = "date";
-  rFiltres();
-  rListe();
-});
+let dernierCatalogue=false;
+function utiliserCatalogue(data) {
+  const clean=validerEvenements(data);
+  if (!clean.length) throw Error("Catalogue vide");
+  EVENEMENTS=clean;
+  dernierCatalogue=true;
+  render();
+}
+async function chargerCatalogue() {
+  try {
+    const cached=JSON.parse(localStorage.getItem(CACHE_EVENTS)||"null");
+    if (cached && Date.now()-cached.time<CACHE_TTL) utiliserCatalogue(cached.data);
+  } catch {}
+  const etat=$("#etat-chargement");
+  const controle=new AbortController(), delai=setTimeout(()=>controle.abort(),12000);
+  try {
+    const reponse=await fetch("evenements.json",{cache:"no-cache",signal:controle.signal});
+    if(!reponse.ok) throw Error("HTTP "+reponse.status);
+    utiliserCatalogue(await reponse.json());
+    etat.hidden=true;
+    try {localStorage.setItem(CACHE_EVENTS,JSON.stringify({time:Date.now(),data:EVENEMENTS}));} catch {}
+  } catch {
+    etat.innerHTML= (dernierCatalogue?"Dernier catalogue disponible affiché.":"Impossible de charger les événements.")+' <button class="btn clair" id="relancer">Réessayer</button>';
+    $("#relancer").onclick=()=>{etat.textContent="Chargement…"; chargerCatalogue();};
+    if (!dernierCatalogue) $("#liste").replaceChildren();
+  } finally {clearTimeout(delai);}
+  const partage=paramsURL.get("event");
+  if (partage && dernierCatalogue && !paramsURL.has("mon-profil")) ouvrirEv(partage);
+}
 let carteActive=false, mapInstance=null, marqueurs=null, toastTimer=null;
-const toast = (message) => { let t=$("#toast"); if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");t.setAttribute("aria-live","polite");document.body.append(t);} t.textContent=message; t.hidden=false; clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,3200); };
+const toast = (message) => { if (fen.open && $("#retour-fiche")) {$("#retour-fiche").textContent=message;return;} let t=$("#toast"); if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");t.setAttribute("aria-live","polite");document.body.append(t);} t.textContent=message; t.hidden=false; clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,3200); };
 let favorisCompte = [];
 const favoris = () => favorisCompte;
-window.lifeExplorerFavoris = ids => { favorisCompte = ids; rListe(); rFavoris(); };
+window.lifeExplorerFavoris = ids => {
+  favorisCompte = ids;
+  for(const bouton of document.querySelectorAll('[data-act="fav"]')) {
+    const e=ev(bouton.dataset.id);
+    if(!e) continue;
+    const actif=ids.includes(e.id);
+    bouton.setAttribute("aria-pressed",String(actif));
+    bouton.setAttribute("aria-label",(actif?"Retirer des favoris":"Ajouter aux favoris")+" · "+e.titre);
+  }
+  rFavoris();
+};
 function ouvrirAccesCompte() { document.querySelector("#bouton-compte").click(); }
 document.addEventListener("click", event => {
-  const bouton = event.target.closest('[data-vue="favoris"], [data-vue="rooms"], [data-vue="amis"], [data-vue="notifications"], [data-act="fav"], [data-act="nouvelle"], [data-act="rejoindre"], [data-sortie-faite]');
+  const bouton = event.target.closest('[data-vue="favoris"], [data-vue="rooms"], [data-vue="amis"], [data-vue="notifications"], [data-act="fav"], [data-act="nouvelle"], [data-act="rejoindre"], [data-sortie-faite], [data-sortie-prevue]');
   if (!bouton || document.documentElement.dataset.profilPret === "oui") return;
   event.preventDefault();
   event.stopImmediatePropagation();
@@ -654,7 +939,7 @@ document.addEventListener("submit", event => {
 const estFav = id => favoris().includes(id);
 const safeDate = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d||"")) && !Number.isNaN(new Date(d+"T12:00:00").getTime());
 
-function partager(e){const url=new URL(location.href);url.searchParams.set("event",e.id);const data={title:e.titre,text:`${e.titre} — ${quand(e)}`,url:url.href};if(navigator.share)navigator.share(data).catch(()=>{});else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(url.href).then(()=>toast("Lien copié")).catch(()=>toast(url.href));else prompt("Copie ce lien :",url.href);}
+function partager(e){const url=new URL(location.pathname,location.origin);url.searchParams.set("event",e.id);const data={title:e.titre,text:`${e.titre} — ${quand(e)}`,url:url.href};if(navigator.share)navigator.share(data).catch(()=>{});else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(url.href).then(()=>toast("Lien copié")).catch(()=>toast(url.href));else prompt("Copie ce lien :",url.href);}
 const adressesCarte = new Map();
 let generationCarte = 0;
 function geocoderAdresse(adresse) {
@@ -700,7 +985,9 @@ async function chargerCarte(sorties) {
   }));
   if (carteActive && generation === generationCarte) tracerSorties(placees);
 }
+let dernieresPositions=[];
 function tracerSorties(sorties) {
+  dernieresPositions=sorties;
   marqueurs.clearLayers();
   const lieux = new Map();
   for (const e of sorties) {
@@ -711,7 +998,34 @@ function tracerSorties(sorties) {
     if (!lieux.has(cle)) lieux.set(cle, {lat, lon, sorties: []});
     lieux.get(cle).sorties.push(e);
   }
-  for (const {lat, lon, sorties} of lieux.values()) {
+  // Les lieux identiques restent empilés, les voisins se séparent au zoom.
+  const groupes = [];
+  const zoom = mapInstance.getZoom();
+  for (const lieu of lieux.values()) {
+    const point = mapInstance.project([lieu.lat,lieu.lon],zoom);
+    let voisin = groupes.find(g => Math.abs(g.point.x-point.x)<55 && Math.abs(g.point.y-point.y)<61);
+    if (!voisin) {
+      voisin={point,lieux:[],sorties:[]};
+      groupes.push(voisin);
+    }
+    voisin.lieux.push(lieu);
+    voisin.sorties.push(...lieu.sorties);
+  }
+  for (const groupe of groupes) {
+    const {lat,lon}=groupe.lieux[0];
+    const {sorties}=groupe;
+    const voisins=groupe.lieux.length>1;
+    if (voisins && zoom<mapInstance.getMaxZoom()) {
+      const centre=L.latLngBounds(groupe.lieux.map(l=>[l.lat,l.lon])).getCenter();
+      const nom=sorties.length+" sorties à proximité, zoomer";
+      const bouton=L.marker(centre,{title:nom,icon:L.divIcon({
+        className:"repere-sortie",html:'<span class="groupe-proche">'+sorties.length+'</span>',iconSize:[40,40],iconAnchor:[20,20]
+      })}).addTo(marqueurs);
+      bouton.getElement()?.setAttribute("aria-label",nom);
+      bouton.on("click",()=>mapInstance.setView(centre,Math.min(mapInstance.getMaxZoom(),zoom+2)));
+      continue;
+    }
+
     const texte = sorties.length === 1 ? sorties[0].titre : sorties.length + " sorties";
     const e = sorties[0];
     const vignette = /^https:\/\//i.test(e.affiche || "") ? `<img src="${esc(e.affiche)}" alt="" referrerpolicy="no-referrer">` : "";
@@ -730,7 +1044,7 @@ function tracerSorties(sorties) {
     const titre = document.createElement("strong");
     titre.textContent = texte;
     const adresse = document.createElement("p");
-    adresse.textContent = sorties[0].lieu || sorties[0].adresse || "Au même endroit";
+    adresse.textContent = voisins?"À proximité":sorties[0].lieu || sorties[0].adresse || "Au même endroit";
     entete.append(titre, adresse);
     const cartes = document.createElement("div");
     cartes.className = "sorties-carte-liste";
@@ -754,7 +1068,7 @@ function tracerSorties(sorties) {
       const nom = document.createElement("strong");
       nom.textContent = e.titre;
       const infos = document.createElement("small");
-      infos.textContent = [court(e.date), e.heure, prix(e.prix)].filter(Boolean).join(" · ");
+      infos.textContent = [voisins ? e.lieu : "",court(e.date), e.heure, prix(e.prix)].filter(Boolean).join(" · ");
       texteSortie.append(nom, infos);
       bouton.append(visuel, texteSortie);
       bouton.addEventListener("click", () => { marker.closePopup(); ouvrirEv(e.id); });
@@ -763,57 +1077,38 @@ function tracerSorties(sorties) {
     liste.append(entete, cartes);
     marker.bindPopup(liste, {className:"popup-sorties", minWidth:200, maxWidth:290});
   }
-  $("#etat-carte").textContent = lieux.size ? "" : "Aucune sortie de cette sélection ne dispose de coordonnées.";
+  $("#etat-carte").textContent = lieux.size ? sorties.length+" sortie"+(sorties.length===1?"":"s")+" sur la carte · Clique sur un nombre pour zoomer ou sur une photo pour voir la fiche." : "Aucune sortie de cette sélection ne dispose de coordonnées.";
 }
-function ouvrirCarte() {
+function ouvrirCarte(afficher) {
+  if (afficher===carteActive) return;
   if (!window.L) { toast("Carte indisponible. Vérifie ta connexion internet."); return; }
   carteActive = !carteActive;
   const el = $("#carteMap");
   el.hidden = !carteActive;
   $("#etat-carte").hidden = !carteActive;
   $("#bouton-carte").setAttribute("aria-pressed", String(carteActive));
-  $("#bouton-carte").textContent = carteActive ? "Liste" : "Carte";
+  $('[data-act="list"]').setAttribute("aria-pressed", String(!carteActive));
   if (carteActive && !mapInstance) {
     mapInstance = L.map(el).setView([48.8566, 2.3522], 12);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {attribution:"© OpenStreetMap"}).addTo(mapInstance);
     marqueurs = L.layerGroup().addTo(mapInstance);
+    mapInstance.on("zoomend",()=>{if(carteActive)tracerSorties(dernieresPositions);});
   }
   rListe();
-  if (carteActive) requestAnimationFrame(() => mapInstance.invalidateSize());
+  if (carteActive) requestAnimationFrame(() => {mapInstance.invalidateSize(); if(dernieresPositions.length && dernieresPositions.length<12)mapInstance.fitBounds(dernieresPositions.map(e=>[e.lat,e.lon]),{maxZoom:13,padding:[50,60],animate:false});});
 }
 function profilRoom(id){const r=S.rooms.find(x=>x.id===id);if(!r)return; if(r.orga!==S.pseudo){toast("Seul le créateur peut modifier cette room.");return;}
  ouvrir(`<div class="pad"><h2>Gérer la room</h2><form data-form="edit-room" data-id="${id}"><label>Nom<input name="nom" maxlength="60" required value="${esc(r.nom)}"></label><label>Rendez-vous<input name="rdv" maxlength="100" required value="${esc(r.rdv)}"></label><label>Capacité (2 à 20)<input name="max" type="number" min="2" max="20" value="${Math.max(2,Math.min(20,+r.max||4))}"></label><button class="btn">Enregistrer</button><button type="button" class="btn clair" data-act="supprimer-room" data-id="${id}">Supprimer la room</button></form></div>`);
 }
-const originalRListe=rListe;
-rListe=function(){
- const q=$("#q").value.toLowerCase(),g=$("#gratuit").checked,quartier=$("#quartier")?.value||"",max=$("#prixMax")?.value;
- let l=EVENEMENTS.filter(e=>(cat==="Tout"||e.categorie===cat)&&(!jourSel||e.date===jourSel)&&rapideOk(e)&&(!g||e.prix===0)&&(!quartier||e.quartier===quartier)&&(max===""||max==null||(e.prix!=null&&e.prix<=+max))&&(e.titre+" "+e.lieu+" "+e.quartier+" "+e.description).toLowerCase().includes(q));
- const tri=$("#tri")?.value||"date";
- l.sort((a,b)=>tri==="prix"?(Number(a.prix??Infinity)-Number(b.prix??Infinity)):tri==="titre"?a.titre.localeCompare(b.titre,"fr"):tri==="rooms"?roomsDe(b.id).length-roomsDe(a.id).length:(a.date+a.heure).localeCompare(b.date+b.heure));
- $("#resultats").textContent = l.length.toLocaleString("fr-FR") + (l.length === 1 ? " sortie" : " sorties");
- $("#effacer-filtres").hidden = !(q || g || quartier || max || jourSel || rapide || cat !== "Tout" || $("#tri").value !== "date");
- const groupes = new Map();
- for (const evenement of l) {
-   if (!groupes.has(evenement.date)) groupes.set(evenement.date, []);
-   groupes.get(evenement.date).push(evenement);
- }
- $("#liste").innerHTML=[...groupes].map(([d,groupe])=>`<h2 class="jour"><b>${parts(d)[1]}</b>${parts(d)[0]}<small>${parts(d)[2]}</small></h2><div class="grille">${groupe.map(carte).join("")}</div>`).join("")||`<p class="vide">Aucun événement ne correspond. Essaie d’autres filtres.</p>`;
- $("#liste").hidden=carteActive;
- if (carteActive) chargerCarte(l);
-};
-const originalRender=render;
-render=function(){originalRender();const q=$("#quartier");if(q){const selected=q.value,qs=[...new Set(EVENEMENTS.map(e=>e.quartier).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr"));q.innerHTML='<option value="">Tous les quartiers</option>'+qs.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");q.value=qs.includes(selected)?selected:"";}rListe();};
 const originalOuvrirRoom=ouvrirRoom;
 ouvrirRoom=function(id){originalOuvrirRoom(id);const r=S.rooms.find(x=>x.id===id);if(!r)return;const pad=fen.querySelector(".pad");if(!pad)return;
  if(r.orga===S.pseudo){const b=document.createElement("button");b.className="btn clair";b.textContent="Modifier / gérer la room";b.dataset.act="gerer-room";b.dataset.id=id;pad.insertBefore(b,pad.children[2]||null);}
  const chat=pad.querySelector(".chat");if(chat){chat.innerHTML=r.messages.map(m=>`<p><b>${esc(m.auteur)}</b> ${esc(m.texte)}<br><small class="msg-date">${m.date?new Date(m.date).toLocaleString("fr-FR"):""}</small></p>`).join("")||'<p class="vide">Aucun message.</p>';chat.scrollTop=chat.scrollHeight;}
 };
-document.addEventListener("change",e=>{if(["tri","quartier","prixMax"].includes(e.target.id))rListe();});
 document.addEventListener("click",e=>{
  const b=e.target.closest("[data-act]");if(!b)return;const {act,id}=b.dataset;
- if(act==="theme"){document.body.classList.toggle("dark");localStorage.setItem("lifeexplorer-theme",document.body.classList.contains("dark")?"dark":"light");b.textContent=document.body.classList.contains("dark")?"☀":"☾";}
- else if(act==="share")partager(ev(id));
- else if(act==="map")ouvrirCarte();
+ if(act==="share")partager(ev(id));
+ else if(act==="map" || act==="list")ouvrirCarte(act==="map");
  else if(act==="ce-soir"){rapide="auj";jourSel="";rFiltres();rListe();window.scrollTo({top:$("#jours").offsetTop-80,behavior:"smooth"});}
  else if(act==="gerer-room")profilRoom(id);
  else if(act==="supprimer-room"){const r=S.rooms.find(x=>x.id===id);if(r&&r.orga===S.pseudo&&confirm("Supprimer définitivement cette room ?")){S.rooms=S.rooms.filter(x=>x.id!==id);save();fen.close();render();toast("Room supprimée");}}
@@ -827,36 +1122,49 @@ document.addEventListener("submit",e=>{
 /* Contrôle de capacité des rooms : 2 à 20 personnes. */
 const ancienFormRoom=formRoom;
 formRoom=function(id){if(!moi())return;ouvrir(`<div class="pad"><h2>Créer une room</h2><p class="meta">${esc(ev(id).titre)}</p><form data-form="room" data-id="${esc(id)}"><label>Nom de la room<input name="nom" required maxlength="60" placeholder="Ex. On y va ensemble ?"></label><label>Point et heure de rendez-vous<input name="rdv" required maxlength="100" placeholder="Ex. devant l’entrée, 10 min avant"></label><label>Taille de la room (2 à 20)<input name="max" type="number" min="2" max="20" value="4"></label><button class="btn">Créer la room</button><button type="button" class="btn clair" data-act="ev" data-id="${esc(id)}">Retour à l’événement</button></form></div>`);};
-/* Reprise du submit room pour prendre en charge la nouvelle capacité. */
-const submitOriginalHandler = null;
-const originalSubmitRoom= S.rooms;
-/* Initialisation thème et état d'import */
-if(localStorage.getItem("lifeexplorer-theme")!=="light"){document.body.classList.add("dark");$("#themeBtn").textContent="☀";}
-$("#liste").innerHTML='<div class="grille"><div class="squelette"></div><div class="squelette"></div><div class="squelette"></div></div>';
+try {document.body.classList.toggle("dark",localStorage.getItem("lifeexplorer-theme")!=="light");} catch {document.body.classList.add("dark");}
+$("#liste").innerHTML='<div class="grille"><div class="squelette"></div><div class="squelette"></div><div class="squelette"></div><div class="squelette"></div></div>';
 /* URL partageable : filtre de catégorie et événement. */
 const paramsURL=new URLSearchParams(location.search);
 if(paramsURL.has("cat")&&(["Tout",...CATEGORIES].includes(paramsURL.get("cat"))))cat=paramsURL.get("cat");
 if(paramsURL.has("date")&&safeDate(paramsURL.get("date")))jourSel=paramsURL.get("date");
-if(paramsURL.has("event")){const wanted=paramsURL.get("event");setTimeout(()=>{if(EVENEMENTS.some(x=>x.id===wanted))ouvrirEv(wanted);},500);}
-/* Validation légère et journalisation du flux JSON. */
-
-
-/* ============ 8. TABLEAU DE BORD : à venir, pouls de Paris, plus attendus, rooms ============ */
-const badgeJour = d => d === iso(0) ? "Aujourd’hui" : new Date(d + "T12:00").toLocaleDateString("fr-FR", {day:"numeric", month:"short"});
-function rPouls() {
-  const jours = Array.from({length: 14}, (_, i) => iso(i)), n = d => EVENEMENTS.filter(e => e.date === d).length;
-  const max = Math.max(1, ...jours.map(n)), W = 1000, H = 190, dx = W / jours.length;
-  const pts = jours.map((d, i) => [dx * (i + .5), 140 - (n(d) / max) * 100]);
-  let path = `M${pts[0][0]} ${pts[0][1]}`;
-  for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], m = (x0 + x1) / 2; path += ` C${m} ${y0} ${m} ${y1} ${x1} ${y1}`; }
-  const pins = jours.map((d, i) => { const c = n(d); if (!c) return ""; const [bg] = coul(EVENEMENTS.find(e => e.date === d));
-    return `<g class="pin" data-act="jour" data-v="${d}" tabindex="0" role="button" aria-label="${c} événements le ${jour(d)}"><circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="${12 + Math.min(c, 30) / 3}" fill="${bg}"/><text x="${pts[i][0]}" y="${pts[i][1] + 4}" text-anchor="middle" style="fill:#fff;font-weight:800">${c > 99 ? "99+" : c}</text></g>`; }).join("");
-  const axes = jours.map((d, i) => `<text x="${pts[i][0]}" y="${H - 8}" text-anchor="middle">${court(d)}</text>`).join("");
-  $("#pouls").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Nombre d’événements par jour sur 14 jours"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#FF3D6E"/><stop offset=".5" stop-color="#7B5CFF"/><stop offset="1" stop-color="#14C8A8"/></linearGradient></defs><path d="${path}" fill="none" stroke="url(#pg)" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round"/>${pins}${axes}</svg>`;
+/* Nombres issus des dates du catalogue. Les autres filtres restent appliqués. */
+function rPouls(base,dates,auj) {
+  const jours=Array.from({length:7},(_,i)=>decalerJour(auj,i));
+  const nombres=jours.map(d=>base.filter(e=>dateCatalogue(e)===d).length);
+  const max=Math.max(1,...nombres);
+  const pts=nombres.map((n,i)=>[50+100*i,58-50*Math.sqrt(n/max)]);
+  let chemin="M0 "+pts[0][1]+" H50";
+  for(let i=1;i<pts.length;i++) {
+    const [x,y]=pts[i], milieu=x-50;
+    chemin+=" C"+milieu+" "+pts[i-1][1]+" "+milieu+" "+y+" "+x+" "+y;
+  }
+  chemin+=" H700";
+  const graphe=$("#pouls");
+  graphe.innerHTML=`<svg viewBox="0 0 700 68" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="lueur" x1="0" x2="0" y1="0" y2="1"><stop stop-color="currentColor" stop-opacity=".53"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+    <path d="${chemin} V68 H0 Z" fill="url(#lueur)"/>
+    <path d="${chemin}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    </svg>` + jours.map((d,i)=>{
+      const actif=dates.includes(d), pic=!dates.length && nombres[i]===max && nombres.indexOf(max)===i;
+      const label=nombres[i]+" sortie"+(nombres[i]===1?"":"s")+" · "+jour(d);
+      return `<button data-jour="${d}" class="${pic?"pic":""}" style="--niveau:${pts[i][1]}px" aria-pressed="${actif}" aria-label="${label}" title="${label}">
+        <i></i><span>${court(d).split(" ")[0].replace(".","")} ${Number(d.slice(-2))}</span></button>`;
+    }).join("");
+  const message = i => nombres[i]+" sortie"+(nombres[i]===1?"":"s")+" · "+court(jours[i]);
+  const index = dates.length===1 ? jours.indexOf(dates[0]) : -1;
+  const defaut = () => $("#mesure").textContent=index<0?"Sorties par jour":message(index);
+  defaut();
+  graphe.querySelectorAll("button").forEach((b,i)=>{
+    b.onpointerenter=b.onfocus=()=>$("#mesure").textContent=message(i);
+    b.onpointerleave=b.onblur=defaut;
+    b.onclick=()=>{
+      rapide=""; jourSel=index===i?"":jours[i];
+      rFiltres(); rListe();
+      graphe.querySelectorAll("button")[i].focus({preventScroll:true});
+    };
+  });
 }
-
-
-
 function rFavoris() {
   const selection = EVENEMENTS.filter(e => estFav(e.id));
   $("#liste-favoris").innerHTML = selection.map(carte).join("") ||
@@ -875,15 +1183,8 @@ function afficherDestination() {
   }
 }
 window.addEventListener("hashchange", afficherDestination);
-const renderBase = render;
-render = function () { renderBase(); rPouls(); rFavoris(); };
-afficherDestination();
 
-document.addEventListener("click", e => {
-  const b = e.target.closest("[data-act]"); if (!b) return;
-  if (["map", "rapide", "jour"].includes(b.dataset.act) && $("#evenements").hidden) vue("evenements");
-  if (b.closest(".pin")) $("#agenda").scrollIntoView({behavior: "smooth"});
-});
+chargerCatalogue();
 </script>
 <dialog id="compte-social">
   <div class="pad">
@@ -912,20 +1213,22 @@ document.addEventListener("click", e => {
       </form>
     </section>
     <section data-mode="compte" hidden>
-      <header class="profil-entete">
-        <div class="profil-portrait"><span class="profil-avatar" id="social-avatar"></span><button type="button" id="profil-photo-rapide" aria-label="Changer la photo de profil">📷</button></div>
-        <div><h2><span id="social-nom">Mon profil</span> <span id="profil-verifie" title="Identité vérifiée" aria-label="Adresse e-mail vérifiée" hidden>✓</span></h2><p id="profil-identite"></p><button type="button" class="btn clair" id="ouvrir-infos-profil" aria-label="Informations sur le compte">ⓘ</button><p id="profil-membre" hidden></p></div>
-        
-        <button type="button" id="profil-reglages" aria-label="Paramètres du compte">⚙</button>
+      <header class="profil-entete profil-entete-compact">
+        <div class="profil-portrait"><span class="profil-avatar" id="social-avatar"></span><button type="button" id="profil-photo-rapide" aria-label="Changer la photo de profil"><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-camera"/></svg></button></div>
+        <div class="profil-identite-compact"><div class="profil-nom-ligne"><h2><span id="social-nom">Mon profil</span> <span id="profil-verifie" title="Identité vérifiée" aria-label="Identité vérifiée" hidden>✓</span></h2>
+          <button type="button" id="profil-reglages" aria-label="Paramètres du compte"><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-gear"/></svg></button><button type="button" class="btn clair" id="ouvrir-infos-profil" aria-label="Informations sur le compte"><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-info"/></svg></button></div>
+          <p id="profil-identite"></p><p id="profil-membre" hidden></p>
+          <div class="profil-statistiques profil-statistiques-inline">
+            <button type="button" data-profil-cible="social-sorties"><strong id="profil-sorties-total">0</strong>Sorties faites</button>
+            <button type="button" data-profil-vue="rooms"><strong>0</strong>Rooms</button>
+            <button type="button" data-profil-vue="notifications"><strong id="profil-abonnes">—</strong>Abonnés</button>
+            <button type="button" data-profil-vue="notifications"><strong id="profil-abonnements">—</strong>Abonnements</button>
+          </div>
+        </div>
       </header>
-      <section class="profil-bio"><h3>Bio</h3><p id="social-bio"></p></section>
+      <section class="profil-bio"><h3>Biographie</h3><p id="social-bio"></p></section>
       <div id="profil-tags" class="profil-tags"></div>
-      <div class="profil-statistiques">
-        <button type="button" data-profil-cible="social-sorties"><strong id="profil-sorties-total">—</strong>Sorties faites</button>
-        <button type="button" data-profil-vue="rooms"><strong>0</strong>Rooms</button>
-        <button type="button" data-profil-vue="notifications"><strong id="profil-abonnes">—</strong>Abonnés</button>
-        <button type="button" data-profil-vue="notifications"><strong id="profil-abonnements">—</strong>Abonnements</button>
-      </div>
+      <button type="button" class="btn clair profil-action-modifier" id="profil-modifier-direct">Modifier mon profil</button>
       <div id="profil-edition" hidden><section id="social-modifier"><h3>Modifier mon profil</h3><button type="button" class="btn clair" id="profil-retirer-photo">Retirer ma photo</button>
         <form id="social-profil">
           <label>Pseudo <input name="pseudo" required maxlength="24"></label>
@@ -944,10 +1247,11 @@ document.addEventListener("click", e => {
           <label class="profil-switch"><span>Rendre publics mon pseudo, mon avatar et ma bio</span><input type="checkbox" role="switch" name="is_public"></label>
           <button class="btn">Enregistrer le profil</button>
         </form>
-      </section>
       <p><a id="social-lien" hidden>Copier le lien de mon profil</a></p>
+      </section>
       <section id="profil-parametres"><h3>Paramètres du compte</h3>
         <form id="profil-preferences">
+          <label>Thème du site <select name="theme"><option value="light">Clair</option><option value="dark">Sombre</option></select></label>
           <label>Langue préférée <select name="langue"><option value="fr">Français</option><option value="en">English</option></select></label>
           <fieldset><legend>Notifications souhaitées</legend>
             <label class="profil-switch"><span>Nouvelle room</span><input type="checkbox" role="switch" name="room"></label>
@@ -962,27 +1266,18 @@ document.addEventListener("click", e => {
         
       </section>
       </div>
-      <div class="profil-rubrique"><h3>À venir</h3><ul id="profil-a-venir"></ul></div>
+      <div class="profil-onglets" role="tablist" aria-label="Mes activités"><button type="button" id="profil-tab-faites" role="tab" aria-selected="true" aria-controls="profil-historique">Activités réalisées</button><button type="button" id="profil-tab-prevues" tabindex="-1" role="tab" aria-selected="false" aria-controls="profil-prevues">Activités à venir</button></div><div id="profil-prevues" role="tabpanel" aria-labelledby="profil-tab-prevues" hidden><ul id="profil-a-venir"></ul></div>
     </section>
     <section data-mode="public" hidden>
       <h2 id="social-public-nom"></h2>
-      <p id="social-public-bio"></p><ul id="profil-public-prevues"></ul><div id="posts-publics"></div><p id="profil-public-compteurs"></p><button id="profil-suivre" type="button" class="btn" hidden>S’abonner</button><button id="profil-ami" type="button" class="btn clair" hidden>Ajouter en ami</button>
+      <p id="social-public-bio"></p><ul id="profil-public-prevues"></ul><p id="profil-public-compteurs"></p><button id="profil-suivre" type="button" class="btn" hidden>S’abonner</button><button id="profil-ami" type="button" class="btn clair" hidden>Ajouter en ami</button>
     </section>
-    <section>
-      <h3>Sorties faites</h3>
-      <ul id="social-sorties"></ul>
-    </section>
-      <section class="profil-rubrique" data-mode="compte" hidden><h3>Publications</h3><div id="posts-prives"></div><button type="button" class="btn" id="ajouter-post">＋ Ajouter un post</button>
-<div id="composer-post" hidden><form id="profil-post">
-<label>Titre <input name="titre" maxlength="80"></label>
-<label>Description <textarea name="caption" maxlength="800" rows="5" required placeholder="Qu’as-tu envie de partager ?"></textarea></label>
-<label class="profil-depot">＋ Ajouter des images<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
-<div id="post-miniatures" class="publication-photos"></div>
-<label><input name="public" type="checkbox"> Rendre public</label><button class="btn">Publier</button></form></div></section>
+    <section role="tabpanel" id="profil-historique" aria-labelledby="profil-tab-faites"><ul id="social-sorties"></ul></section>
+      
     <p role="status"></p>
   </div>
 </dialog>
 <dialog id="profil-panneau" aria-labelledby="profil-panneau-titre"><div class="profil-panneau-entete"><h2 id="profil-panneau-titre"></h2><button type="button" class="btn clair" id="profil-panneau-fermer" aria-label="Fermer">✕</button></div><div id="profil-panneau-contenu"></div><p id="profil-panneau-etat" role="status"></p></dialog>
-<script type="module" src="./social.js"></script>
+<script type="module" src="./social.js?v=decouvrir1"></script>
 </body>
 </html>
