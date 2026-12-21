@@ -132,12 +132,8 @@ function renderVisits(rows, editable) {
         const {error} = await client.from("event_visits").update({review:texte.trim() || null}).eq("user_id",user.id).eq("event_id",visit.event_id);
         if (error) throw error;
         await loadAccount();
-      }), boutonAmi("Créer un post", () => {
-        ouvrirPanneauProfil("Ajouter un post", composerProfil);
-        const champ = postForm.elements.caption;
-        if (!champ.value) champ.value = visit.title + " — ";
-        champ.focus();
       }));
+      li.append(boutonAmi("Ajouter une photo", () => ouvrirPhotoSortie(visit)));
       const remove = document.createElement("button");
       remove.type = "button";
       remove.textContent = "Retirer";
@@ -149,6 +145,7 @@ function renderVisits(rows, editable) {
       li.append(remove);
     }
     history.append(li);
+    afficherPhotosSortie(li,visit,editable).catch(() => {});
   }
 }
 
@@ -160,7 +157,7 @@ async function loadAccount() {
   ]);
   if (p.error) throw p.error;
   let v = premiereLecture;
-  if (v.error?.code === "42703") {
+  if (["42703","PGRST204"].includes(v.error?.code)) {
     v = await client.from("event_visits").select("event_id,title,event_date,is_public").eq("user_id",id).order("recorded_at",{ascending:false});
   }
   if (user?.id !== id) return;
@@ -178,10 +175,9 @@ async function loadAccount() {
   profileLink.hidden = !p.data?.is_public;
   await chargerFavoris(id);
   if (user?.id !== id) return;
-  afficherIdentite(user, p.data, v.data);
+  afficherIdentite(user, p.data, v.data || []);
   renderVisits(v.data || [], true);
   if (v.error) show("Historique indisponible : " + v.error.message);
-  run(() => chargerPosts(id,true));
   await chargerPhotoProfil(id);
 }
 
@@ -222,7 +218,7 @@ async function openPublic(id) {
   const {data, error} = await client.from("social_profiles").select("pseudo,avatar,bio").eq("user_id", id).eq("is_public", true).maybeSingle();
   if (error) throw error;
   if (!data) { renderVisits([], false); show("Ce profil est privé ou indisponible."); return; }
-  const {data: rows, error: visitsError} = await client.from("event_visits").select("title,event_date,review")
+  const {data: rows, error: visitsError} = await client.from("event_visits").select("user_id,event_id,title,event_date,review")
     .eq("user_id", id).eq("is_public", true).order("event_date", {ascending: false});
   if (visitsError) throw visitsError;
   dialog.querySelector("#social-public-nom").textContent = data.avatar + " " + data.pseudo;
@@ -231,7 +227,6 @@ async function openPublic(id) {
   await afficherCompteurs(id, true);
   await afficherBoutonAmi(id);
   await afficherSortiesPrevues(id,true);
-  run(() => chargerPosts(id,false));
   show();
 }
 
@@ -441,7 +436,7 @@ document.addEventListener("click", event => {
   const button = event.target.closest("[data-sortie-faite]");
   if (!button) return;
   const selected = {event_id: button.dataset.sortieFaite, title: button.dataset.sortieTitre, event_date: button.dataset.sortieDate || null};
-  if (selected.event_date >= dateParisCompte()) { show("Tu pourras confirmer ta participation après la sortie."); return; }
+  if ((button.dataset.sortieFin || selected.event_date) >= dateParisCompte()) { show("Tu pourras confirmer ta participation après la sortie."); return; }
   run(async () => {
     if (!user) return openAccount();
     const {error} = await client.from("event_visits").upsert({user_id: user.id, ...selected}, {ignoreDuplicates: true});
@@ -631,8 +626,8 @@ function dateParisCompte() {
 async function afficherSortiesPrevues(id, publicView = false) {
   const element = dialog.querySelector(publicView ? "#profil-public-prevues" : "#profil-a-venir");
   if (!element) return;
-  let requete = client.from("event_plans").select("event_id,title,event_date,is_public,visit_date")
-    .eq("user_id", id).gte("event_date", dateParisCompte()).order("event_date");
+  let requete = client.from("event_plans").select("*")
+    .eq("user_id", id).order("event_date");
   if (publicView) requete = requete.eq("is_public",true);
   const {data,error} = await requete;
   if (error) { element.textContent = "Agenda personnel indisponible : " + error.message; return; }
@@ -644,6 +639,8 @@ async function afficherSortiesPrevues(id, publicView = false) {
     element.append(li);
   }
   for (const item of data) {
+    const dateEffective = item.visit_date || item.event_date;
+    if (publicView && dateEffective < dateParisCompte()) continue;
     const li = document.createElement("li");
     li.className = "profil-sortie-prevue";
     const evenement = EVENEMENTS.find(e => e.id === item.event_id);
@@ -654,6 +651,16 @@ async function afficherSortiesPrevues(id, publicView = false) {
       const modifier = boutonAmi("✎", () => ouvrirEditionSortie(id,item,evenement));
       modifier.setAttribute("aria-label","Modifier " + item.title);
       li.append(modifier);
+      if (dateEffective < dateParisCompte()) {
+        li.append(boutonAmi("Confirmer ma participation", async () => {
+          const {error} = await client.from("event_visits").upsert({user_id:id,event_id:item.event_id,title:item.title,event_date:dateEffective},{ignoreDuplicates:true});
+          if (error) throw error;
+          const retrait = await client.from("event_plans").delete().eq("user_id",id).eq("event_id",item.event_id);
+          if (retrait.error) throw retrait.error;
+          await loadAccount();
+          show("Sortie ajoutée à ton historique.");
+        }));
+      }
     }
     element.append(li);
   }
@@ -664,7 +671,7 @@ document.addEventListener("click", event => {
   run(async () => {
     if (!user || !profilPret) return openAccount();
     const {sortiePrevue,sortieTitre,sortieDate} = bouton.dataset;
-    if (!sortieDate || sortieDate < dateParisCompte()) { show("Cette sortie est terminée."); return; }
+    if (!sortieDate || (bouton.dataset.sortieFin || sortieDate) < dateParisCompte()) { show("Cette sortie est terminée."); return; }
     const {error} = await client.from("event_plans").upsert({
       user_id:user.id,event_id:sortiePrevue,title:sortieTitre,event_date:sortieDate
     },{ignoreDuplicates:true});
@@ -679,133 +686,14 @@ dialog.addEventListener("cancel", event => {
   quitterPageProfil();
 });
 
-const postForm = dialog.querySelector("#profil-post");
-const mediaPosts = client.storage.from("profile-photos");
 function textePost(tag, valeur) {
   const element = document.createElement(tag);
   element.textContent = valeur;
   return element;
 }
-async function chargerPosts(id, prive) {
-  const cible = dialog.querySelector(prive ? "#posts-prives" : "#posts-publics");
-  let requete = client.from("profile_posts").select("*,profile_post_likes(user_id),profile_post_comments(body,created_at)").eq("user_id",id);
-  if (!prive) requete = requete.eq("is_public",true);
-  const {data,error} = await requete.order("created_at",{ascending:false}).limit(30);
-  if (error) { cible.textContent = "Publications indisponibles. Vérifie la migration Supabase."; return; }
-  if (prive && user?.id !== id) return;
-  cible.replaceChildren();
-  if (!data.length && prive) cible.append(textePost("p","Aucune publication."));
-  for (const post of data) {
-    const article = document.createElement("article");
-    article.className = "publication-profil";
-    article.id = "post-" + post.id;
-    const images = document.createElement("div");
-    images.className = "publication-photos";
-    for (let i=0;i<post.photos;i++) {
-      const image = new Image();
-      image.alt = "Photo " + (i + 1) + " de la publication";
-      image.loading = "lazy";
-      images.append(image);
-      mediaPosts.createSignedUrl(id + "/posts/" + post.id + "/" + i,120).then(({data}) => {
-        if (data && image.isConnected) image.src = data.signedUrl;
-      });
-    }
-    if (post.title) article.append(textePost("h3",post.title));
-    if (post.photos) article.append(images);
-    article.append(textePost("p",post.caption));
-    const likes = post.profile_post_likes;
-    const aime = likes.some(l => l.user_id === user?.id);
-    article.append(textePost("small",likes.length + " J’aime"));
-    if (user && profilPret && post.is_public) {
-      article.append(boutonAmi(aime ? "Retirer J’aime" : "J’aime",async () => {
-        const table = client.from("profile_post_likes");
-        const {error} = aime ? await table.delete().eq("post_id",post.id).eq("user_id",user.id)
-          : await table.insert({post_id:post.id,user_id:user.id});
-        if (error) throw error;
-        await chargerPosts(id,prive);
-      }));
-    }
-    if (post.is_public) article.append(boutonAmi("Partager",async () => {
-      const lien = new URL(location.pathname,location.origin);
-      lien.searchParams.set("profil",id);
-      lien.searchParams.set("post",post.id);
-      await navigator.clipboard.writeText(lien.href);
-      show("Lien copié. Il est accessible tant que le profil et la publication sont publics.");
-    }));
-    if (prive) article.append(boutonAmi(post.is_public ? "Rendre privé" : "Rendre public",async () => {
-      const {error} = await client.from("profile_posts").update({is_public:!post.is_public}).eq("id",post.id).eq("user_id",id);
-      if (error) throw error;
-      await chargerPosts(id,prive);
-    }));
-    for (const c of post.profile_post_comments) article.append(textePost("p",c.body));
-    if (user && profilPret && post.is_public) {
-      const form = document.createElement("form");
-      const input = document.createElement("input");
-      input.required = true; input.maxLength = 500; input.placeholder = "Ajouter un commentaire";
-      input.setAttribute("aria-label","Commentaire");
-      const bouton = textePost("button","Commenter");
-      form.append(input,bouton);
-      form.addEventListener("submit",event => {
-        event.preventDefault();
-        run(async () => {
-          if (!input.value.trim() || bouton.disabled) return;
-          bouton.disabled = true;
-          try {
-            const {error} = await client.from("profile_post_comments").insert({post_id:post.id,user_id:user.id,body:input.value.trim()});
-            if (error) throw error;
-            await chargerPosts(id,prive);
-          } finally { bouton.disabled = false; }
-        });
-      });
-      article.append(form);
-    }
-    cible.append(article);
-  }
-  const postId = new URLSearchParams(location.search).get("post");
-  if (!prive && postId) document.getElementById("post-" + postId)?.scrollIntoView({block:"nearest"});
-}
-postForm.addEventListener("submit",event => {
-  event.preventDefault();
-  run(async () => {
-    const bouton = postForm.querySelector("button"), fields = postForm.elements;
-    if (bouton.disabled) return;
-    if (!user || !profilPret) { show("Enregistre d’abord ton profil avant de publier."); return; }
-    const photos = [...fields.photos.files], caption = fields.caption.value.trim();
-    if (!caption || photos.length > 4 || photos.some(p => !["image/jpeg","image/png","image/webp"].includes(p.type) || p.size > 2097152)) {
-      show("Ajoute une description. Tu peux joindre jusqu’à 4 images de 2 Mo chacune.");
-      return;
-    }
-    const userId = user.id, id = crypto.randomUUID(), fichiers = [];
-    bouton.disabled = true;
-    try {
-      for (const [i,photo] of photos.entries()) {
-        const chemin = userId + "/posts/" + id + "/" + i;
-        const {error} = await mediaPosts.upload(chemin,photo,{contentType:photo.type});
-        if (error) throw error;
-        fichiers.push(chemin);
-      }
-      const titre = fields.titre.value.trim();
-      let {error} = await client.from("profile_posts").insert({id,user_id:userId,caption,title:titre || null,photos:photos.length,is_public:fields.public.checked});
-      if (error?.code === "PGRST204" && photos.length) {
-        ({error} = await client.from("profile_posts").insert({id,user_id:userId,caption:[titre,caption].filter(Boolean).join("\n").slice(0,800),photos:photos.length,is_public:fields.public.checked}));
-      }
-      if (error) throw error;
-    } catch (error) {
-      if (fichiers.length) await mediaPosts.remove(fichiers);
-      throw error;
-    } finally { bouton.disabled = false; }
-    postForm.reset();
-    actualiserMiniatures();
-    panneauProfil.close();
-    await chargerPosts(userId,true);
-    show("Publication enregistrée.");
-  });
-});
-
 const panneauProfil = document.querySelector("#profil-panneau");
 const contenuPanneau = document.querySelector("#profil-panneau-contenu");
 const editionProfil = dialog.querySelector("#profil-edition");
-const composerProfil = dialog.querySelector("#composer-post");
 let deplacementProfil;
 function restaurerPanneauProfil() {
   if (!deplacementProfil) return;
@@ -837,23 +725,6 @@ document.querySelector("#profil-panneau-fermer").addEventListener("click",() => 
 dialog.querySelector("#ouvrir-infos-profil").addEventListener("click",() => {
   ouvrirPanneauProfil("Informations du compte",textePost("p",dialog.querySelector("#profil-membre").textContent));
 });
-dialog.querySelector("#ajouter-post").addEventListener("click",() => ouvrirPanneauProfil("Ajouter un post",composerProfil));
-let miniatures = [];
-function actualiserMiniatures() {
-  miniatures.forEach(url => URL.revokeObjectURL(url));
-  miniatures = [];
-  const conteneur = document.querySelector("#post-miniatures");
-  conteneur.replaceChildren();
-  for (const fichier of [...postForm.elements.photos.files].slice(0,4)) {
-    if (!["image/jpeg","image/png","image/webp"].includes(fichier.type) || fichier.size > 2097152) continue;
-    const img = new Image();
-    img.alt = "Aperçu de " + fichier.name;
-    img.src = URL.createObjectURL(fichier);
-    miniatures.push(img.src);
-    conteneur.append(img);
-  }
-}
-postForm.elements.photos.addEventListener("change",actualiserMiniatures);
 function dateCourteProfil(date) {
   return new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"short",timeZone:"UTC"}).format(new Date(date+"T12:00:00Z"));
 }
@@ -968,3 +839,62 @@ document.querySelector("#profil-retirer-photo").addEventListener("click", () => 
   dialog.querySelector("#social-avatar").replaceChildren(personnagePixel(id));
   show("Photo retirée.");
 }));
+
+async function afficherPhotosSortie(li,visit,editable) {
+  const id = editable ? user?.id : visit.user_id;
+  if (!id) return;
+  const {data,error} = await client.from("visit_photos").select("id").eq("user_id",id).eq("event_id",visit.event_id);
+  if (error || !li.isConnected) return;
+  const galerie = document.createElement("div");
+  galerie.className = "publication-photos";
+  const bucket = client.storage.from("profile-photos");
+  for (const photo of data) {
+    const chemin = id + "/visits/" + photo.id;
+    const figure = document.createElement("figure");
+    const image = new Image();
+    image.alt = "Photo de la sortie";
+    image.loading = "lazy";
+    figure.append(image);
+    galerie.append(figure);
+    bucket.createSignedUrl(chemin,120).then(({data}) => {if (data && image.isConnected) image.src=data.signedUrl;});
+    if (editable) figure.append(boutonAmi("Retirer",async () => {
+      const {error} = await client.from("visit_photos").delete().eq("user_id",id).eq("event_id",visit.event_id).eq("id",photo.id);
+      if (error) throw error;
+      await bucket.remove([chemin]);
+      await loadAccount();
+    }));
+  }
+  li.append(galerie);
+}
+function ouvrirPhotoSortie(visit) {
+  const form = document.createElement("form");
+  const champ = document.createElement("input");
+  champ.type="file"; champ.accept="image/jpeg,image/png,image/webp"; champ.required=true;
+  const bouton = textePost("button","Ajouter la photo");
+  bouton.className="btn";
+  form.append(champ,bouton);
+  form.addEventListener("submit",event => {
+    event.preventDefault();
+    run(async () => {
+      const photo=champ.files[0];
+      if (!user || !photo || bouton.disabled) return;
+      if (!["image/jpeg","image/png","image/webp"].includes(photo.type) || photo.size>2097152) {
+        show("Choisis une image JPEG, PNG ou WebP de 2 Mo maximum.");
+        return;
+      }
+      const id=user.id, photoId=crypto.randomUUID(), chemin=id+"/visits/"+photoId;
+      const bucket=client.storage.from("profile-photos");
+      bouton.disabled=true;
+      try {
+        const {error}=await bucket.upload(chemin,photo,{contentType:photo.type});
+        if (error) throw error;
+        const resultat=await client.from("visit_photos").insert({user_id:id,event_id:visit.event_id,id:photoId});
+        if (resultat.error) {await bucket.remove([chemin]);throw resultat.error;}
+        panneauProfil.close();
+        await loadAccount();
+        show("Photo ajoutée à ta sortie.");
+      } finally {bouton.disabled=false;}
+    });
+  });
+  ouvrirPanneauProfil("Ajouter une photo à " + visit.title,form);
+}
