@@ -18,6 +18,11 @@ jobs:
           node-version: 20
       - name: Importer les événements
         run: node scripts/import.js
+      - name: Liste à relire
+        uses: actions/upload-artifact@v4
+        with:
+          name: evenements-a-relire
+          path: a-relire.json
       - name: Enregistrer le résultat
         run: |
           git config user.name "LifeExplorer bot"

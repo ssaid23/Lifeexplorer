@@ -1,13 +1,13 @@
       <section id="profil-parametres"><h3>Paramètres du compte</h3>
         <form id="profil-preferences">
           <label>Thème du site <select name="theme"><option value="light">Clair</option><option value="dark">Sombre</option></select></label>
-          <label>Langue préférée <select name="langue"><option value="fr">Français</option><option value="en">English</option></select></label>
-          <fieldset><legend>Notifications souhaitées</legend>
+          <label hidden>Langue préférée <select name="langue"><option value="fr">Français</option><option value="en">English</option></select></label>
+          <fieldset hidden><legend>Notifications souhaitées</legend>
             <label class="profil-switch"><span>Nouvelle room</span><input type="checkbox" role="switch" name="room"></label>
             <label class="profil-switch"><span>Rappel d’événement</span><input type="checkbox" role="switch" name="rappel"></label>
             <label class="profil-switch"><span>Nouveau message</span><input type="checkbox" role="switch" name="message"></label>
           </fieldset>
-          <p>L’envoi des notifications et la traduction du site restent à activer.</p>
+          
           <button class="btn">Enregistrer les préférences</button>
         </form>
         <button type="button" class="btn clair" id="profil-supprimer">Supprimer mon compte</button>

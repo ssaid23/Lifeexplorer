@@ -12,7 +12,7 @@ Ouvrir cette page au début d’une tâche, puis les fichiers correspondant à l
 | Profil et identité | src/account/profile.js, identity.js, profile-save-signout.js, src/html/profile.html, src/styles/profile*.css |
 | Activités | src/account/upcoming-activities.js, completed-activities.js, activity-edit.js, activity-photos.js |
 | Favoris | src/discovery/favorites-start.js, account-bridge.js, src/account/favorites*.js |
-| Rooms | src/discovery/rooms.js, room-actions.js, src/html/rooms-footer.html |
+| Rooms | src/account/rooms-online.js, src/discovery/rooms.js, src/html/rooms-footer.html, supabase/migrations/20261221120000_rooms.sql |
 | Amis et notifications | src/account/friends-notifications.js, src/html/friends-notifications.html |
 | Connexion | src/account/auth.js, session.js, session-helpers.js, client.js, src/html/auth.html |
 | Thème | src/account/theme-tabs.js, preferences.js, src/html/settings.html, src/styles/theme-navigation.css |
@@ -32,3 +32,5 @@ Le manifeste conserve l'ordre exact des fragments HTML, CSS et JavaScript. Les s
 ## Demandes réutilisables
 
 Nouvelle conversation par fonctionnalité si nécessaire. Donner le résultat attendu, le comportement actuel, les éléments à préserver, et une capture ou l'erreur exacte lorsqu'elle existe. Consulter la mémoire Obsidian avant d’ouvrir l’historique complet. Actualiser le résumé seulement sur les décisions et résultats vérifiés.
+
+Relecture du catalogue : data/decisions.json. Une décision false retire une sortie ; true la marque comme relue si elle est éligible. Les entrées non relues suivent le score automatique. Le workflow produit un artefact evenements-a-relire.

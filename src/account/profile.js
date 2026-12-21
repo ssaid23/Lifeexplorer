@@ -27,7 +27,7 @@ async function loadAccount() {
   afficherIdentite(user, p.data, v.data || []);
   renderVisits(v.data || [], true);
   if (v.error) show("Historique indisponible : " + v.error.message);
-  await Promise.all([chargerPhotoProfil(id), afficherSortiesPrevues(id)]);
+  await Promise.all([chargerPhotoProfil(id), afficherSortiesPrevues(id), actualiserCompteurRooms(id).catch(()=>{})]);
 }
 
 async function run(action) {

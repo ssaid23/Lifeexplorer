@@ -1,6 +1,5 @@
 /* ============ 1. TES CONTENUS (à modifier) ============ */
-const CATEGORIES = ["Expos", "Concerts", "Ateliers créatifs", "Balades", "Marchés", "Famille", "Autres"];
-const MAX_ROOM = 4; /* nombre maximum de personnes par room */
+const CATEGORIES = ["Soirées & danse", "Cinéma", "Culture & rencontres", "Spectacles", "Sport & jeux", "Expos", "Concerts", "Ateliers créatifs", "Balades", "Marchés", "Famille", "Autres"];
 
 const dateParis = new Intl.DateTimeFormat("fr-CA", {timeZone:"Europe/Paris", year:"numeric", month:"2-digit", day:"2-digit"});
 function decalerJour(date, n) {
@@ -25,7 +24,7 @@ let EVENEMENTS = [];
 const CLE = "lifeexplorer-v1";
 let S = {
   pseudo: "", avis: [], favoris: [], profil:{avatar:"🧭",bio:""},
-  rooms: [{id:"r1", evId:"e4", nom:"On y va à plusieurs ?", rdv:"Devant la sortie du métro, 14 h 50 (exemple)", orga:"Camille", max:4, participants:["Camille"], messages:[{auteur:"Camille", texte:"Qui veut venir avec moi ? Exemple de room."}]}]
+  rooms: []
 };
 try { const d = JSON.parse(localStorage.getItem(CLE)); if (d && typeof d === "object") S = {...S,...d, avis:Array.isArray(d.avis)?d.avis:[], rooms:Array.isArray(d.rooms)?d.rooms:[], favoris:Array.isArray(d.favoris)?d.favoris:[], profil:d.profil||{avatar:"🧭",bio:""}}; } catch(e) { console.warn("Données locales illisibles :",e); }
 const save = () => { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch(e) { alert("Espace de stockage plein : supprime des avis avec photos."); } };
@@ -36,4 +35,4 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 const prix = p => p === 0 ? "Gratuit" : p == null ? "Tarif sur la fiche de l’événement" : p + " €";
 const jour = d => new Date(d + "T12:00").toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"});
-const COUL = {"Tout":["#1A1033","#fff"],"Concerts":["#FF3D8B","#fff"],"Expos":["#7B3FE4","#fff"],"Ateliers créatifs":["#FF8A1F","#1A1033"],"Balades":["#14C8A8","#1A1033"],"Marchés":["#FFD23F","#1A1033"],"Famille":["#2D9CFF","#fff"],"Autres":["#5B4B8A","#fff"]};
+const COUL = {"Tout":["#1A1033","#fff"],"Concerts":["#FF3D8B","#fff"],"Expos":["#7B3FE4","#fff"],"Ateliers créatifs":["#FF8A1F","#1A1033"],"Balades":["#14C8A8","#1A1033"],"Marchés":["#FFD23F","#1A1033"],"Famille":["#2D9CFF","#fff"],"Soirées & danse":["#C52F7A","#fff"],"Cinéma":["#654EA3","#fff"],"Culture & rencontres":["#2B8C85","#fff"],"Spectacles":["#A21CAF","#fff"],"Sport & jeux":["#0F766E","#fff"],"Autres":["#5B4B8A","#fff"]};

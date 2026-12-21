@@ -12,3 +12,11 @@
 @media(max-width:510px){.bascule button{font-size:13px}.catalogue-etat h2{font-size:21px}}
 @media(max-width:399px){.agenda-filtres label:nth-child(3) svg:first-child{display:none}.agenda-filtres label:nth-child(3) select{padding-left:12px}}
 
+
+.rapides{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;scrollbar-width:none;padding:3px}
+.rapides button{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font-weight:700}
+.rapides button[aria-pressed=true]{background:var(--action);border-color:transparent;color:#fff}
+.corps h3{-webkit-line-clamp:3}
+.prix.inconnu{font-weight:500}
+.accroche{margin:10px 0 0;font-size:clamp(15px,1.3vw,20px);font-weight:600}
+#pouls small{font-size:.72em;color:var(--mut)} @media(max-width:600px){#pouls small{display:block;line-height:1}.rapides button{padding:0 12px}}

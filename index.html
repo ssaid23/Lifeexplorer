@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Les sorties à Paris pour les 18-25 ans, jour par jour.">
+<meta property="og:title" content="LifeExplorer · Que faire à Paris ?">
+<meta property="og:description" content="Trouve une sortie et ne pars pas seul.">
+<meta property="og:image" content="https://ssaid23.github.io/Lifeexplorer/assets/paris-soir.jpg">
 <title>LifeExplorer</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='22' fill='%23FF3D8B'/%3E%3Cpath d='M24 8v5M24 13l4 11 5 14h-4.5c-1-4-2.5-6-4.5-6s-3.5 2-4.5 6H15l5-14z' fill='white'/%3E%3C/svg%3E">
@@ -444,6 +448,14 @@ dialog[open]{animation:profil-entree .18s ease-out}
 @media(max-width:510px){.bascule button{font-size:13px}.catalogue-etat h2{font-size:21px}}
 @media(max-width:399px){.agenda-filtres label:nth-child(3) svg:first-child{display:none}.agenda-filtres label:nth-child(3) select{padding-left:12px}}
 
+
+.rapides{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;scrollbar-width:none;padding:3px}
+.rapides button{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font-weight:700}
+.rapides button[aria-pressed=true]{background:var(--action);border-color:transparent;color:#fff}
+.corps h3{-webkit-line-clamp:3}
+.prix.inconnu{font-weight:500}
+.accroche{margin:10px 0 0;font-size:clamp(15px,1.3vw,20px);font-weight:600}
+#pouls small{font-size:.72em;color:var(--mut)} @media(max-width:600px){#pouls small{display:block;line-height:1}.rapides button{padding:0 12px}}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -498,7 +510,10 @@ dialog[open]{animation:profil-entree .18s ease-out}
 </header>
 <main id="contenu">
   <section id="evenements">
-    <div class="entete"><h1>Que faire à <span>Paris</span> ?</h1></div>
+    <div class="entete"><h1>Que faire à <span>Paris</span> ?</h1><p class="accroche">Des sorties pour les 18-25 ans. Viens seul, pars accompagné.</p></div>
+    <div class="rapides" role="group" aria-label="Raccourcis">
+      <button type="button" data-rapide="auj">Aujourd’hui</button><button type="button" data-rapide="dem">Demain</button><button type="button" data-rapide="we">Ce week-end</button><button type="button" data-rapide="gratuit">Gratuit</button>
+    </div>
     <div class="agenda-filtres" id="agenda">
       <label><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-cal"/></svg><select id="jours" aria-label="Date"><option value="">Toutes les dates</option></select><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-down"/></svg></label>
       <label><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-grid"/></svg><select id="cats" aria-label="Catégorie"><option value="Tout">Toutes catégories</option></select><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-down"/></svg></label>
@@ -512,10 +527,10 @@ dialog[open]{animation:profil-entree .18s ease-out}
     <div id="options" hidden>
       <label>Quartier<select id="quartier"><option value="">Tous les quartiers</option></select></label>
       <label>Prix maximum (€)<input id="prixMax" type="number" min="0" step="0.01" placeholder="Sans limite"></label>
-      <label>Trier par<select id="tri"><option value="date">Date</option><option value="prix">Prix croissant</option><option value="titre">Nom A–Z</option></select></label>
+      <label>Trier par<select id="tri"><option value="date">Date</option><option value="pertinence">Pertinence 18–25</option><option value="prix">Prix croissant</option><option value="titre">Nom A–Z</option></select></label>
     </div>
     <div class="rythme">
-      <div><h2>Le pouls de Paris</h2><p id="mesure">Sorties par jour</p></div>
+      <div><h2>Choisis ton jour</h2><p id="mesure">Sorties par jour</p></div>
       <div id="pouls" role="group" aria-label="Filtrer par jour sur les sept prochains jours"></div>
     </div>
     <div class="catalogue-etat">
@@ -530,19 +545,20 @@ dialog[open]{animation:profil-entree .18s ease-out}
     <section id="favoris" hidden>
     
     <h1 id="titre-favoris" tabindex="-1">Mes favoris</h1>
-    <div class="grille" id="liste-favoris"></div>
+    <p class="meta" id="favoris-statut">Sans compte, tes favoris restent dans ce navigateur.</p><div class="grille" id="liste-favoris"></div>
   </section>
   <section id="amis" hidden>
     <h1>Fil des amis</h1>
     <p id="amis-etat" role="status"></p>
+    <h2>Trouver un membre</h2>
+<form id="recherche-membre"><label>Pseudo <input name="pseudo" minlength="2" maxlength="24" required type="search"></label><button class="btn">Rechercher</button></form>
+<ul id="membres-trouves" aria-live="polite"></ul>
     <h2>Sorties partagées</h2><ul id="amis-fil"></ul>
 
   </section>
   <section id="notifications" hidden>
-<h1>Notifications</h1><h2>Demandes d’amitié</h2><ul id="amis-demandes"></ul>
-<h2>Trouver un membre</h2>
-<form id="recherche-membre"><label>Pseudo <input name="pseudo" minlength="2" maxlength="24" required type="search"></label><button class="btn">Rechercher</button></form>
-<ul id="membres-trouves" aria-live="polite"></ul>
+<h1>Notifications</h1><button class="btn clair" data-vue="amis">Trouver un membre</button><h2>Demandes d’amitié</h2><ul id="amis-demandes"></ul>
+
 </section>
 <section id="rooms" hidden>
     <div class="tete"><h2>Mes rooms</h2></div>
@@ -555,8 +571,7 @@ dialog[open]{animation:profil-entree .18s ease-out}
 
 <script>
 /* ============ 1. TES CONTENUS (à modifier) ============ */
-const CATEGORIES = ["Expos", "Concerts", "Ateliers créatifs", "Balades", "Marchés", "Famille", "Autres"];
-const MAX_ROOM = 4; /* nombre maximum de personnes par room */
+const CATEGORIES = ["Soirées & danse", "Cinéma", "Culture & rencontres", "Spectacles", "Sport & jeux", "Expos", "Concerts", "Ateliers créatifs", "Balades", "Marchés", "Famille", "Autres"];
 
 const dateParis = new Intl.DateTimeFormat("fr-CA", {timeZone:"Europe/Paris", year:"numeric", month:"2-digit", day:"2-digit"});
 function decalerJour(date, n) {
@@ -581,7 +596,7 @@ let EVENEMENTS = [];
 const CLE = "lifeexplorer-v1";
 let S = {
   pseudo: "", avis: [], favoris: [], profil:{avatar:"🧭",bio:""},
-  rooms: [{id:"r1", evId:"e4", nom:"On y va à plusieurs ?", rdv:"Devant la sortie du métro, 14 h 50 (exemple)", orga:"Camille", max:4, participants:["Camille"], messages:[{auteur:"Camille", texte:"Qui veut venir avec moi ? Exemple de room."}]}]
+  rooms: []
 };
 try { const d = JSON.parse(localStorage.getItem(CLE)); if (d && typeof d === "object") S = {...S,...d, avis:Array.isArray(d.avis)?d.avis:[], rooms:Array.isArray(d.rooms)?d.rooms:[], favoris:Array.isArray(d.favoris)?d.favoris:[], profil:d.profil||{avatar:"🧭",bio:""}}; } catch(e) { console.warn("Données locales illisibles :",e); }
 const save = () => { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch(e) { alert("Espace de stockage plein : supprime des avis avec photos."); } };
@@ -592,7 +607,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 const prix = p => p === 0 ? "Gratuit" : p == null ? "Tarif sur la fiche de l’événement" : p + " €";
 const jour = d => new Date(d + "T12:00").toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"});
-const COUL = {"Tout":["#1A1033","#fff"],"Concerts":["#FF3D8B","#fff"],"Expos":["#7B3FE4","#fff"],"Ateliers créatifs":["#FF8A1F","#1A1033"],"Balades":["#14C8A8","#1A1033"],"Marchés":["#FFD23F","#1A1033"],"Famille":["#2D9CFF","#fff"],"Autres":["#5B4B8A","#fff"]};
+const COUL = {"Tout":["#1A1033","#fff"],"Concerts":["#FF3D8B","#fff"],"Expos":["#7B3FE4","#fff"],"Ateliers créatifs":["#FF8A1F","#1A1033"],"Balades":["#14C8A8","#1A1033"],"Marchés":["#FFD23F","#1A1033"],"Famille":["#2D9CFF","#fff"],"Soirées & danse":["#C52F7A","#fff"],"Cinéma":["#654EA3","#fff"],"Culture & rencontres":["#2B8C85","#fff"],"Spectacles":["#A21CAF","#fff"],"Sport & jeux":["#0F766E","#fff"],"Autres":["#5B4B8A","#fff"]};
 /* Découverte : même sélection pour le graphique, la liste et la carte. */
 const icone = nom => `<svg class="ico" aria-hidden="true"><use href="#le-${nom}"/></svg>`;
 const dateCourte = new Intl.DateTimeFormat("fr-FR", {weekday:"short",day:"numeric",month:"short",timeZone:"UTC"});
@@ -604,11 +619,11 @@ function indexRecherche(e) {
   return textesRecherche.get(e);
 }
 const ev = id => EVENEMENTS.find(e => e.id === id);
-const roomsDe = id => S.rooms.filter(r => r.evId === id);
 const quand = e => jour(e.date) + (e.heure ? " à " + e.heure : "");
 const fen = $("#fen");
 let cat = "Tout", jourSel = "", rapide = "", selection = [], limite = 24;
 const dateCatalogue = e => e.date;
+const enCours = (e,d) => e.date <= d && d <= (e.fin || e.date);
 function datesChoisies(auj) {
   if (jourSel) return [jourSel];
   if (rapide === "auj") return [auj];
@@ -619,7 +634,7 @@ function datesChoisies(auj) {
 }
 function rFiltres() {
   const auj = iso(0), demain = decalerJour(auj,1);
-  const dates = [...new Set(EVENEMENTS.map(dateCatalogue))].filter(d => d > demain).sort();
+  const dates = [...new Set([...Array.from({length:29},(_,i) => decalerJour(auj,i+2)), ...EVENEMENTS.map(dateCatalogue).filter(d => d > demain)])].sort();
   $("#jours").replaceChildren(new Option("Toutes les dates",""),new Option("Aujourd’hui",":auj"),
     new Option("Demain",":dem"),new Option("Ce week-end",":we"),new Option("Sur 7 jours",":sept"),
     ...dates.map(d => new Option(court(d),d)));
@@ -642,13 +657,13 @@ function coeur(e) {
 }
 function carte(e) {
   const lieu = [e.lieu,e.quartier].filter(Boolean).join(" · ") || e.adresse || "Lieu à préciser";
-  const date = court(e.date)+(e.heure ? " · "+e.heure : "");
+  const date = e.fin && e.fin>e.date ? "Jusqu’au "+court(e.fin) : court(e.date)+(e.heure ? " · "+e.heure : "");
   return `<article class="carte">
     <button class="ouvrir-fiche" data-act="ev" data-id="${esc(e.id)}">
       ${affiche(e)}
       <div class="corps">
         <h3 title="${esc(e.titre)}">${esc(e.titre)}</h3>
-        <p>${icone("cal")}<time datetime="${e.date}">${date}</time></p>
+        <p>${icone("cal")}<time datetime="${e.fin && e.fin>e.date ? e.fin : e.date}">${date}</time></p>
         <p>${icone("pin")}<span title="${esc(lieu)}">${esc(lieu)}</span></p>
         <strong class="prix${e.prix == null ? " inconnu" : ""}">${e.prix == null ? "Tarif à consulter" : prix(e.prix)}</strong>
       </div>
@@ -665,17 +680,20 @@ function rListe(conserver=false) {
   const q = normaliser($("#q").value.trim()), mots = q.split(/\s+/);
   const quartier = $("#quartier").value, max = $("#prixMax").value, tri = $("#tri").value;
   const auj = iso(0), dates = datesChoisies(auj);
-  const base = EVENEMENTS.filter(e => (cat==="Tout" || cat===e.categorie) &&
+  const base = EVENEMENTS.filter(e => (e.fin || e.date) >= auj && (cat==="Tout" || cat===e.categorie) &&
     (!quartier || e.quartier===quartier) && (max==="" || (e.prix!=null && e.prix<=Number(max))) &&
     (!q || mots.every(mot => indexRecherche(e).includes(mot))));
   rPouls(base,dates,auj);
-  selection = dates.length ? base.filter(e => dates.includes(dateCatalogue(e))) : base;
+  selection = dates.length ? base.filter(e => dates.some(d => enCours(e,d))) : [...base];
   selection.sort((a,b) => {
     if (tri === "titre") return a.titre.localeCompare(b.titre,"fr");
     if (tri === "prix" && a.prix!==b.prix) return (a.prix??Infinity)-(b.prix??Infinity);
-    return (a.date+a.heure).localeCompare(b.date+b.heure);
+    if (tri === "pertinence") return (b.score || 0)-(a.score || 0) || a.date.localeCompare(b.date);
+    const dateEffective = e => dates.find(d => enCours(e,d)) || (e.date < auj ? auj : e.date);
+    return (dateEffective(a)+a.heure).localeCompare(dateEffective(b)+b.heure) || (b.score||0)-(a.score||0);
   });
   const n=selection.length;
+  document.querySelectorAll("[data-rapide]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.rapide==="gratuit"?max==="0":rapide===b.dataset.rapide)));
   $("#resultats").textContent=n.toLocaleString("fr-FR")+" sortie"+(n===1?"":"s");
   $("#effacer-filtres").hidden=!(q || quartier || max || dates.length || cat!=="Tout" || tri!=="date");
   $(".regler").classList.toggle("actif",!!quartier || tri!=="date" || $("#budget").value==="libre");
@@ -705,6 +723,13 @@ $("#jours").onchange=event=>{
   jourSel=rapide?"":valeur;
   rListe();
 };
+document.querySelector(".rapides").onclick=event=>{
+  const b=event.target.closest("[data-rapide]"); if(!b)return;
+  const v=b.dataset.rapide;
+  if(v==="gratuit"){const actif=$("#prixMax").value!=="0"; $("#prixMax").value=actif?"0":""; $("#budget").value=actif?"0":""; b.setAttribute("aria-pressed",String(actif));}
+  else {rapide=rapide===v?"":v; jourSel=""; rFiltres();}
+  rListe();
+};
 $("#cats").onchange=event=>{cat=event.target.value;rListe();};
 $("#budget").onchange=event=>{
   const valeur=event.target.value;
@@ -726,24 +751,8 @@ $("#effacer-filtres").onclick=()=>{
   $("#tri").value="date";
   options(false);rFiltres();rListe();
 };
-function moi() {
-  toast("La publication des rooms et des avis sera disponible après leur raccordement aux comptes.");
-  return "";
-}
-const photo = f => new Promise(ok => {
-  const r = new FileReader();
-  r.onload = () => { const i = new Image();
-    i.onload = () => { const k = Math.min(1, 600 / i.width), c = document.createElement("canvas");
-      c.width = i.width * k; c.height = i.height * k; c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", .7)); };
-    i.onerror = () => ok(""); i.src = r.result; };
-  r.readAsDataURL(f);
-});
-
 /* ============ 5. FENÊTRES : ÉVÉNEMENT, ROOMS ============ */
 const ouvrir = h => { fen.removeAttribute("aria-labelledby"); fen.innerHTML = `<button class="x" data-act="fermer" aria-label="Fermer">✕</button>` + h; if (!fen.open) fen.showModal(); };
-
-const roomLigne = r => `<div class="room"><div><b>${esc(r.nom)}</b><br><small>RDV : ${esc(r.rdv)} – par ${esc(r.orga)}</small></div>
-  <span class="n">${r.participants.length}/${r.max}</span><button class="btn clair" data-act="room" data-id="${r.id}">Ouvrir</button></div>`;
 
 const avisHtml = x => `<div class="avis"><b>${esc(x.auteur)}</b> <span>★ ${x.note}</span><p>${esc(x.texte)}</p>${x.photo ? `<img src="${x.photo}" alt="Photo partagée par ${esc(x.auteur)}">` : ""}</div>`;
 
@@ -754,7 +763,8 @@ function ouvrirEv(id) {
   const termine=(e.fin||e.date)<iso(0);
   const adresse=[e.lieu,e.adresse].filter(Boolean).join(" · ");
   const position=aDesCoordonnees(e)?e.lat+","+e.lon:adresse;
-  const officiel=/^https?:\/\//i.test(e.lien);
+  let officiel;
+  try {const url=new URL(e.lien); if(["https:","http:"].includes(url.protocol)) officiel=url;} catch {}
   const action=termine?"faite":"prevue";
   ouvrir(`${affiche(e,true)}<div class="pad fiche">
     <div class="fiche-haut"><span>${esc(e.categorie)}</span><strong>${e.prix==null?"Tarif à consulter":prix(e.prix)}</strong></div>
@@ -764,53 +774,26 @@ function ouvrirEv(id) {
       ${position?`<a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(position)}" target="_blank" rel="noopener noreferrer">Itinéraire ${icone("arrow")}</a>`:""}</span></p>
     ${e.tarif?`<p class="meta">${esc(e.tarif)}</p>`:""}
     <div class="actions-fiche">
-      <button class="btn" type="button" data-sortie-${action}="${esc(id)}" data-sortie-titre="${esc(e.titre)}" data-sortie-date="${e.date}" data-sortie-fin="${esc(e.fin||e.date)}">${termine?"J’y suis allé":"Ajouter à mes événements à venir"}</button>
+      <button class="btn" type="button" data-sortie-${action}="${esc(id)}" data-sortie-titre="${esc(e.titre)}" data-sortie-date="${e.date}" data-sortie-fin="${esc(e.fin||e.date)}">${termine?"J’y suis allé":"J’y vais"}</button>
       ${coeur(e)}
       <button type="button" class="btn clair" data-act="share" data-id="${esc(id)}" aria-label="Partager cette sortie" title="Partager">${icone("share")}</button>
     </div>
-    ${officiel?`<a class="officiel" href="${esc(e.lien)}" target="_blank" rel="noopener noreferrer">Site officiel de la sortie ${icone("arrow")}</a>`:""}
+    ${officiel?`<a class="officiel" href="${esc(e.lien)}" target="_blank" rel="noopener noreferrer">Voir sur ${esc(officiel.hostname.replace(/^www\./,""))} ${icone("arrow")}</a>`:""}
     <p class="description">${esc(e.description)}</p>
     <div class="fiche-rooms"><h3>Y aller ensemble</h3>
-      ${roomsDe(id).map(roomLigne).join("") || '<p class="meta">Les rooms en ligne ne sont pas encore disponibles.</p>'}
+      <p class="meta">Les rooms nécessitent la connexion à LifeExplorer.</p>
       <button type="button" class="btn clair" data-act="share" data-id="${esc(id)}">Proposer à des amis</button></div>
     ${av.length?"<h3>Avis et photos</h3>"+av.map(avisHtml).join(""):""}
     ${e.source?`<p class="meta source">${esc(e.source)}</p>`:""}
     <span role="status" id="retour-fiche"></span>
   </div>`);
   fen.setAttribute("aria-labelledby","titre-fiche");
+  window.lifeExplorerRooms?.(id);
   fen.scrollTop=0;
 }
-function formRoom(id) {
-  if (!moi()) return;
-  const opts = Array.from({length: MAX_ROOM - 1}, (_, i) => i + 2).map(n => `<option value="${n}"${n === MAX_ROOM ? " selected" : ""}>${n} personnes</option>`).join("");
-  ouvrir(`<div class="pad"><h2>Créer une room</h2><p class="meta">${esc(ev(id).titre)}</p>
-    <form data-form="room" data-id="${id}">
-      <label>Nom de la room<input name="nom" required maxlength="60" placeholder="Ex. On y va ensemble ?"></label>
-      <label>Point et heure de rendez-vous<input name="rdv" required maxlength="100" placeholder="Ex. devant l’entrée, 10 min avant"></label>
-      <label>Taille de la room<select name="max">${opts}</select></label>
-      <button class="btn">Créer la room</button>
-      <button type="button" class="btn clair" data-act="ev" data-id="${id}">Retour à l’événement</button>
-    </form></div>`);
-}
-
-function ouvrirRoom(id) {
-  const r = S.rooms.find(x => x.id === id); if (!r) return;
-  const dedans = false, plein = r.participants.length >= r.max;
-  ouvrir(`<div class="pad"><h2>${esc(r.nom)}</h2>
-    <p class="meta">${esc(ev(r.evId).titre)} – ${quand(ev(r.evId))}</p>
-    <p>RDV : ${esc(r.rdv)}<br>Participants (${r.participants.length}/${r.max}) : ${r.participants.map(esc).join(", ")}</p>
-    ${dedans ? `<button class="btn clair" data-act="quitter" data-id="${id}">Quitter la room</button>`
-             : `<button class="btn" data-act="rejoindre" data-id="${id}"${plein ? " disabled" : ""}>${plein ? "Room complète" : "Rejoindre la room"}</button>`}
-    <button class="btn clair" data-act="ev" data-id="${r.evId}">Voir l’événement</button>
-    <h3>Discussion</h3>
-    ${dedans ? `<div class="chat">${r.messages.map(m => `<p><b>${esc(m.auteur)}</b> ${esc(m.texte)}</p>`).join("") || `<p class="vide">Aucun message.</p>`}</div>
-    <form data-form="msg" data-id="${id}" class="ligne"><input name="texte" required maxlength="300" placeholder="Écrire un message"><button class="btn">Envoyer</button></form>`
-    : `<p class="vide">Rejoins la room pour lire et écrire dans la discussion.</p>`}</div>`);
-}
-
 function rMesRooms() {
-  const l = S.rooms.filter(r => r.participants.includes(S.pseudo));
-  $("#mesRooms").innerHTML = '<p class="vide">Les rooms liées au compte seront disponibles ultérieurement.</p>';
+  if (window.lifeExplorerMesRooms && !$("#rooms").hidden) window.lifeExplorerMesRooms();
+  else if (!window.lifeExplorerMesRooms) $("#mesRooms").innerHTML = '<p class="vide">Chargement des rooms…</p>';
 }
 
 /* ============ 6. ACTIONS ============ */
@@ -838,42 +821,14 @@ document.addEventListener("click", e => {
   else if (act === "cat") { cat = v; rFiltres(); rListe(); }
   else if (act === "rapide") { rapide = rapide === v ? "" : v; jourSel = ""; rFiltres(); rListe(); }
   else if (act === "ev") ouvrirEv(id);
-  else if (act === "room") ouvrirRoom(id);
-  else if (act === "nouvelle") formRoom(id);
   else if (act === "fermer") fen.close();
-  else if (act === "rejoindre" && moi()) {
-    const r = S.rooms.find(x => x.id === id);
-    if (r && !r.participants.includes(S.pseudo) && r.participants.length < r.max) { r.participants.push(S.pseudo); save(); render(); ouvrirRoom(id); }
-  }
-  else if (act === "quitter") {
-    const r = S.rooms.find(x => x.id === id);
-    if (r) { r.participants = r.participants.filter(p => p !== S.pseudo); save(); render(); ouvrirRoom(id); }
-  }
-});
-
-document.addEventListener("submit", async e => {
-  const f = e.target.dataset.form; if (!f) return;
-  e.preventDefault();
-  if (!moi()) return;
-  const d = new FormData(e.target), id = e.target.dataset.id;
-  if (f === "avis") {
-    const file = d.get("photo");
-    S.avis.push({id:uid(), evId:id, auteur:S.pseudo, note:+d.get("note"), texte:d.get("texte"), photo:(file && file.size) ? await photo(file) : ""});
-    save(); ouvrirEv(id);
-  } else if (f === "room") {
-    const r = {id:uid(), evId:id, nom:d.get("nom"), rdv:d.get("rdv"), orga:S.pseudo, max:Math.max(2,Math.min(20,+d.get("max") || 4)), participants:[S.pseudo], messages:[]};
-    S.rooms.push(r); save(); render(); ouvrirRoom(r.id);
-  } else if (f === "msg") {
-    const r = S.rooms.find(x => x.id === id);
-    if (r && r.participants.includes(S.pseudo)) { r.messages.push({auteur:S.pseudo, texte:d.get("texte"), date:new Date().toISOString()}); save(); ouvrirRoom(id); }
-  }
 });
 
 const CACHE_EVENTS="lifeexplorer-events-cache-v1", CACHE_TTL=6*60*60*1000;
 const validerEvenements = d => {
   if(!Array.isArray(d)) throw new Error("Le fichier événements doit contenir un tableau JSON.");
   return d.filter(e=>e&&typeof e==="object"&&typeof e.id==="string"&&typeof e.titre==="string"&&e.titre.trim()&&safeDate(e.date))
-    .map(e=>({...e,id:String(e.id),titre:String(e.titre).slice(0,180),categorie:String(e.categorie||"Autres"),date:e.date,
+    .map(e=>({...e,id:String(e.id),titre:String(e.titre).slice(0,180),categorie:String(e.categorie||"Autres"),date:e.date, fin:safeDate(e.fin)&&e.fin>=e.date?e.fin:e.date,
       heure:/^([01]\d|2[0-3]):[0-5]\d$/.test(String(e.heure||""))?e.heure:"",lieu:String(e.lieu||""),adresse:String(e.adresse||""),
       quartier:String(e.quartier||""),description:String(e.description||""),prix:e.prix===""||e.prix==null?null:(Number.isFinite(+e.prix)?+e.prix:null),
       emoji:String(e.emoji||"🎉"),affiche:typeof e.affiche==="string"?e.affiche:"",lien:typeof e.lien==="string"?e.lien:""})).filter(e=>e.cible==="18-25");
@@ -910,6 +865,7 @@ async function chargerCatalogue() {
 let carteActive=false, mapInstance=null, marqueurs=null, toastTimer=null;
 const toast = (message) => { if (fen.open && $("#retour-fiche")) {$("#retour-fiche").textContent=message;return;} let t=$("#toast"); if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");t.setAttribute("aria-live","polite");document.body.append(t);} t.textContent=message; t.hidden=false; clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,3200); };
 let favorisCompte = [];
+let favorisLocaux = [];
 const favoris = () => favorisCompte;
 window.lifeExplorerFavoris = ids => {
   favorisCompte = ids;
@@ -924,11 +880,16 @@ window.lifeExplorerFavoris = ids => {
 };
 function ouvrirAccesCompte() { document.querySelector("#bouton-compte").click(); }
 document.addEventListener("click", event => {
-  const bouton = event.target.closest('[data-vue="favoris"], [data-vue="rooms"], [data-vue="amis"], [data-vue="notifications"], [data-act="fav"], [data-act="nouvelle"], [data-act="rejoindre"], [data-sortie-faite], [data-sortie-prevue]');
+  const bouton = event.target.closest('[data-vue="rooms"], [data-vue="amis"], [data-vue="notifications"], [data-act="nouvelle"], [data-act="rejoindre"], [data-sortie-faite], [data-sortie-prevue]');
+  const favori = event.target.closest('[data-act="fav"]');
+  if(favori && document.documentElement.dataset.compteConnecte === "oui" && document.documentElement.dataset.profilPret !== "oui") {event.preventDefault();event.stopImmediatePropagation();ouvrirAccesCompte();return;}
   if (!bouton || document.documentElement.dataset.profilPret === "oui") return;
   event.preventDefault();
   event.stopImmediatePropagation();
   ouvrirAccesCompte();
+  const raisons = {amis:"Connecte-toi pour voir les sorties de tes amis.", rooms:"Connecte-toi pour retrouver tes rooms.", notifications:"Connecte-toi pour voir tes demandes."};
+  const intro = document.querySelector(".auth-intro p");
+  if (intro) intro.textContent = raisons[bouton.dataset.vue] || "Connecte-toi pour continuer.";
 }, true);
 document.addEventListener("submit", event => {
   if (event.target.dataset.form !== "avis" || document.documentElement.dataset.profilPret === "oui") return;
@@ -937,6 +898,19 @@ document.addEventListener("submit", event => {
   ouvrirAccesCompte();
 }, true);
 const estFav = id => favoris().includes(id);
+/* Favoris sans compte : gardés dans ce navigateur. */
+const CLE_FAVORIS = "lifeexplorer-favoris-locaux";
+try { const data=JSON.parse(localStorage.getItem(CLE_FAVORIS)); if(Array.isArray(data)) favorisLocaux=data.filter(id=>typeof id==="string"); } catch {}
+window.lifeExplorerFavorisLocaux = () => window.lifeExplorerFavoris([...favorisLocaux]);
+favorisCompte = [...favorisLocaux];
+document.addEventListener("click", event => {
+  const b = event.target.closest('[data-act="fav"]');
+  if (!b || document.documentElement.dataset.compteConnecte === "oui") return;
+  const liste = favorisLocaux.includes(b.dataset.id) ? favorisLocaux.filter(x => x !== b.dataset.id) : [...favorisLocaux, b.dataset.id];
+  favorisLocaux=liste;
+  try { localStorage.setItem(CLE_FAVORIS, JSON.stringify(liste)); } catch {}
+  window.lifeExplorerFavoris(liste);
+});
 const safeDate = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d||"")) && !Number.isNaN(new Date(d+"T12:00:00").getTime());
 
 function partager(e){const url=new URL(location.pathname,location.origin);url.searchParams.set("event",e.id);const data={title:e.titre,text:`${e.titre} — ${quand(e)}`,url:url.href};if(navigator.share)navigator.share(data).catch(()=>{});else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(url.href).then(()=>toast("Lien copié")).catch(()=>toast(url.href));else prompt("Copie ce lien :",url.href);}
@@ -1097,31 +1071,13 @@ function ouvrirCarte(afficher) {
   rListe();
   if (carteActive) requestAnimationFrame(() => {mapInstance.invalidateSize(); if(dernieresPositions.length && dernieresPositions.length<12)mapInstance.fitBounds(dernieresPositions.map(e=>[e.lat,e.lon]),{maxZoom:13,padding:[50,60],animate:false});});
 }
-function profilRoom(id){const r=S.rooms.find(x=>x.id===id);if(!r)return; if(r.orga!==S.pseudo){toast("Seul le créateur peut modifier cette room.");return;}
- ouvrir(`<div class="pad"><h2>Gérer la room</h2><form data-form="edit-room" data-id="${id}"><label>Nom<input name="nom" maxlength="60" required value="${esc(r.nom)}"></label><label>Rendez-vous<input name="rdv" maxlength="100" required value="${esc(r.rdv)}"></label><label>Capacité (2 à 20)<input name="max" type="number" min="2" max="20" value="${Math.max(2,Math.min(20,+r.max||4))}"></label><button class="btn">Enregistrer</button><button type="button" class="btn clair" data-act="supprimer-room" data-id="${id}">Supprimer la room</button></form></div>`);
-}
-const originalOuvrirRoom=ouvrirRoom;
-ouvrirRoom=function(id){originalOuvrirRoom(id);const r=S.rooms.find(x=>x.id===id);if(!r)return;const pad=fen.querySelector(".pad");if(!pad)return;
- if(r.orga===S.pseudo){const b=document.createElement("button");b.className="btn clair";b.textContent="Modifier / gérer la room";b.dataset.act="gerer-room";b.dataset.id=id;pad.insertBefore(b,pad.children[2]||null);}
- const chat=pad.querySelector(".chat");if(chat){chat.innerHTML=r.messages.map(m=>`<p><b>${esc(m.auteur)}</b> ${esc(m.texte)}<br><small class="msg-date">${m.date?new Date(m.date).toLocaleString("fr-FR"):""}</small></p>`).join("")||'<p class="vide">Aucun message.</p>';chat.scrollTop=chat.scrollHeight;}
-};
 document.addEventListener("click",e=>{
  const b=e.target.closest("[data-act]");if(!b)return;const {act,id}=b.dataset;
  if(act==="share")partager(ev(id));
  else if(act==="map" || act==="list")ouvrirCarte(act==="map");
  else if(act==="ce-soir"){rapide="auj";jourSel="";rFiltres();rListe();window.scrollTo({top:$("#jours").offsetTop-80,behavior:"smooth"});}
- else if(act==="gerer-room")profilRoom(id);
- else if(act==="supprimer-room"){const r=S.rooms.find(x=>x.id===id);if(r&&r.orga===S.pseudo&&confirm("Supprimer définitivement cette room ?")){S.rooms=S.rooms.filter(x=>x.id!==id);save();fen.close();render();toast("Room supprimée");}}
+
 });
-/* Étend le gestionnaire de formulaires sans remplacer les parcours existants. */
-document.addEventListener("submit",e=>{
- const f=e.target.dataset.form;if(!f)return;
- if(f==="edit-room"){e.preventDefault();const r=S.rooms.find(x=>x.id===e.target.dataset.id);if(!r||r.orga!==S.pseudo)return;const d=new FormData(e.target);r.nom=String(d.get("nom")).slice(0,60);r.rdv=String(d.get("rdv")).slice(0,100);r.max=Math.max(r.participants.length,Math.min(20,Math.max(2,+d.get("max")||4)));save();ouvrirRoom(r.id);toast("Room mise à jour");}
-},true);
-/* Compatibilité des messages horodatés et limite de taille photo. */
-/* Contrôle de capacité des rooms : 2 à 20 personnes. */
-const ancienFormRoom=formRoom;
-formRoom=function(id){if(!moi())return;ouvrir(`<div class="pad"><h2>Créer une room</h2><p class="meta">${esc(ev(id).titre)}</p><form data-form="room" data-id="${esc(id)}"><label>Nom de la room<input name="nom" required maxlength="60" placeholder="Ex. On y va ensemble ?"></label><label>Point et heure de rendez-vous<input name="rdv" required maxlength="100" placeholder="Ex. devant l’entrée, 10 min avant"></label><label>Taille de la room (2 à 20)<input name="max" type="number" min="2" max="20" value="4"></label><button class="btn">Créer la room</button><button type="button" class="btn clair" data-act="ev" data-id="${esc(id)}">Retour à l’événement</button></form></div>`);};
 try {document.body.classList.toggle("dark",localStorage.getItem("lifeexplorer-theme")!=="light");} catch {document.body.classList.add("dark");}
 $("#liste").innerHTML='<div class="grille"><div class="squelette"></div><div class="squelette"></div><div class="squelette"></div><div class="squelette"></div></div>';
 /* URL partageable : filtre de catégorie et événement. */
@@ -1131,7 +1087,7 @@ if(paramsURL.has("date")&&safeDate(paramsURL.get("date")))jourSel=paramsURL.get(
 /* Nombres issus des dates du catalogue. Les autres filtres restent appliqués. */
 function rPouls(base,dates,auj) {
   const jours=Array.from({length:7},(_,i)=>decalerJour(auj,i));
-  const nombres=jours.map(d=>base.filter(e=>dateCatalogue(e)===d).length);
+  const nombres=jours.map(d=>base.filter(e=>enCours(e,d)).length);
   const max=Math.max(1,...nombres);
   const pts=nombres.map((n,i)=>[50+100*i,58-50*Math.sqrt(n/max)]);
   let chemin="M0 "+pts[0][1]+" H50";
@@ -1149,11 +1105,11 @@ function rPouls(base,dates,auj) {
       const actif=dates.includes(d), pic=!dates.length && nombres[i]===max && nombres.indexOf(max)===i;
       const label=nombres[i]+" sortie"+(nombres[i]===1?"":"s")+" · "+jour(d);
       return `<button data-jour="${d}" class="${pic?"pic":""}" style="--niveau:${pts[i][1]}px" aria-pressed="${actif}" aria-label="${label}" title="${label}">
-        <i></i><span>${court(d).split(" ")[0].replace(".","")} ${Number(d.slice(-2))}</span></button>`;
+        <i></i><span>${court(d).split(" ")[0].replace(".","")} ${Number(d.slice(-2))}<small> · ${nombres[i]}</small></span></button>`;
     }).join("");
   const message = i => nombres[i]+" sortie"+(nombres[i]===1?"":"s")+" · "+court(jours[i]);
   const index = dates.length===1 ? jours.indexOf(dates[0]) : -1;
-  const defaut = () => $("#mesure").textContent=index<0?"Sorties par jour":message(index);
+  const defaut = () => $("#mesure").textContent=index<0?"Sorties disponibles":message(index);
   defaut();
   graphe.querySelectorAll("button").forEach((b,i)=>{
     b.onpointerenter=b.onfocus=()=>$("#mesure").textContent=message(i);
@@ -1166,13 +1122,14 @@ function rPouls(base,dates,auj) {
   });
 }
 function rFavoris() {
+  const statut = $("#favoris-statut");
+  if(statut) statut.hidden = document.documentElement.dataset.compteConnecte === "oui";
   const selection = EVENEMENTS.filter(e => estFav(e.id));
   $("#liste-favoris").innerHTML = selection.map(carte).join("") ||
     '<p class="vide">Aucun favori. Utilise le cœur d’une sortie pour la retrouver ici.</p>';
 }
 function afficherDestination() {
   if (location.hash === "#favoris") {
-    if (document.documentElement.dataset.profilPret !== "oui") return;
     vue("favoris");
     rFavoris();
     $("#titre-favoris").focus({preventScroll:true});
@@ -1220,7 +1177,7 @@ chargerCatalogue();
           <p id="profil-identite"></p><p id="profil-membre" hidden></p>
           <div class="profil-statistiques profil-statistiques-inline">
             <button type="button" data-profil-cible="social-sorties"><strong id="profil-sorties-total">0</strong>Sorties faites</button>
-            <button type="button" data-profil-vue="rooms"><strong>0</strong>Rooms</button>
+            <button type="button" data-profil-vue="rooms"><strong id="profil-rooms-total">—</strong>Rooms</button>
             <button type="button" data-profil-vue="notifications"><strong id="profil-abonnes">—</strong>Abonnés</button>
             <button type="button" data-profil-vue="notifications"><strong id="profil-abonnements">—</strong>Abonnements</button>
           </div>
@@ -1252,13 +1209,13 @@ chargerCatalogue();
       <section id="profil-parametres"><h3>Paramètres du compte</h3>
         <form id="profil-preferences">
           <label>Thème du site <select name="theme"><option value="light">Clair</option><option value="dark">Sombre</option></select></label>
-          <label>Langue préférée <select name="langue"><option value="fr">Français</option><option value="en">English</option></select></label>
-          <fieldset><legend>Notifications souhaitées</legend>
+          <label hidden>Langue préférée <select name="langue"><option value="fr">Français</option><option value="en">English</option></select></label>
+          <fieldset hidden><legend>Notifications souhaitées</legend>
             <label class="profil-switch"><span>Nouvelle room</span><input type="checkbox" role="switch" name="room"></label>
             <label class="profil-switch"><span>Rappel d’événement</span><input type="checkbox" role="switch" name="rappel"></label>
             <label class="profil-switch"><span>Nouveau message</span><input type="checkbox" role="switch" name="message"></label>
           </fieldset>
-          <p>L’envoi des notifications et la traduction du site restent à activer.</p>
+          
           <button class="btn">Enregistrer les préférences</button>
         </form>
         <button type="button" class="btn clair" id="profil-supprimer">Supprimer mon compte</button>
@@ -1278,6 +1235,6 @@ chargerCatalogue();
   </div>
 </dialog>
 <dialog id="profil-panneau" aria-labelledby="profil-panneau-titre"><div class="profil-panneau-entete"><h2 id="profil-panneau-titre"></h2><button type="button" class="btn clair" id="profil-panneau-fermer" aria-label="Fermer">✕</button></div><div id="profil-panneau-contenu"></div><p id="profil-panneau-etat" role="status"></p></dialog>
-<script type="module" src="./social.js?v=decouvrir1"></script>
+<script type="module" src="./social.js?v=rooms1"></script>
 </body>
 </html>
