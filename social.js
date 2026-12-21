@@ -639,11 +639,12 @@ async function afficherSortiesPrevues(id, publicView = false) {
     element.append(li);
   }
   for (const item of data) {
+    const evenement = EVENEMENTS.find(e => e.id === item.event_id);
     const dateEffective = item.visit_date || item.event_date;
-    if (publicView && dateEffective < dateParisCompte()) continue;
+    const dateLimite = item.visit_date || evenement?.fin || item.event_date;
+    if (publicView && dateLimite < dateParisCompte()) continue;
     const li = document.createElement("li");
     li.className = "profil-sortie-prevue";
-    const evenement = EVENEMENTS.find(e => e.id === item.event_id);
     const date = textePost("time", dateCourteProfil(item.visit_date || item.event_date));
     date.dateTime = item.visit_date || item.event_date;
     li.append(textePost("span", evenement?.emoji || "◇"), textePost("strong",item.title), date);
@@ -651,7 +652,7 @@ async function afficherSortiesPrevues(id, publicView = false) {
       const modifier = boutonAmi("✎", () => ouvrirEditionSortie(id,item,evenement));
       modifier.setAttribute("aria-label","Modifier " + item.title);
       li.append(modifier);
-      if (dateEffective < dateParisCompte()) {
+      if (dateLimite < dateParisCompte()) {
         li.append(boutonAmi("Confirmer ma participation", async () => {
           const {error} = await client.from("event_visits").upsert({user_id:id,event_id:item.event_id,title:item.title,event_date:dateEffective},{ignoreDuplicates:true});
           if (error) throw error;
