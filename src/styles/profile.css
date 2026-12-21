@@ -1,0 +1,24 @@
+#compte-social .pad{position:relative;padding-top:68px}
+#compte-social.page-compte .pad{padding-top:64px}
+#social-fermer{position:absolute;top:14px;right:18px;min-height:38px;font-size:.9rem}
+#compte-social.page-compte .profil-entete-compact{grid-template-columns:134px minmax(0,1fr);margin:0;gap:24px}
+#compte-social.page-compte .profil-entete-compact .profil-avatar{width:128px;height:128px;border-color:var(--panel)}
+#profil-photo-rapide{display:grid;place-items:center;color:var(--txt);background:var(--soft);border-color:var(--panel)}
+.profil-nom-ligne #profil-reglages,.profil-nom-ligne #ouvrir-infos-profil{border:0;background:none;color:var(--mut);padding:8px;min-width:42px}
+#profil-identite,.profil-bio p{margin:5px 0;overflow-wrap:anywhere}
+.profil-bio p{white-space:pre-line}.profil-bio h3{font-size:1.06rem}
+.profil-bio:has(p:empty),#profil-tags:empty{display:none}
+.profil-onglets button{font:700 1rem var(--texte);min-height:48px}
+.profil-onglets button[aria-selected=true]{border-color:var(--rose)}
+#compte-social #social-sorties li,#profil-a-venir li{border-color:var(--line);overflow-wrap:anywhere}
+#social-sorties li>button,#profil-a-venir button{margin:8px 6px 0 0;padding:8px 13px;border-radius:12px;border:0;background:var(--soft);color:var(--txt);font-weight:700}
+#social-sorties li>label{display:flex;align-items:center;margin-top:10px;color:var(--mut)}
+#social-sorties blockquote{margin:10px 0;padding-left:12px;border-left:3px solid var(--rose)}
+#profil-a-venir li>button:nth-of-type(2){grid-column:2/-1;justify-self:start}
+#profil-panneau fieldset{border:1px solid var(--line);border-radius:12px;min-width:0}
+#profil-panneau button{max-width:100%}
+#profil-parametres>button{margin:16px 6px 0 0}
+#profil-panneau :is(input,textarea,select){min-width:0}
+#profil-panneau h3{display:none}
+#profil-panneau [role=status]:empty{display:none}
+#profil-interets-choix{display:flex;flex-wrap:wrap;gap:6px}

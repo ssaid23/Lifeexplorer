@@ -1,0 +1,30 @@
+  <section id="evenements">
+    <div class="entete"><h1>Que faire à <span>Paris</span> ?</h1></div>
+    <div class="agenda-filtres" id="agenda">
+      <label><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-cal"/></svg><select id="jours" aria-label="Date"><option value="">Toutes les dates</option></select><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-down"/></svg></label>
+      <label><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-grid"/></svg><select id="cats" aria-label="Catégorie"><option value="Tout">Toutes catégories</option></select><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-down"/></svg></label>
+      <label><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-budget"/></svg><select id="budget" aria-label="Budget"><option value="">Tous les budgets</option><option value="0">Gratuit</option><option value="10">10 € maximum</option><option value="15">15 € maximum</option><option value="25">25 € maximum</option><option value="50">50 € maximum</option><option value="libre">Sur mesure</option></select><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-down"/></svg></label>
+      <button type="button" class="regler" title="Plus de filtres" aria-label="Plus de filtres" aria-controls="options" aria-expanded="false"><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-filters"/></svg></button>
+      <div class="bascule" role="group" aria-label="Affichage">
+        <button type="button" data-act="list" aria-pressed="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-list"/></svg>Liste</button>
+        <button type="button" data-act="map" id="bouton-carte" aria-pressed="false"><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-pin"/></svg>Carte</button>
+      </div>
+    </div>
+    <div id="options" hidden>
+      <label>Quartier<select id="quartier"><option value="">Tous les quartiers</option></select></label>
+      <label>Prix maximum (€)<input id="prixMax" type="number" min="0" step="0.01" placeholder="Sans limite"></label>
+      <label>Trier par<select id="tri"><option value="date">Date</option><option value="prix">Prix croissant</option><option value="titre">Nom A–Z</option></select></label>
+    </div>
+    <div class="rythme">
+      <div><h2>Le pouls de Paris</h2><p id="mesure">Sorties par jour</p></div>
+      <div id="pouls" role="group" aria-label="Filtrer par jour sur les sept prochains jours"></div>
+    </div>
+    <div class="catalogue-etat">
+      <h2>Les sorties à venir</h2>
+      <span id="resultats" role="status"></span>
+      <button type="button" id="effacer-filtres" hidden>Effacer les filtres</button>
+    </div>
+    <p id="etat-chargement" role="status">Chargement des sorties…</p>
+    <div id="liste"></div><button id="voir-plus" class="btn clair" hidden>Voir plus de sorties</button>
+    <div id="carteMap" hidden></div><p id="etat-carte" role="status" hidden></p>
+  </section>

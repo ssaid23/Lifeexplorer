@@ -1,0 +1,14 @@
+.groupe-proche{display:grid;place-items:center;min-width:40px;height:40px;border-radius:22px;border:2px solid white;background:var(--action);color:white;box-shadow:0 0 0 5px #f530812b,0 3px 8px #170f3566;font:800 15px var(--texte)}
+.groupe-proche:hover{transform:scale(1.09)}
+#carteMap{isolation:isolate;overflow:hidden}
+#carteMap .leaflet-popup-content button{color:#211437}
+#carteMap .leaflet-popup-content button:hover{color:#120d20}
+#etat-carte{font-size:.92rem;color:var(--mut)}
+#pouls button:focus-visible{outline-offset:0;border-radius:8px}
+#pouls .pic i{pointer-events:none}
+#pouls button{min-width:0}
+#profil-panneau .profil-switch{padding-block:3px}
+#compte-social .profil-nom-ligne h2{overflow-wrap:anywhere}
+@media(max-width:510px){.bascule button{font-size:13px}.catalogue-etat h2{font-size:21px}}
+@media(max-width:399px){.agenda-filtres label:nth-child(3) svg:first-child{display:none}.agenda-filtres label:nth-child(3) select{padding-left:12px}}
+

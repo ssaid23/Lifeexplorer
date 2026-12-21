@@ -1,0 +1,7 @@
+#amis ul{display:grid;gap:10px;list-style:none;padding:0}
+#amis li{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+#amis li button{margin-inline-start:8px}
+#bouton-compte{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+#photo-entete{width:32px;height:32px;border-radius:50%;object-fit:cover}
+#notifications li{margin:10px 0}
+#notifications li button{margin-inline-start:8px}

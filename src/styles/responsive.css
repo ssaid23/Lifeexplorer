@@ -1,0 +1,85 @@
+@media(min-width:1800px){.col:before{background-position:center,center,70% 41%}}
+@media(max-width:1240px){
+  .grille{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .agenda-filtres label{flex:1;min-width:0}
+  .agenda-filtres label svg{left:10px;width:18px}
+  .agenda-filtres label svg:last-child{right:7px}
+  .agenda-filtres select{padding-inline:34px 25px}
+  .bascule button{gap:6px;padding:0 14px}
+}
+@media(max-width:1020px){
+  .app{display:block}
+  .side{position:fixed;inset:auto 0 0;z-index:10;display:block;height:auto;border:0;border-top:1px solid var(--line);padding:6px 8px calc(5px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--side) 94%,transparent);backdrop-filter:blur(15px)}
+  .side:before,.side:after,.side .logo{display:none}
+  .menu{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+  .menu button{flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:6px 0;font:600 12px var(--texte);border-radius:12px}
+  .menu .ico{width:22px;height:22px}
+  .pied{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(86px + env(safe-area-inset-bottom))}
+  .top{padding-inline:var(--pad)}
+  .top .logo{display:flex;margin:0;font-size:20px;gap:6px}
+  .recherche{width:min(42%,520px)}
+  .rythme{grid-template-columns:185px 1fr}
+  .entete h1{font-size:clamp(40px,6.1vw,58px)}
+}
+@media(min-width:1021px){.top .logo{display:none}}
+@media(max-width:780px){
+  :root{--pad:16px;--hero-h:260px}
+  .top{gap:8px;flex-wrap:wrap;padding-top:14px}
+  .top .logo{margin-right:auto}.top .logo svg{width:30px}
+  .recherche{order:3;flex:0 0 100%;width:100%;margin-top:6px}
+  .recherche .ico{left:14px;width:20px}.top input{padding-left:45px;font-size:16px}
+  #photo-entete{width:38px;height:38px}
+  #bouton-compte{padding:6px 12px;font-size:14px}
+  .entete{padding:24px 0}.entete h1{font-size:clamp(29px,8.2vw,46px)}
+  .agenda-filtres{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px}
+  .agenda-filtres label{width:100%}
+  .agenda-filtres label:nth-child(2){grid-column:2/4}
+  .agenda-filtres .regler{grid-column:3;grid-row:2}
+  .bascule{justify-self:stretch;margin:0;grid-column:2;grid-row:2;display:grid;grid-template-columns:1fr 1fr}
+  .bascule button{padding:0;font-size:14px}
+  .bascule button .ico{width:17px}
+  #options{grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+  #options label:first-child{grid-column:1/-1}
+  .rythme{display:block;padding:14px 0 10px;margin-top:16px}
+  .rythme>div:first-child{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  #mesure{font-size:13px;margin:0}
+  #pouls button{font-size:clamp(10px,2.85vw,14px)}
+  .grille{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .catalogue-etat{margin:16px 0;gap:4px 12px;flex-wrap:wrap;min-height:0}
+  .catalogue-etat h2{font-size:23px}
+  #resultats,#effacer-filtres{font-size:13px}
+  .carte .fav{width:38px;height:38px;top:6px;right:6px}.fav .ico{width:20px;height:20px}
+  .corps{padding:11px}.corps h3{font-size:16px}
+  .corps p{font-size:13px;gap:5px}.prix{font-size:17px}.prix.inconnu{font-size:13px}
+  .visuel{aspect-ratio:1.23}
+  #fen .visuel{aspect-ratio:1.75}
+  #carteMap{height:52svh}
+  #compte-social.page-compte .profil-entete-compact{grid-template-columns:86px minmax(0,1fr);gap:14px}
+  #compte-social.page-compte .profil-entete-compact .profil-avatar{width:80px;height:80px}
+  #profil-photo-rapide{width:34px;height:34px;right:-3px;bottom:-3px}
+  #compte-social.page-compte .profil-statistiques-inline{gap:3px 12px}
+  #compte-social.page-compte .profil-statistiques-inline button{font-size:.8rem}
+  .profil-nom-ligne{gap:0;overflow-wrap:anywhere}
+  #compte-social .profil-nom-ligne h2{font-size:1.3rem}
+  .profil-onglets button{font-size:.9rem}
+  .profil-sortie-prevue{gap:6px;font-size:.88rem}
+}
+@media(max-width:510px){
+  .bascule button .ico{display:none}
+  .agenda-filtres select{font-size:13px;padding-left:29px;padding-right:16px}
+  .agenda-filtres{grid-template-columns: minmax(0,1.15fr) minmax(0,1fr) 42px;gap:6px}
+  .agenda-filtres label svg:first-child{left:8px;width:16px}
+  .agenda-filtres label svg:last-child{width:13px}
+  .col:before{background-position:center,center,70% 50%}
+  .actions-fiche .btn:first-child{font-size:14px;padding:10px}
+}
+@media(max-width:370px){
+  :root{--pad:12px}
+  .menu button{font-size:11px}.top .logo{font-size:17px;gap:2px}.top .logo svg{width:25px}
+  #bouton-compte{padding:6px 9px;font-size:13px}
+  .agenda-filtres label svg:first-child{display:none}.agenda-filtres select{padding-left:8px}
+  .grille{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.carte:hover,.carte:focus-within,.ouvrir-fiche:hover img{transform:none}}
+

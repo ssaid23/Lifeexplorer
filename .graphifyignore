@@ -1,0 +1,9 @@
+index.html
+social.js
+evenements.json
+**/node_modules/
+**/.env*
+**/*.pem
+**/graphify-out/
+docs/
+AGENTS.md
