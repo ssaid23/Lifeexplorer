@@ -16,3 +16,8 @@ jobs:
       - run: node scripts/build-site.cjs --check
       - run: node --input-type=module --check < social.js
       - run: node -e "const fs=require('node:fs');const vm=require('node:vm');for(const m of fs.readFileSync('index.html','utf8').matchAll(/<script>([\\s\\S]*?)<\\/script>/g))new vm.Script(m[1]);"
+      - run: node --test scripts/import.test.js scripts/corrections.test.js
+      - name: Tester les droits des rooms dans PostgreSQL isolé
+        run: |
+          npm install --prefix "$RUNNER_TEMP/lifeexplorer-qa" --no-audit --no-fund --ignore-scripts @electric-sql/pglite@0.6.4
+          NODE_PATH="$RUNNER_TEMP/lifeexplorer-qa/node_modules" node tests/rooms-postgres.cjs

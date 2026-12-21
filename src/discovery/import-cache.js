@@ -2,7 +2,7 @@ const CACHE_EVENTS="lifeexplorer-events-cache-v1", CACHE_TTL=6*60*60*1000;
 const validerEvenements = d => {
   if(!Array.isArray(d)) throw new Error("Le fichier événements doit contenir un tableau JSON.");
   return d.filter(e=>e&&typeof e==="object"&&typeof e.id==="string"&&typeof e.titre==="string"&&e.titre.trim()&&safeDate(e.date))
-    .map(e=>({...e,id:String(e.id),titre:String(e.titre).slice(0,180),categorie:String(e.categorie||"Autres"),date:e.date,
+    .map(e=>({...e,id:String(e.id),titre:String(e.titre).slice(0,180),categorie:String(e.categorie||"Autres"),date:e.date, fin:safeDate(e.fin)&&e.fin>=e.date?e.fin:e.date,
       heure:/^([01]\d|2[0-3]):[0-5]\d$/.test(String(e.heure||""))?e.heure:"",lieu:String(e.lieu||""),adresse:String(e.adresse||""),
       quartier:String(e.quartier||""),description:String(e.description||""),prix:e.prix===""||e.prix==null?null:(Number.isFinite(+e.prix)?+e.prix:null),
       emoji:String(e.emoji||"🎉"),affiche:typeof e.affiche==="string"?e.affiche:"",lien:typeof e.lien==="string"?e.lien:""})).filter(e=>e.cible==="18-25");

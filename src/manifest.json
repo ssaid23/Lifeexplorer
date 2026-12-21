@@ -62,6 +62,7 @@
     "src/account/interests-profile-link.js",
     "src/account/avatar-remove.js",
     "src/account/activity-photos.js",
-    "src/account/theme-tabs.js"
+    "src/account/theme-tabs.js",
+    "src/account/rooms-online.js"
   ]
 }

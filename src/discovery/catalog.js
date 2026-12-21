@@ -9,11 +9,11 @@ function indexRecherche(e) {
   return textesRecherche.get(e);
 }
 const ev = id => EVENEMENTS.find(e => e.id === id);
-const roomsDe = id => S.rooms.filter(r => r.evId === id);
 const quand = e => jour(e.date) + (e.heure ? " à " + e.heure : "");
 const fen = $("#fen");
 let cat = "Tout", jourSel = "", rapide = "", selection = [], limite = 24;
 const dateCatalogue = e => e.date;
+const enCours = (e,d) => e.date <= d && d <= (e.fin || e.date);
 function datesChoisies(auj) {
   if (jourSel) return [jourSel];
   if (rapide === "auj") return [auj];
@@ -24,7 +24,7 @@ function datesChoisies(auj) {
 }
 function rFiltres() {
   const auj = iso(0), demain = decalerJour(auj,1);
-  const dates = [...new Set(EVENEMENTS.map(dateCatalogue))].filter(d => d > demain).sort();
+  const dates = [...new Set([...Array.from({length:29},(_,i) => decalerJour(auj,i+2)), ...EVENEMENTS.map(dateCatalogue).filter(d => d > demain)])].sort();
   $("#jours").replaceChildren(new Option("Toutes les dates",""),new Option("Aujourd’hui",":auj"),
     new Option("Demain",":dem"),new Option("Ce week-end",":we"),new Option("Sur 7 jours",":sept"),
     ...dates.map(d => new Option(court(d),d)));
@@ -47,13 +47,13 @@ function coeur(e) {
 }
 function carte(e) {
   const lieu = [e.lieu,e.quartier].filter(Boolean).join(" · ") || e.adresse || "Lieu à préciser";
-  const date = court(e.date)+(e.heure ? " · "+e.heure : "");
+  const date = e.fin && e.fin>e.date ? "Jusqu’au "+court(e.fin) : court(e.date)+(e.heure ? " · "+e.heure : "");
   return `<article class="carte">
     <button class="ouvrir-fiche" data-act="ev" data-id="${esc(e.id)}">
       ${affiche(e)}
       <div class="corps">
         <h3 title="${esc(e.titre)}">${esc(e.titre)}</h3>
-        <p>${icone("cal")}<time datetime="${e.date}">${date}</time></p>
+        <p>${icone("cal")}<time datetime="${e.fin && e.fin>e.date ? e.fin : e.date}">${date}</time></p>
         <p>${icone("pin")}<span title="${esc(lieu)}">${esc(lieu)}</span></p>
         <strong class="prix${e.prix == null ? " inconnu" : ""}">${e.prix == null ? "Tarif à consulter" : prix(e.prix)}</strong>
       </div>
@@ -70,17 +70,20 @@ function rListe(conserver=false) {
   const q = normaliser($("#q").value.trim()), mots = q.split(/\s+/);
   const quartier = $("#quartier").value, max = $("#prixMax").value, tri = $("#tri").value;
   const auj = iso(0), dates = datesChoisies(auj);
-  const base = EVENEMENTS.filter(e => (cat==="Tout" || cat===e.categorie) &&
+  const base = EVENEMENTS.filter(e => (e.fin || e.date) >= auj && (cat==="Tout" || cat===e.categorie) &&
     (!quartier || e.quartier===quartier) && (max==="" || (e.prix!=null && e.prix<=Number(max))) &&
     (!q || mots.every(mot => indexRecherche(e).includes(mot))));
   rPouls(base,dates,auj);
-  selection = dates.length ? base.filter(e => dates.includes(dateCatalogue(e))) : base;
+  selection = dates.length ? base.filter(e => dates.some(d => enCours(e,d))) : [...base];
   selection.sort((a,b) => {
     if (tri === "titre") return a.titre.localeCompare(b.titre,"fr");
     if (tri === "prix" && a.prix!==b.prix) return (a.prix??Infinity)-(b.prix??Infinity);
-    return (a.date+a.heure).localeCompare(b.date+b.heure);
+    if (tri === "pertinence") return (b.score || 0)-(a.score || 0) || a.date.localeCompare(b.date);
+    const dateEffective = e => dates.find(d => enCours(e,d)) || (e.date < auj ? auj : e.date);
+    return (dateEffective(a)+a.heure).localeCompare(dateEffective(b)+b.heure) || (b.score||0)-(a.score||0);
   });
   const n=selection.length;
+  document.querySelectorAll("[data-rapide]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.rapide==="gratuit"?max==="0":rapide===b.dataset.rapide)));
   $("#resultats").textContent=n.toLocaleString("fr-FR")+" sortie"+(n===1?"":"s");
   $("#effacer-filtres").hidden=!(q || quartier || max || dates.length || cat!=="Tout" || tri!=="date");
   $(".regler").classList.toggle("actif",!!quartier || tri!=="date" || $("#budget").value==="libre");
@@ -108,6 +111,13 @@ $("#jours").onchange=event=>{
   const valeur=event.target.value;
   rapide=valeur.startsWith(":")?valeur.slice(1):"";
   jourSel=rapide?"":valeur;
+  rListe();
+};
+document.querySelector(".rapides").onclick=event=>{
+  const b=event.target.closest("[data-rapide]"); if(!b)return;
+  const v=b.dataset.rapide;
+  if(v==="gratuit"){const actif=$("#prixMax").value!=="0"; $("#prixMax").value=actif?"0":""; $("#budget").value=actif?"0":""; b.setAttribute("aria-pressed",String(actif));}
+  else {rapide=rapide===v?"":v; jourSel=""; rFiltres();}
   rListe();
 };
 $("#cats").onchange=event=>{cat=event.target.value;rListe();};

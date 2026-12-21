@@ -1,11 +1,15 @@
 client.auth.onAuthStateChange((_event, session) => {
   const idPrecedent = user?.id;
   user = session?.user || null;
+  document.documentElement.dataset.compteConnecte = user ? "oui" : "non";
   if (user?.user_metadata?.lifeexplorer_preferences?.theme) appliquerThemeCompte(user.user_metadata.lifeexplorer_preferences.theme);
+  if (!user && !idPrecedent) window.lifeExplorerFavorisLocaux();
   if (idPrecedent !== user?.id) {
     definirProfilPret(false);
     favoris = new Set();
-    window.lifeExplorerFavoris([]);
+    if (user) window.lifeExplorerFavoris([]); else window.lifeExplorerFavorisLocaux();
+    if (fen.open) fen.close();
+    document.querySelector("#mesRooms").replaceChildren();
     if (!user) {history.replaceChildren(); dialog.querySelector("#profil-a-venir").replaceChildren();}
     if (user) {
       const id = user.id;

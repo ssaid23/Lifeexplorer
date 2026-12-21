@@ -101,11 +101,12 @@ async function afficherFilAmis(notifications = false) {
     }
   } catch {
     if (notifications) { const li = document.createElement("li"); li.textContent = "Demandes indisponibles."; personnes.append(li); return; }
-    etat.textContent = "Le fil est indisponible. Vérifie que les demandes d’amitié sont activées dans Supabase.";
+    etat.textContent = "Le fil est indisponible pour le moment. Réessaie plus tard.";
   }
 }
 
-document.querySelector('[data-vue="amis"]').addEventListener("click", () => {
+document.addEventListener("click", event => {
+  if (!event.target.closest('[data-vue="amis"]')) return;
   if (profilPret) afficherFilAmis();
 });
 

@@ -1,5 +1,8 @@
   <section id="evenements">
-    <div class="entete"><h1>Que faire à <span>Paris</span> ?</h1></div>
+    <div class="entete"><h1>Que faire à <span>Paris</span> ?</h1><p class="accroche">Des sorties pour les 18-25 ans. Viens seul, pars accompagné.</p></div>
+    <div class="rapides" role="group" aria-label="Raccourcis">
+      <button type="button" data-rapide="auj">Aujourd’hui</button><button type="button" data-rapide="dem">Demain</button><button type="button" data-rapide="we">Ce week-end</button><button type="button" data-rapide="gratuit">Gratuit</button>
+    </div>
     <div class="agenda-filtres" id="agenda">
       <label><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-cal"/></svg><select id="jours" aria-label="Date"><option value="">Toutes les dates</option></select><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-down"/></svg></label>
       <label><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-grid"/></svg><select id="cats" aria-label="Catégorie"><option value="Tout">Toutes catégories</option></select><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-down"/></svg></label>
@@ -13,10 +16,10 @@
     <div id="options" hidden>
       <label>Quartier<select id="quartier"><option value="">Tous les quartiers</option></select></label>
       <label>Prix maximum (€)<input id="prixMax" type="number" min="0" step="0.01" placeholder="Sans limite"></label>
-      <label>Trier par<select id="tri"><option value="date">Date</option><option value="prix">Prix croissant</option><option value="titre">Nom A–Z</option></select></label>
+      <label>Trier par<select id="tri"><option value="date">Date</option><option value="pertinence">Pertinence 18–25</option><option value="prix">Prix croissant</option><option value="titre">Nom A–Z</option></select></label>
     </div>
     <div class="rythme">
-      <div><h2>Le pouls de Paris</h2><p id="mesure">Sorties par jour</p></div>
+      <div><h2>Choisis ton jour</h2><p id="mesure">Sorties par jour</p></div>
       <div id="pouls" role="group" aria-label="Filtrer par jour sur les sept prochains jours"></div>
     </div>
     <div class="catalogue-etat">

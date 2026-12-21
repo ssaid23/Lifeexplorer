@@ -12,14 +12,21 @@ const debut = jourParis(new Date());
 const fin = jourParis(new Date(Date.now() + JOURS * 864e5));
 
 const CATEGORIES = [
-  ["Concerts", /concert|musique|jazz|rock|opéra|opera|dj set|live/i],
-  ["Expos", /expo|musée|musee|galerie|photo|vernissage|art contemporain/i],
-  ["Ateliers créatifs", /atelier|stage|créatif|creatif|initiation/i],
+  ["Soirées & danse", /\b(danse|dance|karaok[eé]|aftershow|clubbing|bal|salsa|konpa|bachata|techno|soir[ée]e)\b/i],
+  ["Cinéma", /\b(cin[ée]ma|cin[ée]matographique|cin[ée]club|projection|film|cin[ée]math[èe]que)\b/i],
+  ["Spectacles", /th[ée][âa]tre|spectacle|humour|stand[- ]?up|magie|cabaret|one[- ](wo)?man|cirque/i],
+  ["Concerts", /concert|musique|\bjazz\b|\brock\b|op[ée]ra|dj set|chorale|r[ée]cital/i],
+  ["Expos", /\bexpo|mus[ée]e|galerie|photographie|vernissage|art contemporain/i],
+  ["Ateliers créatifs", /atelier|\bstage\b|cr[ée]atif|initiation/i],
   ["Balades", /balade|visite|promenade|parcours|randonn/i],
-  ["Marchés", /marché|marche|brocante|vide-grenier|foire|salon/i],
-  ["Famille", /enfant|famille|jeune public|conte|marionnette/i]
+  ["Sport & jeux", /\bsports?\b|tournoi|\bjeux?\b|course|yoga|escalade|football|futsal|capoeira|roller|basket|badminton|rugby|tennis|pilates|natation|fitness/i],
+  ["Marchés", /march[ée]\b|brocante|vide[- ]grenier|friperie|\bfoire\b/i],
+  ["Culture & rencontres", /\b(lecture|litt[ée]rature|conf[ée]rence|d[ée]bat|rencontre|philosophie|biblioth[èe]que)\b/i],
+  ["Famille", /enfant|famille|conte|marionnette/i]
 ];
 const STYLE = {
+  "Soirées & danse": ["🎉","#8B1454","#C52F7A"], "Cinéma": ["🎬","#24316F","#654EA3"], "Culture & rencontres": ["📚","#074B54","#2B8C85"],
+  "Spectacles": ["🎭", "#4A044E", "#A21CAF"], "Sport & jeux": ["🎲", "#064E3B", "#0F766E"],
   "Concerts": ["🎷", "#2A2A52", "#B0305A"], "Expos": ["🖼️", "#1F3FBF", "#6C5CE7"],
   "Ateliers créatifs": ["🎨", "#C2410C", "#BE185D"], "Balades": ["🚶", "#B45309", "#DC2626"],
   "Marchés": ["🧺", "#0F766E", "#15803D"], "Famille": ["🎈", "#7C2D12", "#1E3A8A"],
@@ -31,6 +38,7 @@ const txt = h => String(h ?? "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " "
 
 const normal = value => txt(value).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const SEUIL = 60;
+const HORS_CIBLE = /\b(?:sport seniors?|clubs? seniors?|seniors? connectes?|seniors? en|pour (?:les )?seniors?|aux seniors?|bebes?|tout[- ]petits?|jeune public|(?:pour|aux) (?:les )?enfants|parents?[- /]enfants?|pour (?:les )?ados|pour (?:les )?adolescents|groupe de parole futurs parents|visite[- ]atelier [0-9]+[ /-][0-9]+ ans)\b/i;
 function pertinence(r, prix, heure, gps) {
   const publicCible = normal(r.audience);
   const titre = normal(r.title);
@@ -131,7 +139,7 @@ function convertir(r) {
   if (jFin < debut || jDebut > fin) return null;
   const h = heureParis(r.date_start);
   const tags = Array.isArray(r.tags) ? r.tags.join(" ") : txt(r.tags);
-  const categorie = (CATEGORIES.find(([, re]) => re.test(tags + " " + r.title)) || ["Autres"])[0];
+  const categorie = (CATEGORIES.find(([, re]) => re.test(r.title)) || CATEGORIES.find(([, re]) => re.test(tags)) || CATEGORIES.find(([, re]) => re.test(txt(r.lead_text))) || ["Autres"])[0];
   const [emoji, c1, c2] = STYLE[categorie];
   const cp = txt(r.address_zipcode);
   const n = Number(cp.slice(3));
@@ -143,6 +151,7 @@ function convertir(r) {
   const gps = coordonnees(r);
   const evaluation = pertinence(r, prix, h === "00:00" ? "" : h, gps);
   if (!evaluation || evaluation.score < SEUIL) return null;
+  if (HORS_CIBLE.test(normal(r.title))) return null;
   const affiche = typeof r.cover_url === "string" ? r.cover_url : (r.cover_url && r.cover_url.url) || "";
   return {
     id: "q" + String(r.id ?? r.title + jDebut).replace(/[^a-zA-Z0-9]/g, "-"),
@@ -159,7 +168,7 @@ function convertir(r) {
   };
 }
 
-async function importer({fetchPage = fetch, destination = "evenements.json", simulation = false} = {}) {
+async function importer({fetchPage = fetch, destination = "evenements.json", simulation = false, decisionsPath = require("node:path").join(__dirname, "../data/decisions.json")} = {}) {
   const brut = await recuperer(fetchPage);
   const ancien = new Set();
   const unique = new Map();
@@ -171,7 +180,13 @@ async function importer({fetchPage = fetch, destination = "evenements.json", sim
     const e = convertir(r);
     if (e && !unique.has(e.id)) unique.set(e.id, e);
   }
-  const liste = [...unique.values()].sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure));
+  /* Relecture 18-25 : data/decisions.json contient {"id": true ou false}. Vide = relecture pas encore commencée. */
+  let decisions = {};
+  try { decisions = JSON.parse(fs.readFileSync(decisionsPath, "utf8")); } catch (error) { if (error.code !== "ENOENT") throw error; }
+  if (!decisions || Array.isArray(decisions) || typeof decisions !== "object" || Object.values(decisions).some(v => typeof v !== "boolean")) throw Error("Décisions éditoriales invalides");
+  if (!simulation && destination === "evenements.json") fs.writeFileSync("a-relire.json", JSON.stringify([...unique.values()].filter(e => !(e.id in decisions))
+    .map(({id, titre, lieu, prix, description}) => ({id, titre, lieu, prix, description: description.slice(0, 300)})), null, 1));
+  const liste = [...unique.values()].filter(e => decisions[e.id] !== false).sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure));
   if (!liste.length) throw new Error("Aucun événement valide et pertinent sur la période");
   if (!simulation) {
     const temporaire = destination + "." + require("node:crypto").randomUUID() + ".tmp";

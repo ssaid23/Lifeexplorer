@@ -1,7 +1,7 @@
 /* Nombres issus des dates du catalogue. Les autres filtres restent appliqués. */
 function rPouls(base,dates,auj) {
   const jours=Array.from({length:7},(_,i)=>decalerJour(auj,i));
-  const nombres=jours.map(d=>base.filter(e=>dateCatalogue(e)===d).length);
+  const nombres=jours.map(d=>base.filter(e=>enCours(e,d)).length);
   const max=Math.max(1,...nombres);
   const pts=nombres.map((n,i)=>[50+100*i,58-50*Math.sqrt(n/max)]);
   let chemin="M0 "+pts[0][1]+" H50";
@@ -19,11 +19,11 @@ function rPouls(base,dates,auj) {
       const actif=dates.includes(d), pic=!dates.length && nombres[i]===max && nombres.indexOf(max)===i;
       const label=nombres[i]+" sortie"+(nombres[i]===1?"":"s")+" · "+jour(d);
       return `<button data-jour="${d}" class="${pic?"pic":""}" style="--niveau:${pts[i][1]}px" aria-pressed="${actif}" aria-label="${label}" title="${label}">
-        <i></i><span>${court(d).split(" ")[0].replace(".","")} ${Number(d.slice(-2))}</span></button>`;
+        <i></i><span>${court(d).split(" ")[0].replace(".","")} ${Number(d.slice(-2))}<small> · ${nombres[i]}</small></span></button>`;
     }).join("");
   const message = i => nombres[i]+" sortie"+(nombres[i]===1?"":"s")+" · "+court(jours[i]);
   const index = dates.length===1 ? jours.indexOf(dates[0]) : -1;
-  const defaut = () => $("#mesure").textContent=index<0?"Sorties par jour":message(index);
+  const defaut = () => $("#mesure").textContent=index<0?"Sorties disponibles":message(index);
   defaut();
   graphe.querySelectorAll("button").forEach((b,i)=>{
     b.onpointerenter=b.onfocus=()=>$("#mesure").textContent=message(i);
