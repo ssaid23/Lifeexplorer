@@ -501,8 +501,8 @@ function ouvrirEv(id) {
     <p>${esc(e.description)}</p>
     ${e.lien && /^https?:/i.test(e.lien) ? `<p><a href="${esc(e.lien)}" target="_blank" rel="noopener noreferrer">${/(quefaire|opendata)\.paris\.fr/i.test(e.lien) ? "Fiche Que faire à Paris" : "Site de l’activité"}</a></p>` : ""}
     ${e.source ? `<p class="meta">Source : ${esc(e.source)}</p>` : ""}
-    <button class="btn clair" type="button" data-sortie-prevue="${esc(id)}" data-sortie-titre="${esc(e.titre)}" data-sortie-date="${esc(e.date)}">Ajouter à mes événements à venir</button>
-    <button class="btn clair" type="button" data-sortie-faite="${esc(id)}" data-sortie-titre="${esc(e.titre)}" data-sortie-date="${esc(e.date)}">J’y suis allé</button>
+    <button class="btn clair" type="button" data-sortie-prevue="${esc(id)}" data-sortie-titre="${esc(e.titre)}" data-sortie-date="${esc(e.date)}" data-sortie-fin="${esc(e.fin || e.date)}">Ajouter à mes événements à venir</button>
+    <button class="btn clair" type="button" data-sortie-faite="${esc(id)}" data-sortie-titre="${esc(e.titre)}" data-sortie-date="${esc(e.date)}" data-sortie-fin="${esc(e.fin || e.date)}">J’y suis allé</button>
     <h3>Rooms pour y aller ensemble</h3>
     ${roomsDe(id).map(roomLigne).join("") || `<p class="vide">Aucune room pour l’instant. Crée la première !</p>`}
     <button class="btn" data-act="nouvelle" data-id="${id}">Créer une room</button>
@@ -639,7 +639,7 @@ const favoris = () => favorisCompte;
 window.lifeExplorerFavoris = ids => { favorisCompte = ids; rListe(); rFavoris(); };
 function ouvrirAccesCompte() { document.querySelector("#bouton-compte").click(); }
 document.addEventListener("click", event => {
-  const bouton = event.target.closest('[data-vue="favoris"], [data-vue="rooms"], [data-vue="amis"], [data-vue="notifications"], [data-act="fav"], [data-act="nouvelle"], [data-act="rejoindre"], [data-sortie-faite]');
+  const bouton = event.target.closest('[data-vue="favoris"], [data-vue="rooms"], [data-vue="amis"], [data-vue="notifications"], [data-act="fav"], [data-act="nouvelle"], [data-act="rejoindre"], [data-sortie-faite], [data-sortie-prevue]');
   if (!bouton || document.documentElement.dataset.profilPret === "oui") return;
   event.preventDefault();
   event.stopImmediatePropagation();
@@ -966,19 +966,13 @@ document.addEventListener("click", e => {
     </section>
     <section data-mode="public" hidden>
       <h2 id="social-public-nom"></h2>
-      <p id="social-public-bio"></p><ul id="profil-public-prevues"></ul><div id="posts-publics"></div><p id="profil-public-compteurs"></p><button id="profil-suivre" type="button" class="btn" hidden>S’abonner</button><button id="profil-ami" type="button" class="btn clair" hidden>Ajouter en ami</button>
+      <p id="social-public-bio"></p><ul id="profil-public-prevues"></ul><p id="profil-public-compteurs"></p><button id="profil-suivre" type="button" class="btn" hidden>S’abonner</button><button id="profil-ami" type="button" class="btn clair" hidden>Ajouter en ami</button>
     </section>
     <section>
       <h3>Sorties faites</h3>
       <ul id="social-sorties"></ul>
     </section>
-      <section class="profil-rubrique" data-mode="compte" hidden><h3>Publications</h3><div id="posts-prives"></div><button type="button" class="btn" id="ajouter-post">＋ Ajouter un post</button>
-<div id="composer-post" hidden><form id="profil-post">
-<label>Titre <input name="titre" maxlength="80"></label>
-<label>Description <textarea name="caption" maxlength="800" rows="5" required placeholder="Qu’as-tu envie de partager ?"></textarea></label>
-<label class="profil-depot">＋ Ajouter des images<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
-<div id="post-miniatures" class="publication-photos"></div>
-<label><input name="public" type="checkbox"> Rendre public</label><button class="btn">Publier</button></form></div></section>
+      
     <p role="status"></p>
   </div>
 </dialog>
