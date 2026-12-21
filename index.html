@@ -278,6 +278,21 @@ body.page-profil .app{display:none}
 #profil-interets-choix button{padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--txt);cursor:pointer}
 #profil-interets-choix button[aria-pressed=true]{background:var(--soft);border-color:#9070e8}
 #profil-interets-choix h4{width:100%;margin:6px 0 0}
+#compte-social.page-compte .profil-entete-compact{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:22px;margin:12px 0 24px}
+#compte-social.page-compte .profil-entete-compact .profil-avatar{width:108px;height:108px}
+#compte-social.page-compte .profil-entete-compact .profil-portrait{width:max-content;margin:0}
+.profil-nom-ligne{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.profil-nom-ligne h2{flex:1;min-width:100px;margin:0;font-size:clamp(1.3rem,3vw,1.8rem)}
+#compte-social .profil-nom-ligne #profil-reglages{margin:0}
+#compte-social.page-compte .profil-statistiques-inline{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0 0}
+#compte-social.page-compte .profil-statistiques-inline button{display:inline-flex;gap:4px;align-items:baseline;background:none;border:0;padding:4px 0;font-size:.88rem}
+#compte-social.page-compte .profil-statistiques-inline strong{font-size:1.04rem}
+.profil-action-modifier{width:100%;margin:12px 0 18px}
+.profil-onglets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--line);margin:14px 0}
+.profil-onglets button{padding:12px 5px;background:none;border:0;border-bottom:3px solid transparent;color:var(--mut);font-weight:700;cursor:pointer}
+.profil-onglets button[aria-selected=true]{border-bottom-color:#9c65e5;color:var(--txt)}
+#profil-historique[hidden],#profil-prevues[hidden]{display:none}
+@media(max-width:480px){#compte-social.page-compte .profil-entete-compact{grid-template-columns:82px minmax(0,1fr);gap:12px}#compte-social.page-compte .profil-entete-compact .profil-avatar{width:78px;height:78px}#compte-social.page-compte .profil-statistiques-inline{gap:4px 12px}}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -293,7 +308,7 @@ body.page-profil .app{display:none}
     <button data-vue="amis">♧ Fil des amis</button>
     <button data-vue="rooms">💬 Mes rooms</button>
   </nav>
-  <div class="theme"><span>Thème</span><button class="sw" data-act="theme" id="themeBtn" aria-label="Changer le thème">☾</button></div>
+  <div class="theme" hidden><button class="sw" data-act="theme" id="themeBtn" aria-label="Changer le thème">☾</button></div>
 </aside>
 <div class="col">
 <header class="top">
@@ -912,20 +927,22 @@ document.addEventListener("click", e => {
       </form>
     </section>
     <section data-mode="compte" hidden>
-      <header class="profil-entete">
+      <header class="profil-entete profil-entete-compact">
         <div class="profil-portrait"><span class="profil-avatar" id="social-avatar"></span><button type="button" id="profil-photo-rapide" aria-label="Changer la photo de profil">📷</button></div>
-        <div><h2><span id="social-nom">Mon profil</span> <span id="profil-verifie" title="Identité vérifiée" aria-label="Adresse e-mail vérifiée" hidden>✓</span></h2><p id="profil-identite"></p><button type="button" class="btn clair" id="ouvrir-infos-profil" aria-label="Informations sur le compte">ⓘ</button><p id="profil-membre" hidden></p></div>
-        
-        <button type="button" id="profil-reglages" aria-label="Paramètres du compte">⚙</button>
+        <div class="profil-identite-compact"><div class="profil-nom-ligne"><h2><span id="social-nom">Mon profil</span> <span id="profil-verifie" title="Identité vérifiée" aria-label="Identité vérifiée" hidden>✓</span></h2>
+          <button type="button" id="profil-reglages" aria-label="Paramètres du compte">⚙</button><button type="button" class="btn clair" id="ouvrir-infos-profil" aria-label="Informations sur le compte">ⓘ</button></div>
+          <p id="profil-identite"></p><p id="profil-membre" hidden></p>
+          <div class="profil-statistiques profil-statistiques-inline">
+            <button type="button" data-profil-cible="social-sorties"><strong id="profil-sorties-total">—</strong>Sorties faites</button>
+            <button type="button" data-profil-vue="rooms"><strong>0</strong>Rooms</button>
+            <button type="button" data-profil-vue="notifications"><strong id="profil-abonnes">—</strong>Abonnés</button>
+            <button type="button" data-profil-vue="notifications"><strong id="profil-abonnements">—</strong>Abonnements</button>
+          </div>
+        </div>
       </header>
-      <section class="profil-bio"><h3>Bio</h3><p id="social-bio"></p></section>
+      <section class="profil-bio"><h3>Biographie</h3><p id="social-bio"></p></section>
       <div id="profil-tags" class="profil-tags"></div>
-      <div class="profil-statistiques">
-        <button type="button" data-profil-cible="social-sorties"><strong id="profil-sorties-total">—</strong>Sorties faites</button>
-        <button type="button" data-profil-vue="rooms"><strong>0</strong>Rooms</button>
-        <button type="button" data-profil-vue="notifications"><strong id="profil-abonnes">—</strong>Abonnés</button>
-        <button type="button" data-profil-vue="notifications"><strong id="profil-abonnements">—</strong>Abonnements</button>
-      </div>
+      <button type="button" class="btn clair profil-action-modifier" id="profil-modifier-direct">Modifier mon profil</button>
       <div id="profil-edition" hidden><section id="social-modifier"><h3>Modifier mon profil</h3><button type="button" class="btn clair" id="profil-retirer-photo">Retirer ma photo</button>
         <form id="social-profil">
           <label>Pseudo <input name="pseudo" required maxlength="24"></label>
@@ -944,10 +961,11 @@ document.addEventListener("click", e => {
           <label class="profil-switch"><span>Rendre publics mon pseudo, mon avatar et ma bio</span><input type="checkbox" role="switch" name="is_public"></label>
           <button class="btn">Enregistrer le profil</button>
         </form>
-      </section>
       <p><a id="social-lien" hidden>Copier le lien de mon profil</a></p>
+      </section>
       <section id="profil-parametres"><h3>Paramètres du compte</h3>
         <form id="profil-preferences">
+          <label>Thème du site <select name="theme"><option value="light">Clair</option><option value="dark">Sombre</option></select></label>
           <label>Langue préférée <select name="langue"><option value="fr">Français</option><option value="en">English</option></select></label>
           <fieldset><legend>Notifications souhaitées</legend>
             <label class="profil-switch"><span>Nouvelle room</span><input type="checkbox" role="switch" name="room"></label>
@@ -962,16 +980,13 @@ document.addEventListener("click", e => {
         
       </section>
       </div>
-      <div class="profil-rubrique"><h3>À venir</h3><ul id="profil-a-venir"></ul></div>
+      <div class="profil-onglets" role="tablist" aria-label="Mes activités"><button type="button" id="profil-tab-faites" role="tab" aria-selected="true" aria-controls="profil-historique">Activités réalisées</button><button type="button" id="profil-tab-prevues" role="tab" aria-selected="false" aria-controls="profil-prevues">Activités à venir</button></div><div id="profil-prevues" role="tabpanel" aria-labelledby="profil-tab-prevues" hidden><ul id="profil-a-venir"></ul></div>
     </section>
     <section data-mode="public" hidden>
       <h2 id="social-public-nom"></h2>
       <p id="social-public-bio"></p><ul id="profil-public-prevues"></ul><p id="profil-public-compteurs"></p><button id="profil-suivre" type="button" class="btn" hidden>S’abonner</button><button id="profil-ami" type="button" class="btn clair" hidden>Ajouter en ami</button>
     </section>
-    <section>
-      <h3>Sorties faites</h3>
-      <ul id="social-sorties"></ul>
-    </section>
+    <section id="profil-historique" aria-labelledby="profil-tab-faites"><ul id="social-sorties"></ul></section>
       
     <p role="status"></p>
   </div>
