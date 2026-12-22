@@ -34,3 +34,8 @@ Le manifeste conserve l'ordre exact des fragments HTML, CSS et JavaScript. Les s
 Nouvelle conversation par fonctionnalité si nécessaire. Donner le résultat attendu, le comportement actuel, les éléments à préserver, et une capture ou l'erreur exacte lorsqu'elle existe. Consulter la mémoire Obsidian avant d’ouvrir l’historique complet. Actualiser le résumé seulement sur les décisions et résultats vérifiés.
 
 Relecture du catalogue : data/decisions.json. Une décision false retire une sortie ; true la marque comme relue si elle est éligible. Les entrées non relues suivent le score automatique. Le workflow produit un artefact evenements-a-relire.
+
+## Expérience de découverte et rooms
+- Recherche : src/discovery/search.js ; calendrier des séances : src/discovery/calendar-dates.js et pulse.js ; styles : src/styles/experience.css.
+- Création de compte : src/account/onboarding.js et src/html/onboarding.html.
+- Messagerie rooms : src/account/rooms-workspace.js ; création et actions : src/account/rooms-online.js.

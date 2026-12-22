@@ -46,7 +46,7 @@
     <path d="M4 28C9 12 30-2 41 6c9 7 3 21-7 30S8 48 4 40Q2 36 4 28ZM13 29c1 6 11 4 19-4S43 9 37 8 22 13 17 20q-5 6-4 9Z" fill-rule="evenodd" fill="url(#lg-mobile)"/><path d="m28 27 9 4 2-3-8-4z" fill="#aa1856"/></svg>
     <span>LifeExplorer</span>
   </a>
-  <label class="recherche"><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-search"/></svg><input id="q" type="search" placeholder="Rechercher une sortie, un lieu…" aria-label="Rechercher une sortie, un lieu ou un quartier"></label>
+  <div class="recherche-zone"><label class="recherche"><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-search"/></svg><input id="q" type="search" placeholder="Rechercher une sortie, un lieu…" aria-label="Rechercher une sortie, un lieu ou un quartier" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions-liste"></label><div id="suggestions" class="suggestions" hidden><div id="suggestions-liste" role="listbox" aria-label="Suggestions de sorties"></div><p id="suggestions-etat" role="status"></p><button id="suggestions-plus" type="button" class="btn clair">En découvrir plus</button></div></div>
   <button class="cloche" type="button" data-vue="notifications" aria-label="Notifications" title="Notifications"><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-bell"/></svg></button>
   <a class="btn clair" id="bouton-compte" href="?mon-profil=1"><img id="photo-entete" alt="" hidden><span id="libelle-compte">Se connecter</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-down"/></svg></a>
 </header>

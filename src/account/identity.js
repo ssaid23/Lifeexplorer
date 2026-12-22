@@ -8,6 +8,8 @@ function afficherIdentite(user, profil, visites) {
   reglages.theme.value = preferences.theme || (document.body.classList.contains("dark") ? "dark" : "light");
   for (const cle of ["room", "rappel", "message"]) reglages[cle].checked = preferences[cle] === true;
   for (const champ of champsPrives) profile.elements[champ].value = typeof infos[champ] === "string" ? infos[champ] : "";
+  const age=ageDepuisDate(infos.naissance);
+  if(age!==null)profile.elements.age.value=age;
   const nom = infos.prenom;
   const choix = profile.elements.interets;
   const interets = String(infos.interets || "").split(",").map(x => x.trim()).filter(Boolean);
@@ -18,7 +20,7 @@ function afficherIdentite(user, profil, visites) {
   for (const option of choix.options) option.selected = interets.includes(option.value);
   afficherChoixInterets(choix);
   dialog.querySelector("#social-nom").textContent = nom || profil?.pseudo || "Mon profil";
-  dialog.querySelector("#profil-identite").textContent = [infos.age ? infos.age + " ans" : "", infos.quartier, infos.statut, infos.langues].filter(Boolean).join(" · ");
+  dialog.querySelector("#profil-identite").textContent = [age!==null ? age + " ans" : infos.age ? infos.age + " ans" : "", infos.quartier, infos.statut, infos.langues].filter(Boolean).join(" · ");
   dialog.querySelector("#profil-membre").textContent = user.created_at ? "Membre depuis " + new Date(user.created_at).toLocaleDateString("fr-FR", {month:"long",year:"numeric"}) : "";
   const avatar = dialog.querySelector("#social-avatar");
   avatar.replaceChildren(personnagePixel(user.id));

@@ -1,5 +1,6 @@
 /* ============ 6. ACTIONS ============ */
 function vue(v) {
+  if(v!=="rooms")window.lifeExplorerQuitterRooms?.();
   document.querySelectorAll("main > section").forEach(s => s.hidden = s.id !== v);
   document.querySelectorAll("nav [data-vue]").forEach(b => {
     b.classList.toggle("on",b.dataset.vue===v);

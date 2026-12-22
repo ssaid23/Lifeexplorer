@@ -4,6 +4,7 @@ async function verifierProfil(id) {
   if (user?.id !== id) return;
   definirProfilPret(Boolean(data));
   if (data) {await chargerFavoris(id); if(location.hash==="#favoris") afficherDestination();}
+  else if (!dialog.open && !publicId) await ouvrirInscription();
 }
 
 const pageUrl = location.origin + location.pathname;

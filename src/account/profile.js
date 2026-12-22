@@ -11,6 +11,7 @@ async function loadAccount() {
   }
   if (user?.id !== id) return;
   definirProfilPret(Boolean(p.data));
+  if(!p.data) {await ouvrirInscription();return;}
   const fields = profile.elements;
   fields.pseudo.value = p.data?.pseudo || "";
   fields.bio.value = p.data?.bio || "";
@@ -46,7 +47,7 @@ function mode(value) {
     window.history.pushState(null, "", url);
 
   }
-  history.parentElement.hidden = value === "connexion";
+  history.parentElement.hidden = value === "connexion" || value === "onboarding";
   if (value === "compte") choisirOngletProfil("faites");
   if (value === "public") history.parentElement.setAttribute("aria-label","Activités réalisées");
   history.replaceChildren();

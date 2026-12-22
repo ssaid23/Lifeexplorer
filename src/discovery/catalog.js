@@ -13,7 +13,6 @@ const quand = e => jour(e.date) + (e.heure ? " à " + e.heure : "");
 const fen = $("#fen");
 let cat = "Tout", jourSel = "", rapide = "", selection = [], limite = 24;
 const dateCatalogue = e => e.date;
-const enCours = (e,d) => e.date <= d && d <= (e.fin || e.date);
 function datesChoisies(auj) {
   if (jourSel) return [jourSel];
   if (rapide === "auj") return [auj];
@@ -47,7 +46,9 @@ function coeur(e) {
 }
 function carte(e) {
   const lieu = [e.lieu,e.quartier].filter(Boolean).join(" · ") || e.adresse || "Lieu à préciser";
-  const date = e.fin && e.fin>e.date ? "Jusqu’au "+court(e.fin) : court(e.date)+(e.heure ? " · "+e.heure : "");
+  const dateJour=datesChoisies(iso(0)).find(d=>enCours(e,d));
+  const horaire=dateJour&&e.seances?.[dateJour]?.filter(t=>t!=="00:00").join(" / ");
+  const date = dateJour&&e.seances?.[dateJour] ? court(dateJour)+(horaire?" · "+horaire:"") : e.fin && e.fin>e.date ? "Jusqu’au "+court(e.fin) : court(e.date)+(e.heure ? " · "+e.heure : "");
   return `<article class="carte">
     <button class="ouvrir-fiche" data-act="ev" data-id="${esc(e.id)}">
       ${affiche(e)}
@@ -61,10 +62,16 @@ function carte(e) {
   </article>`;
 }
 function afficherLot(ajout=false) {
-  const grille = $("#liste .grille");
-  if (grille) grille.insertAdjacentHTML("beforeend",selection.slice(ajout ? limite-24 : 0,limite).map(carte).join(""));
-  $("#voir-plus").hidden = carteActive || limite >= selection.length;
-  if (ajout && grille) grille.children[limite-24]?.querySelector("button")?.focus({preventScroll:true});
+  const liste=$("#liste");
+  const dates=datesChoisies(iso(0));
+  const groupes=dates.length ? [
+    ["Sorties ponctuelles et séances",selection.filter(e=>!longueDuree(e))],
+    ["Activités de longue durée",selection.filter(longueDuree)]
+  ].filter(g=>g[1].length) : [["",selection]];
+  if(!selection.length) return;
+  const quota=Math.max(1,Math.floor(limite/groupes.length));
+  liste.innerHTML=groupes.map(([titre,items])=>`<section class="groupe-resultats">${titre?`<div class="separation-sorties"><h3>${titre}</h3><span>${items.length}</span></div>`:""}<div class="grille">${items.slice(0,quota).map(carte).join("")}</div></section>`).join("");
+  $("#voir-plus").hidden=carteActive||groupes.every(g=>g[1].length<=quota);
 }
 function rListe(conserver=false) {
   const q = normaliser($("#q").value.trim()), mots = q.split(/\s+/);
@@ -76,10 +83,11 @@ function rListe(conserver=false) {
   rPouls(base,dates,auj);
   selection = dates.length ? base.filter(e => dates.some(d => enCours(e,d))) : [...base];
   selection.sort((a,b) => {
+    if(q && tri==="date") {const difference=scoreRecherche(b,q)-scoreRecherche(a,q);if(difference)return difference;}
     if (tri === "titre") return a.titre.localeCompare(b.titre,"fr");
     if (tri === "prix" && a.prix!==b.prix) return (a.prix??Infinity)-(b.prix??Infinity);
     if (tri === "pertinence") return (b.score || 0)-(a.score || 0) || a.date.localeCompare(b.date);
-    const dateEffective = e => dates.find(d => enCours(e,d)) || (e.date < auj ? auj : e.date);
+    const dateEffective = e => premierJour(e,dates,auj);
     return (dateEffective(a)+a.heure).localeCompare(dateEffective(b)+b.heure) || (b.score||0)-(a.score||0);
   });
   const n=selection.length;
@@ -101,6 +109,7 @@ function render() {
   q.replaceChildren(new Option("Tous les quartiers",""),...quartiers.map(x=>new Option(x,x)));
   if (quartiers.includes(avant)) q.value=avant;
   rFiltres(); rListe(); rMesRooms(); rFavoris();
+  if(document.activeElement===$("#q"))afficherSuggestions();
 }
 function options(ouvert) {
   $(".regler").setAttribute("aria-expanded",String(ouvert));
@@ -133,11 +142,12 @@ $("#prixMax").oninput=event=>{
   if(event.target.validity.valid) rListe();
 };
 $("#quartier").onchange=$("#tri").onchange=()=>rListe();
-$("#q").oninput=()=>{if($("#evenements").hidden) vue("evenements"); rListe();};
+
 $("#voir-plus").onclick=()=>{limite+=24;afficherLot(true);};
 $("#effacer-filtres").onclick=()=>{
   cat="Tout"; jourSel=rapide="";
   $("#q").value=$("#quartier").value=$("#prixMax").value=$("#budget").value="";
+  masquerSuggestions();
   $("#tri").value="date";
   options(false);rFiltres();rListe();
 };

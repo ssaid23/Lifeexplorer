@@ -1,0 +1,30 @@
+
+<section data-mode="onboarding" hidden aria-labelledby="inscription-titre">
+  <div class="onboarding">
+    <div class="onboarding-hero"><span class="onboarding-marque">LifeExplorer</span><strong>De nouvelles sorties.<br>De nouvelles rencontres.</strong></div>
+    <div class="onboarding-contenu">
+      <div class="onboarding-progress" id="inscription-progress" role="progressbar" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1" aria-label="Progression"><i></i></div>
+      <p class="meta" id="inscription-etape">Étape 1 sur 6</p>
+      <form id="inscription-profil" novalidate>
+        <section data-etape="0"><h2 id="inscription-titre" tabindex="-1">Faisons connaissance</h2><p class="meta">Personnalise ton expérience à Paris.</p>
+          <label>Prénom<input name="prenom" maxlength="40" autocomplete="given-name"></label>
+          <label>Pseudo<input name="pseudo" maxlength="24" minlength="2" required autocomplete="nickname"></label>
+          <label>Ville ou arrondissement<input name="quartier" maxlength="60" placeholder="Paris, 11e arrondissement" required></label>
+          <label>Photo de profil (facultative)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        </section>
+        <section data-etape="1" hidden><h2>Quelle est ta date de naissance ?</h2><p class="meta">Les rooms sont réservées aux personnes majeures. Ta date reste privée.</p><label>Date de naissance<input type="date" name="naissance" required autocomplete="bday"></label></section>
+        <section data-etape="2" hidden><h2>Un peu plus sur toi</h2><p class="meta">Ces informations sont facultatives. Tu choisis ce que tu partages.</p>
+          <label>Genre<select name="genre"><option value="">Je préfère ne pas répondre</option><option>Femme</option><option>Homme</option><option>Non-binaire</option><option>Autre</option></select></label>
+          <label>Études ou métier<input name="statut" maxlength="60"></label><label>Langues parlées<input name="langues" maxlength="100"></label>
+          <label>Biographie<textarea name="bio" maxlength="160" placeholder="Ce qui te donne envie de sortir…"></textarea></label>
+        </section>
+        <section data-etape="3" hidden><h2>Qu’est-ce qui te passionne ?</h2><p class="meta">Choisis les thèmes que tu aimes, idéalement trois ou plus.</p><input type="search" id="inscription-recherche-interets" placeholder="Rechercher un intérêt" aria-label="Rechercher un intérêt"><div id="inscription-interets" class="onboarding-tags"></div><p id="inscription-interets-nombre" role="status"></p></section>
+        <section data-etape="4" hidden><h2>Qu’est-ce qui t’amène ici ?</h2><p class="meta">Choisis une ou plusieurs envies.</p><div id="inscription-envies" class="onboarding-tags"></div>
+          <label>Ambiance préférée<select name="ambiance"><option value="">Au choix</option><option>Calme</option><option>Festive</option><option>Découverte</option><option>Sportive</option></select></label><label>Mode de sortie<select name="modeSortie"><option value="">Au choix</option><option>En solo</option><option>En groupe</option><option>Les deux</option></select></label>
+        </section>
+        <section data-etape="5" hidden><h2>Tu es presque prêt !</h2><div id="inscription-recap"></div><label class="profil-switch"><span>Afficher mon pseudo et ma bio sur mon profil public</span><input type="checkbox" name="is_public" role="switch"></label><p class="meta">Tu pourras modifier ton profil et tes préférences à tout moment. La date de naissance et le genre restent privés.</p></section>
+        <p id="inscription-erreur" role="alert"></p><div class="onboarding-actions"><button type="button" class="btn clair" id="inscription-retour">Retour</button><button type="submit" class="btn" id="inscription-suivant">Continuer</button></div>
+      </form>
+    </div>
+  </div>
+</section>

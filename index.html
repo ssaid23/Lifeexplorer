@@ -456,6 +456,138 @@ dialog[open]{animation:profil-entree .18s ease-out}
 .prix.inconnu{font-weight:500}
 .accroche{margin:10px 0 0;font-size:clamp(15px,1.3vw,20px);font-weight:600}
 #pouls small{font-size:.72em;color:var(--mut)} @media(max-width:600px){#pouls small{display:block;line-height:1}.rapides button{padding:0 12px}}
+
+/* Navigation et suggestions */
+.recherche-zone{position:relative;flex:0 1 680px;width:min(47%,680px);margin-right:auto;min-width:0}
+.recherche-zone .recherche{width:100%;margin:0}
+.suggestions{position:absolute;inset:calc(100% + 10px) 0 auto;z-index:25;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 16px 42px #12101b55}
+#suggestions-liste{display:grid;gap:3px}
+#suggestions-liste button{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;text-align:left;gap:12px;padding:7px;border:0;border-radius:12px;background:none;color:var(--txt);cursor:pointer}
+#suggestions-liste button:is(:hover,[aria-selected=true]){background:var(--soft)}
+#suggestions-liste .visuel{height:50px;width:58px;aspect-ratio:auto;border-radius:8px;font-size:0}
+#suggestions-liste strong,#suggestions-liste small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#suggestions-liste small{color:var(--mut);margin-top:4px;font-size:.8rem}
+#suggestions-liste i{color:var(--mut);font-style:normal}
+#suggestions-plus{width:100%;margin-top:8px}
+#suggestions-etat:empty{display:none}
+#suggestions-etat{color:var(--mut);padding:10px}
+.rythme{align-items:start;grid-template-columns:minmax(155px,19%) minmax(0,1fr);gap:22px}
+#pouls{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));height:auto;gap:8px}
+#pouls button{display:grid;justify-items:stretch;align-items:center;gap:3px;min-height:110px;text-align:left;padding:9px 10px;border:1px solid var(--line);border-radius:13px;background:var(--panel);font-weight:600;transition:border-color .15s,background .15s}
+#pouls button span:first-child{font-size:.77rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:capitalize}
+#pouls button strong{color:var(--txt);font-size:clamp(20px,2vw,29px);line-height:1}
+#pouls button b{font-size:.9rem;color:var(--txt)}
+#pouls button small{display:inline;font-size:.65rem;line-height:1.15;color:var(--mut)}
+#pouls button+button:after{display:none}
+#pouls button .jour-barre{position:relative;display:block;width:100%;height:4px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0}
+#pouls .jour-barre i{position:static;display:block;height:4px;border:none;border-radius:8px;background:var(--action);transform:none!important;box-shadow:none!important}
+#pouls button[aria-pressed=true]{border-color:var(--rose);background:var(--soft);box-shadow:inset 0 0 0 1px var(--rose)}
+#pouls button:hover{border-color:var(--rose)}
+.separation-sorties{display:flex;align-items:center;gap:10px;margin:18px 0 12px;color:var(--txt)}
+.separation-sorties span{color:var(--mut);font-size:.9rem}
+.groupe-resultats+ .groupe-resultats{margin-top:26px}
+/* Espace discussions */
+#contenu>section#rooms{max-width:none}
+.rooms-workspace{display:grid;grid-template-columns:minmax(225px,28%) minmax(0,1fr);min-height:580px;height:min(70vh,780px);border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--panel);box-shadow:0 16px 45px #160f3020}
+.rooms-sidebar{display:flex;min-width:0;flex-direction:column;border-right:1px solid var(--line);background:var(--side)}
+.rooms-sidebar-title{display:flex;align-items:center;justify-content:space-between;padding:18px 16px 10px}
+.rooms-sidebar-title h3{font-size:1.1rem}
+.rooms-sidebar-title button{min-width:34px;padding:5px 12px}
+.rooms-tabs{display:flex;gap:5px;padding:8px 10px 12px}
+.rooms-tabs button{flex:1;background:transparent;color:var(--mut);border:1px solid var(--line);border-radius:10px;padding:9px 6px;font-weight:700;font-size:.8rem;cursor:pointer}
+.rooms-tabs button[aria-pressed=true]{color:var(--txt);background:var(--soft);border-color:var(--rose)}
+#mesRooms{min-height:0;overflow:auto;display:grid;align-content:start;gap:5px;padding:8px}
+.room-liste-item{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:10px;border:0;border-radius:12px;background:none;color:var(--txt);cursor:pointer}
+.room-liste-item:hover,.room-liste-item[aria-current=true]{background:var(--soft)}
+.room-liste-item[aria-current=true]{box-shadow:inset 3px 0 var(--rose)}
+.room-liste-item .visuel,.room-chat-entete .visuel{width:50px;height:50px;border-radius:10px;aspect-ratio:auto;font-size:0}
+.room-liste-item strong,.room-liste-item small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room-liste-item small{font-size:.73rem;color:var(--mut);line-height:1.5}
+.room-liste-item>span:last-child{color:var(--mut)}
+.room-liste-vide{padding:10px;color:var(--mut);font-size:.88rem}
+.rooms-conversation{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative;background:var(--panel)}
+.room-vide,.room-chat-vide{flex:1;display:grid;align-content:center;justify-items:center;text-align:center;padding:30px;color:var(--mut)}
+.room-vide span{display:grid;place-items:center;width:84px;height:84px;background:var(--soft);border-radius:26px;color:var(--rose);font-size:3rem;margin-bottom:20px}
+.room-vide h3,.room-chat-vide h3{color:var(--txt);font-size:1.35rem}
+.room-vide p,.room-chat-vide p{max-width:320px}
+.room-chat-entete{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);min-width:0}
+.room-entete-texte{flex:1;min-width:0}
+.room-entete-texte h3{font-size:1.1rem;overflow-wrap:anywhere}
+.room-entete-texte p{margin:2px 0;font-size:.78rem;color:var(--mut);overflow-wrap:anywhere}
+.room-chat-entete .btn{font-size:.78rem;padding:8px 10px;white-space:nowrap}
+.room-options,.room-membre details{position:relative}
+.room-options summary,.room-membre summary{list-style:none;padding:7px 10px;background:var(--soft);border-radius:9px;cursor:pointer;font-weight:800}
+.room-options summary::-webkit-details-marker,.room-membre summary::-webkit-details-marker{display:none}
+.room-options>div,.room-membre-actions{position:absolute;z-index:8;right:0;top:calc(100% + 4px);min-width:155px;border:1px solid var(--line);background:var(--panel);box-shadow:0 12px 30px #12101b44;border-radius:10px;padding:5px;display:grid}
+.room-options button,.room-membre-actions button{background:none;color:var(--txt);text-align:left;border:0;padding:9px 10px;border-radius:6px;cursor:pointer;font:inherit;font-size:.85rem}
+.room-options button:hover,.room-membre-actions button:hover{background:var(--soft)}
+#room-membres{max-height:210px;overflow:auto;padding:8px 14px;border-bottom:1px solid var(--line)}
+.room-membre{display:flex;gap:10px;align-items:center;padding:7px 0}
+.room-membre>div{flex:1;min-width:0}.room-membre strong,.room-membre small{display:block;overflow-wrap:anywhere}
+.room-membre small{color:var(--mut)}
+.room-initiale{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;background:var(--soft);color:var(--rose);font-weight:800}
+.room-chat-info{display:flex;justify-content:space-between;gap:8px;padding:6px 14px;font-size:.74rem;background:var(--soft)}
+.room-chat-info .meta{font-size:.74rem}
+.room-messages{flex:1;overflow:auto;min-height:0;padding:20px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
+.room-message{align-self:flex-start;max-width:80%;min-width:60px}
+.room-message small{display:block;color:var(--mut);font-size:.7rem;margin:0 6px 4px}
+.room-message p{margin:0;padding:10px 13px;border-radius:14px 14px 14px 4px;background:var(--soft);color:var(--txt);overflow-wrap:anywhere;white-space:pre-wrap}
+.room-message.mine{align-self:flex-end}
+.room-message.mine small{text-align:right}
+.room-message.mine p{border-radius:14px 14px 4px 14px;background:var(--action);color:white}
+.room-composer{margin:0;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;border-top:1px solid var(--line);background:var(--panel)}
+.room-composer input{min-width:0}
+.room-composer p{grid-column:1/-1;margin:0}
+#room-alert{padding:0 14px;margin:4px 0;color:var(--rose);font-size:.82rem}
+#room-alert:empty,.room-composer p:empty{display:none}
+.room-report{padding:12px 16px;margin:0;background:var(--soft)}
+.room-report textarea{min-height:70px}
+.room-retour{display:none}
+.room-creation{display:grid;grid-template-columns:minmax(155px,.8fr) minmax(0,1.4fr);gap:22px;padding:25px}
+.room-creation-visuel .visuel{aspect-ratio:3/4;border-radius:14px;margin-bottom:10px}
+.room-creation-visuel strong,.room-creation-visuel small{display:block;overflow-wrap:anywhere}
+.room-creation-visuel small{color:var(--mut);margin-top:4px}
+/* Parcours de profil */
+#compte-social:has([data-mode="onboarding"]:not([hidden])){width:min(860px,calc(100vw - 24px));max-height:90vh;background:var(--panel);color:var(--txt);border:1px solid var(--line)}
+.onboarding{display:grid;grid-template-columns:minmax(185px, .75fr) minmax(0,1.25fr);gap:20px;margin-top:8px}
+.onboarding-hero{position:relative;min-height:320px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;border-radius:18px;background:linear-gradient(180deg,#100b2b66,#151020ef),url("assets/paris-soir.jpg") 64% center/cover}
+.onboarding-hero .onboarding-marque{font-family:var(--titre);font-size:1.35rem;font-weight:800}
+.onboarding-hero strong{font-family:var(--titre);font-size:clamp(20px,3vw,33px);line-height:1.12}
+.onboarding-contenu{min-width:0;padding:8px 4px}
+.onboarding-progress{height:7px;background:var(--line);border-radius:20px;overflow:hidden}
+.onboarding-progress i{height:100%;width:16.67%;display:block;background:var(--action);transition:width .2s}
+#inscription-etape{margin:8px 0 16px}
+#inscription-profil{margin:0}
+#inscription-profil section{display:grid;gap:12px}
+#inscription-profil h2{font-size:clamp(22px,3vw,31px);line-height:1.1;letter-spacing:-.03em}
+#inscription-profil label{font-size:.86rem}
+#inscription-profil .meta{font-size:.88rem}
+#inscription-profil input,#inscription-profil select,#inscription-profil textarea{background:var(--panel);color:var(--txt);border-color:var(--line);min-width:0}
+.onboarding-tags{display:flex;flex-wrap:wrap;gap:7px}
+.onboarding-tags button{border:1px solid var(--line);border-radius:20px;padding:8px 11px;background:var(--panel);color:var(--txt);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
+.onboarding-tags button[aria-pressed=true]{background:var(--soft);border-color:var(--rose);color:var(--rose)}
+#inscription-interets-nombre{font-size:.82rem;color:var(--mut);margin:0}
+#inscription-erreur{color:var(--rose);font-size:.86rem;margin:4px 0}
+#inscription-erreur:empty{display:none}
+.onboarding-actions{display:flex;gap:10px;margin-top:5px}
+.onboarding-actions #inscription-suivant{flex:1}
+#inscription-recap{background:var(--soft);padding:12px 14px;border-radius:12px;overflow-wrap:anywhere}
+#inscription-recap p{margin:6px 0}
+.profil-actions-compte{display:flex;gap:10px;margin:12px 0 18px}
+.profil-actions-compte .profil-action-modifier{margin:0;width:auto;flex:1}
+@media(max-width:1020px){.recherche-zone{flex:0 1 42%;width:min(42%,520px)}.rythme{grid-template-columns:1fr;gap:12px}.rooms-workspace{height:min(75vh,720px);min-height:470px}}
+@media(max-width:780px){
+ .recherche-zone{order:3;flex:0 0 100%;width:100%;margin:6px 0 0}.recherche-zone .recherche{width:100%;margin:0}
+ #pouls{overflow-x:auto;grid-template-columns:repeat(7,minmax(91px,1fr));padding-bottom:8px;scroll-snap-type:x proximity}
+ #pouls button{scroll-snap-align:start}
+ .rooms-workspace{display:block;min-height:430px;height:min(72vh,650px)}.rooms-sidebar{height:100%;border:0}.rooms-conversation{display:none;height:100%}
+ .rooms-workspace.conversation-active .rooms-sidebar{display:none}.rooms-workspace.conversation-active .rooms-conversation{display:flex}
+ .room-retour{display:inline-flex!important}.room-chat-entete{padding:9px;gap:7px;flex-wrap:wrap}.room-chat-entete .visuel{width:36px;height:36px}.room-entete-texte{min-width:110px}
+ .room-chat-info{display:block;padding:5px 10px}.room-chat-info span:last-child{display:none}.room-messages{padding:12px}.room-composer{padding:9px}
+ .room-creation{grid-template-columns:1fr;gap:14px;padding:18px}.room-creation-visuel{display:grid;grid-template-columns:72px 1fr;gap:6px 10px;align-items:center}.room-creation-visuel .visuel{grid-row:span 2;aspect-ratio:1;margin:0}.room-creation-visuel small{margin:0}
+ .onboarding{grid-template-columns:1fr;gap:10px}.onboarding-hero{min-height:100px;padding:14px;gap:10px}.onboarding-hero strong{font-size:19px}.onboarding-contenu{padding:4px}
+ .profil-actions-compte{flex-wrap:wrap}.profil-actions-compte button{flex:1 1 130px}
+}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -504,7 +636,7 @@ dialog[open]{animation:profil-entree .18s ease-out}
     <path d="M4 28C9 12 30-2 41 6c9 7 3 21-7 30S8 48 4 40Q2 36 4 28ZM13 29c1 6 11 4 19-4S43 9 37 8 22 13 17 20q-5 6-4 9Z" fill-rule="evenodd" fill="url(#lg-mobile)"/><path d="m28 27 9 4 2-3-8-4z" fill="#aa1856"/></svg>
     <span>LifeExplorer</span>
   </a>
-  <label class="recherche"><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-search"/></svg><input id="q" type="search" placeholder="Rechercher une sortie, un lieu…" aria-label="Rechercher une sortie, un lieu ou un quartier"></label>
+  <div class="recherche-zone"><label class="recherche"><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-search"/></svg><input id="q" type="search" placeholder="Rechercher une sortie, un lieu…" aria-label="Rechercher une sortie, un lieu ou un quartier" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions-liste"></label><div id="suggestions" class="suggestions" hidden><div id="suggestions-liste" role="listbox" aria-label="Suggestions de sorties"></div><p id="suggestions-etat" role="status"></p><button id="suggestions-plus" type="button" class="btn clair">En découvrir plus</button></div></div>
   <button class="cloche" type="button" data-vue="notifications" aria-label="Notifications" title="Notifications"><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-bell"/></svg></button>
   <a class="btn clair" id="bouton-compte" href="?mon-profil=1"><img id="photo-entete" alt="" hidden><span id="libelle-compte">Se connecter</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-down"/></svg></a>
 </header>
@@ -553,7 +685,7 @@ dialog[open]{animation:profil-entree .18s ease-out}
     <h2>Trouver un membre</h2>
 <form id="recherche-membre"><label>Pseudo <input name="pseudo" minlength="2" maxlength="24" required type="search"></label><button class="btn">Rechercher</button></form>
 <ul id="membres-trouves" aria-live="polite"></ul>
-    <h2>Sorties partagées</h2><ul id="amis-fil"></ul>
+    <h2>Activités de mes amis</h2><ul id="amis-fil"></ul>
 
   </section>
   <section id="notifications" hidden>
@@ -562,7 +694,14 @@ dialog[open]{animation:profil-entree .18s ease-out}
 </section>
 <section id="rooms" hidden>
     <div class="tete"><h2>Mes rooms</h2></div>
-    <div id="mesRooms"></div>
+    <div class="rooms-workspace" id="rooms-workspace">
+  <aside class="rooms-sidebar">
+    <div class="rooms-sidebar-title"><h3>Discussions</h3><button class="btn clair" type="button" data-vue="evenements" aria-label="Découvrir des sorties">＋</button></div>
+    <div class="rooms-tabs" role="group" aria-label="Types de rooms"><button type="button" data-rooms-list="mes" aria-pressed="true">Mes rooms</button><button type="button" data-rooms-list="disponibles" aria-pressed="false">À rejoindre</button></div>
+    <div id="mesRooms" aria-live="polite"></div>
+  </aside>
+  <div class="rooms-conversation" id="room-conversation"><div class="room-vide"><span aria-hidden="true">✦</span><h3>Une sortie commence par une rencontre</h3><p>Choisis une discussion ou trouve une room à rejoindre.</p><button class="btn clair" data-vue="evenements">Découvrir les sorties</button></div></div>
+</div>
   </section>
 </main>
 <footer class="pied">Événements : Que faire à Paris, Ville de Paris (opendata.paris.fr). Mise à jour chaque nuit.</footer>
@@ -608,6 +747,30 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6
 const prix = p => p === 0 ? "Gratuit" : p == null ? "Tarif sur la fiche de l’événement" : p + " €";
 const jour = d => new Date(d + "T12:00").toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"});
 const COUL = {"Tout":["#1A1033","#fff"],"Concerts":["#FF3D8B","#fff"],"Expos":["#7B3FE4","#fff"],"Ateliers créatifs":["#FF8A1F","#1A1033"],"Balades":["#14C8A8","#1A1033"],"Marchés":["#FFD23F","#1A1033"],"Famille":["#2D9CFF","#fff"],"Soirées & danse":["#C52F7A","#fff"],"Cinéma":["#654EA3","#fff"],"Culture & rencontres":["#2B8C85","#fff"],"Spectacles":["#A21CAF","#fff"],"Sport & jeux":["#0F766E","#fff"],"Autres":["#5B4B8A","#fff"]};
+
+const cacheSeances = new WeakMap();
+function datesSeances(e) { if (!cacheSeances.has(e)) { const jours=Object.keys(e.seances||{}).sort(); cacheSeances.set(e,jours.length?jours:null); } return cacheSeances.get(e); }
+const enCours = (e,d) => {const jours=datesSeances(e);return jours?Object.hasOwn(e.seances,d):e.date<=d && d<=(e.fin||e.date);};
+function longueDuree(e) {
+  const origine=e.date_origine||e.date, fin=e.fin||e.date;
+  const duree=Math.round((Date.parse(fin)-Date.parse(origine))/86400000)+1;
+  if(duree<=1) return false;
+  const jours=datesSeances(e);
+  if(!jours) return true;
+  const intervalle=Math.round((Date.parse(jours.at(-1))-Date.parse(jours[0]))/86400000)+1;
+  return intervalle>=7 && jours.length/intervalle>=0.6;
+}
+function premierJour(e,dates,auj) {
+  return dates.find(d=>enCours(e,d)) || datesSeances(e)?.find(d=>d>=auj) || (e.date<auj?auj:e.date);
+}
+function dateLongue(d) {return new Intl.DateTimeFormat("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(d+"T12:00Z"));}
+function joursRoom(e,auj=iso(0)) {
+  const connus=datesSeances(e);
+  if(connus) return connus.filter(d=>d>=auj&&d<=(e.fin||e.date));
+  const jours=[];
+  for(let d=e.date>auj?e.date:auj;d<=(e.fin||e.date);d=decalerJour(d,1)) jours.push(d);
+  return jours;
+}
 /* Découverte : même sélection pour le graphique, la liste et la carte. */
 const icone = nom => `<svg class="ico" aria-hidden="true"><use href="#le-${nom}"/></svg>`;
 const dateCourte = new Intl.DateTimeFormat("fr-FR", {weekday:"short",day:"numeric",month:"short",timeZone:"UTC"});
@@ -623,7 +786,6 @@ const quand = e => jour(e.date) + (e.heure ? " à " + e.heure : "");
 const fen = $("#fen");
 let cat = "Tout", jourSel = "", rapide = "", selection = [], limite = 24;
 const dateCatalogue = e => e.date;
-const enCours = (e,d) => e.date <= d && d <= (e.fin || e.date);
 function datesChoisies(auj) {
   if (jourSel) return [jourSel];
   if (rapide === "auj") return [auj];
@@ -657,7 +819,9 @@ function coeur(e) {
 }
 function carte(e) {
   const lieu = [e.lieu,e.quartier].filter(Boolean).join(" · ") || e.adresse || "Lieu à préciser";
-  const date = e.fin && e.fin>e.date ? "Jusqu’au "+court(e.fin) : court(e.date)+(e.heure ? " · "+e.heure : "");
+  const dateJour=datesChoisies(iso(0)).find(d=>enCours(e,d));
+  const horaire=dateJour&&e.seances?.[dateJour]?.filter(t=>t!=="00:00").join(" / ");
+  const date = dateJour&&e.seances?.[dateJour] ? court(dateJour)+(horaire?" · "+horaire:"") : e.fin && e.fin>e.date ? "Jusqu’au "+court(e.fin) : court(e.date)+(e.heure ? " · "+e.heure : "");
   return `<article class="carte">
     <button class="ouvrir-fiche" data-act="ev" data-id="${esc(e.id)}">
       ${affiche(e)}
@@ -671,10 +835,16 @@ function carte(e) {
   </article>`;
 }
 function afficherLot(ajout=false) {
-  const grille = $("#liste .grille");
-  if (grille) grille.insertAdjacentHTML("beforeend",selection.slice(ajout ? limite-24 : 0,limite).map(carte).join(""));
-  $("#voir-plus").hidden = carteActive || limite >= selection.length;
-  if (ajout && grille) grille.children[limite-24]?.querySelector("button")?.focus({preventScroll:true});
+  const liste=$("#liste");
+  const dates=datesChoisies(iso(0));
+  const groupes=dates.length ? [
+    ["Sorties ponctuelles et séances",selection.filter(e=>!longueDuree(e))],
+    ["Activités de longue durée",selection.filter(longueDuree)]
+  ].filter(g=>g[1].length) : [["",selection]];
+  if(!selection.length) return;
+  const quota=Math.max(1,Math.floor(limite/groupes.length));
+  liste.innerHTML=groupes.map(([titre,items])=>`<section class="groupe-resultats">${titre?`<div class="separation-sorties"><h3>${titre}</h3><span>${items.length}</span></div>`:""}<div class="grille">${items.slice(0,quota).map(carte).join("")}</div></section>`).join("");
+  $("#voir-plus").hidden=carteActive||groupes.every(g=>g[1].length<=quota);
 }
 function rListe(conserver=false) {
   const q = normaliser($("#q").value.trim()), mots = q.split(/\s+/);
@@ -686,10 +856,11 @@ function rListe(conserver=false) {
   rPouls(base,dates,auj);
   selection = dates.length ? base.filter(e => dates.some(d => enCours(e,d))) : [...base];
   selection.sort((a,b) => {
+    if(q && tri==="date") {const difference=scoreRecherche(b,q)-scoreRecherche(a,q);if(difference)return difference;}
     if (tri === "titre") return a.titre.localeCompare(b.titre,"fr");
     if (tri === "prix" && a.prix!==b.prix) return (a.prix??Infinity)-(b.prix??Infinity);
     if (tri === "pertinence") return (b.score || 0)-(a.score || 0) || a.date.localeCompare(b.date);
-    const dateEffective = e => dates.find(d => enCours(e,d)) || (e.date < auj ? auj : e.date);
+    const dateEffective = e => premierJour(e,dates,auj);
     return (dateEffective(a)+a.heure).localeCompare(dateEffective(b)+b.heure) || (b.score||0)-(a.score||0);
   });
   const n=selection.length;
@@ -711,6 +882,7 @@ function render() {
   q.replaceChildren(new Option("Tous les quartiers",""),...quartiers.map(x=>new Option(x,x)));
   if (quartiers.includes(avant)) q.value=avant;
   rFiltres(); rListe(); rMesRooms(); rFavoris();
+  if(document.activeElement===$("#q"))afficherSuggestions();
 }
 function options(ouvert) {
   $(".regler").setAttribute("aria-expanded",String(ouvert));
@@ -743,14 +915,59 @@ $("#prixMax").oninput=event=>{
   if(event.target.validity.valid) rListe();
 };
 $("#quartier").onchange=$("#tri").onchange=()=>rListe();
-$("#q").oninput=()=>{if($("#evenements").hidden) vue("evenements"); rListe();};
+
 $("#voir-plus").onclick=()=>{limite+=24;afficherLot(true);};
 $("#effacer-filtres").onclick=()=>{
   cat="Tout"; jourSel=rapide="";
   $("#q").value=$("#quartier").value=$("#prixMax").value=$("#budget").value="";
+  masquerSuggestions();
   $("#tri").value="date";
   options(false);rFiltres();rListe();
 };
+
+function scoreRecherche(e,q) {
+  const titre=normaliser(e.titre||""), lieu=normaliser(e.lieu||""), cat=normaliser(e.categorie||"");
+  return q.split(/\s+/).reduce((s,mot)=>s+(titre===mot?40:titre.startsWith(mot)?24:titre.includes(mot)?13:lieu.includes(mot)?7:cat.includes(mot)?5:1),0)+(titre.includes(q)?15:0);
+}
+const champRecherche=$("#q"), panneauSuggestions=$("#suggestions"), listeSuggestions=$("#suggestions-liste");
+let suggestionActive=-1;
+function masquerSuggestions() {
+  panneauSuggestions.hidden=true;champRecherche.setAttribute("aria-expanded","false");champRecherche.removeAttribute("aria-activedescendant");suggestionActive=-1;
+}
+function afficherSuggestions() {
+  const q=normaliser(champRecherche.value.trim());
+  if(!q){masquerSuggestions();return;}
+  const mots=q.split(/\s+/), auj=iso(0);
+  const candidats=EVENEMENTS.filter(e=>(e.fin||e.date)>=auj&&mots.every(m=>indexRecherche(e).includes(m)))
+    .sort((a,b)=>scoreRecherche(b,q)-scoreRecherche(a,q)|| (b.score||0)-(a.score||0));
+  listeSuggestions.innerHTML=candidats.slice(0,4).map((e,i)=>`<button id="suggestion-${i}" role="option" aria-selected="false" tabindex="-1" type="button" data-suggestion="${esc(e.id)}">${affiche(e)}<span><strong>${esc(e.titre)}</strong><small>${esc(court(premierJour(e,[],auj)))} · ${esc(e.lieu||e.quartier||"Paris")} · ${esc(e.prix==null?"Tarif à consulter":prix(e.prix))}</small></span><i aria-hidden="true">↗</i></button>`).join("");
+  $("#suggestions-etat").textContent=candidats.length?"":"Aucune sortie correspondante.";
+  $("#suggestions-plus").hidden=!candidats.length;
+  panneauSuggestions.hidden=false;champRecherche.setAttribute("aria-expanded","true");suggestionActive=-1;champRecherche.removeAttribute("aria-activedescendant");
+}
+function voirRecherche() {
+  masquerSuggestions();cat="Tout";jourSel=rapide="";$("#quartier").value=$("#prixMax").value=$("#budget").value="";$("#tri").value="date";
+  vue("evenements");if(carteActive)ouvrirCarte(false);rFiltres();rListe();$("#resultats").scrollIntoView({block:"start",behavior:"smooth"});champRecherche.blur();
+}
+champRecherche.addEventListener("input",()=>{afficherSuggestions(); if(!$("#evenements").hidden)rListe();});
+champRecherche.addEventListener("focus",afficherSuggestions);
+champRecherche.addEventListener("keydown",event=>{
+  if(event.key==="Escape"){masquerSuggestions();return;}
+  const options=[...listeSuggestions.querySelectorAll("[role=option]")];
+  if(["ArrowDown","ArrowUp"].includes(event.key)&&options.length){
+    event.preventDefault();if(panneauSuggestions.hidden)afficherSuggestions();
+    suggestionActive=suggestionActive<0?(event.key==="ArrowDown"?0:options.length-1):(suggestionActive+(event.key==="ArrowDown"?1:-1)+options.length)%options.length;
+    options.forEach((b,i)=>b.setAttribute("aria-selected",String(i===suggestionActive)));
+    champRecherche.setAttribute("aria-activedescendant",options[suggestionActive].id);
+  } else if(event.key==="Enter"){
+    event.preventDefault();
+    if(suggestionActive>=0&&options[suggestionActive]&&!panneauSuggestions.hidden) options[suggestionActive].click();
+    else voirRecherche();
+  }
+});
+listeSuggestions.addEventListener("click",event=>{const b=event.target.closest("[data-suggestion]");if(b){masquerSuggestions();champRecherche.blur();ouvrirEv(b.dataset.suggestion);}});
+$("#suggestions-plus").onclick=voirRecherche;
+document.addEventListener("click",event=>{if(!event.target.closest(".recherche-zone"))masquerSuggestions();});
 /* ============ 5. FENÊTRES : ÉVÉNEMENT, ROOMS ============ */
 const ouvrir = h => { fen.removeAttribute("aria-labelledby"); fen.innerHTML = `<button class="x" data-act="fermer" aria-label="Fermer">✕</button>` + h; if (!fen.open) fen.showModal(); };
 
@@ -799,6 +1016,7 @@ function rMesRooms() {
 
 /* ============ 6. ACTIONS ============ */
 function vue(v) {
+  if(v!=="rooms")window.lifeExplorerQuitterRooms?.();
   document.querySelectorAll("main > section").forEach(s => s.hidden = s.id !== v);
   document.querySelectorAll("nav [data-vue]").forEach(b => {
     b.classList.toggle("on",b.dataset.vue===v);
@@ -830,7 +1048,7 @@ const CACHE_EVENTS="lifeexplorer-events-cache-v1", CACHE_TTL=6*60*60*1000;
 const validerEvenements = d => {
   if(!Array.isArray(d)) throw new Error("Le fichier événements doit contenir un tableau JSON.");
   return d.filter(e=>e&&typeof e==="object"&&typeof e.id==="string"&&typeof e.titre==="string"&&e.titre.trim()&&safeDate(e.date))
-    .map(e=>({...e,id:String(e.id),titre:String(e.titre).slice(0,180),categorie:String(e.categorie||"Autres"),date:e.date, fin:safeDate(e.fin)&&e.fin>=e.date?e.fin:e.date,
+    .map(e=>({...e,id:String(e.id),titre:String(e.titre).slice(0,180),categorie:String(e.categorie||"Autres"),date:e.date, fin:safeDate(e.fin)&&e.fin>=e.date?e.fin:e.date, seances: e.seances && typeof e.seances==='object' && !Array.isArray(e.seances) ? Object.fromEntries(Object.entries(e.seances).filter(([d,h])=>safeDate(d)&&Array.isArray(h)).map(([d,h])=>[d,h.filter(t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t))])) : null,
       heure:/^([01]\d|2[0-3]):[0-5]\d$/.test(String(e.heure||""))?e.heure:"",lieu:String(e.lieu||""),adresse:String(e.adresse||""),
       quartier:String(e.quartier||""),description:String(e.description||""),prix:e.prix===""||e.prix==null?null:(Number.isFinite(+e.prix)?+e.prix:null),
       emoji:String(e.emoji||"🎉"),affiche:typeof e.affiche==="string"?e.affiche:"",lien:typeof e.lien==="string"?e.lien:""})).filter(e=>e.cible==="18-25");
@@ -1086,41 +1304,22 @@ $("#liste").innerHTML='<div class="grille"><div class="squelette"></div><div cla
 const paramsURL=new URLSearchParams(location.search);
 if(paramsURL.has("cat")&&(["Tout",...CATEGORIES].includes(paramsURL.get("cat"))))cat=paramsURL.get("cat");
 if(paramsURL.has("date")&&safeDate(paramsURL.get("date")))jourSel=paramsURL.get("date");
-/* Nombres issus des dates du catalogue. Les autres filtres restent appliqués. */
+
+/* Comptage des séances connues et des activités de longue durée, sans gonfler les temps forts. */
 function rPouls(base,dates,auj) {
-  const jours=Array.from({length:7},(_,i)=>decalerJour(auj,i));
-  const nombres=jours.map(d=>base.filter(e=>enCours(e,d)).length);
-  const max=Math.max(1,...nombres);
-  const pts=nombres.map((n,i)=>[50+100*i,58-50*Math.sqrt(n/max)]);
-  let chemin="M0 "+pts[0][1]+" H50";
-  for(let i=1;i<pts.length;i++) {
-    const [x,y]=pts[i], milieu=x-50;
-    chemin+=" C"+milieu+" "+pts[i-1][1]+" "+milieu+" "+y+" "+x+" "+y;
-  }
-  chemin+=" H700";
+  const debut=dates.length===1 && (dates[0]<auj || dates[0]>decalerJour(auj,6)) ? dates[0] : auj;
+  const jours=Array.from({length:7},(_,i)=>decalerJour(debut,i));
+  const compte=jours.map(d=>{const items=base.filter(e=>enCours(e,d));return {ponctuelles:items.filter(e=>!longueDuree(e)).length,longues:items.filter(longueDuree).length};});
+  const max=Math.max(1,...compte.map(c=>c.ponctuelles));
   const graphe=$("#pouls");
-  graphe.innerHTML=`<svg viewBox="0 0 700 68" preserveAspectRatio="none" aria-hidden="true">
-    <defs><linearGradient id="lueur" x1="0" x2="0" y1="0" y2="1"><stop stop-color="currentColor" stop-opacity=".53"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
-    <path d="${chemin} V68 H0 Z" fill="url(#lueur)"/>
-    <path d="${chemin}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/>
-    </svg>` + jours.map((d,i)=>{
-      const actif=dates.includes(d), pic=!dates.length && nombres[i]===max && nombres.indexOf(max)===i;
-      const label=nombres[i]+" sortie"+(nombres[i]===1?"":"s")+" · "+jour(d);
-      return `<button data-jour="${d}" class="${pic?"pic":""}" style="--niveau:${pts[i][1]}px" aria-pressed="${actif}" aria-label="${label}" title="${label}">
-        <i></i><span>${court(d).split(" ")[0].replace(".","")} ${Number(d.slice(-2))}<small> · ${nombres[i]}</small></span></button>`;
-    }).join("");
-  const message = i => nombres[i]+" sortie"+(nombres[i]===1?"":"s")+" · "+court(jours[i]);
-  const index = dates.length===1 ? jours.indexOf(dates[0]) : -1;
-  const defaut = () => $("#mesure").textContent=index<0?"Sorties disponibles":message(index);
-  defaut();
-  graphe.querySelectorAll("button").forEach((b,i)=>{
-    b.onpointerenter=b.onfocus=()=>$("#mesure").textContent=message(i);
-    b.onpointerleave=b.onblur=defaut;
-    b.onclick=()=>{
-      rapide=""; jourSel=index===i?"":jours[i];
-      rFiltres(); rListe();
-      graphe.querySelectorAll("button")[i].focus({preventScroll:true});
-    };
+  graphe.innerHTML=jours.map((d,i)=>{
+    const c=compte[i], actif=dates.includes(d);
+    return `<button type="button" data-jour="${d}" aria-pressed="${actif}" aria-label="${esc(dateLongue(d))}, ${c.ponctuelles} séances et sorties ponctuelles, ${c.longues} activités de longue durée"><span>${d===auj?"Aujourd’hui":court(d).split(" ")[0]}</span><strong>${Number(d.slice(-2))}</strong><span class="jour-barre" aria-hidden="true"><i style="width:${c.ponctuelles/max*100}%"></i></span><b>${c.ponctuelles} <small>séances</small></b><small>+ ${c.longues} longue durée</small></button>`;
+  }).join("");
+  $("#mesure").textContent="Séances annoncées et activités sur une période";
+  graphe.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{
+    rapide="";jourSel=dates.length===1&&dates[0]===jours[i]?"":jours[i];
+    rFiltres();rListe();graphe.querySelectorAll("button")[i]?.focus({preventScroll:true});
   });
 }
 function rFavoris() {
@@ -1171,6 +1370,36 @@ chargerCatalogue();
         <button type="button" class="auth-lien" id="social-lien-email">Recevoir un lien par e-mail</button>
       </form>
     </section>
+
+<section data-mode="onboarding" hidden aria-labelledby="inscription-titre">
+  <div class="onboarding">
+    <div class="onboarding-hero"><span class="onboarding-marque">LifeExplorer</span><strong>De nouvelles sorties.<br>De nouvelles rencontres.</strong></div>
+    <div class="onboarding-contenu">
+      <div class="onboarding-progress" id="inscription-progress" role="progressbar" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1" aria-label="Progression"><i></i></div>
+      <p class="meta" id="inscription-etape">Étape 1 sur 6</p>
+      <form id="inscription-profil" novalidate>
+        <section data-etape="0"><h2 id="inscription-titre" tabindex="-1">Faisons connaissance</h2><p class="meta">Personnalise ton expérience à Paris.</p>
+          <label>Prénom<input name="prenom" maxlength="40" autocomplete="given-name"></label>
+          <label>Pseudo<input name="pseudo" maxlength="24" minlength="2" required autocomplete="nickname"></label>
+          <label>Ville ou arrondissement<input name="quartier" maxlength="60" placeholder="Paris, 11e arrondissement" required></label>
+          <label>Photo de profil (facultative)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        </section>
+        <section data-etape="1" hidden><h2>Quelle est ta date de naissance ?</h2><p class="meta">Les rooms sont réservées aux personnes majeures. Ta date reste privée.</p><label>Date de naissance<input type="date" name="naissance" required autocomplete="bday"></label></section>
+        <section data-etape="2" hidden><h2>Un peu plus sur toi</h2><p class="meta">Ces informations sont facultatives. Tu choisis ce que tu partages.</p>
+          <label>Genre<select name="genre"><option value="">Je préfère ne pas répondre</option><option>Femme</option><option>Homme</option><option>Non-binaire</option><option>Autre</option></select></label>
+          <label>Études ou métier<input name="statut" maxlength="60"></label><label>Langues parlées<input name="langues" maxlength="100"></label>
+          <label>Biographie<textarea name="bio" maxlength="160" placeholder="Ce qui te donne envie de sortir…"></textarea></label>
+        </section>
+        <section data-etape="3" hidden><h2>Qu’est-ce qui te passionne ?</h2><p class="meta">Choisis les thèmes que tu aimes, idéalement trois ou plus.</p><input type="search" id="inscription-recherche-interets" placeholder="Rechercher un intérêt" aria-label="Rechercher un intérêt"><div id="inscription-interets" class="onboarding-tags"></div><p id="inscription-interets-nombre" role="status"></p></section>
+        <section data-etape="4" hidden><h2>Qu’est-ce qui t’amène ici ?</h2><p class="meta">Choisis une ou plusieurs envies.</p><div id="inscription-envies" class="onboarding-tags"></div>
+          <label>Ambiance préférée<select name="ambiance"><option value="">Au choix</option><option>Calme</option><option>Festive</option><option>Découverte</option><option>Sportive</option></select></label><label>Mode de sortie<select name="modeSortie"><option value="">Au choix</option><option>En solo</option><option>En groupe</option><option>Les deux</option></select></label>
+        </section>
+        <section data-etape="5" hidden><h2>Tu es presque prêt !</h2><div id="inscription-recap"></div><label class="profil-switch"><span>Afficher mon pseudo et ma bio sur mon profil public</span><input type="checkbox" name="is_public" role="switch"></label><p class="meta">Tu pourras modifier ton profil et tes préférences à tout moment. La date de naissance et le genre restent privés.</p></section>
+        <p id="inscription-erreur" role="alert"></p><div class="onboarding-actions"><button type="button" class="btn clair" id="inscription-retour">Retour</button><button type="submit" class="btn" id="inscription-suivant">Continuer</button></div>
+      </form>
+    </div>
+  </div>
+</section>
     <section data-mode="compte" hidden>
       <header class="profil-entete profil-entete-compact">
         <div class="profil-portrait"><span class="profil-avatar" id="social-avatar"></span><button type="button" id="profil-photo-rapide" aria-label="Changer la photo de profil"><svg class="ico" aria-hidden="true" focusable="false"><use href="#le-camera"/></svg></button></div>
@@ -1187,12 +1416,12 @@ chargerCatalogue();
       </header>
       <section class="profil-bio"><h3>Biographie</h3><p id="social-bio"></p></section>
       <div id="profil-tags" class="profil-tags"></div>
-      <button type="button" class="btn clair profil-action-modifier" id="profil-modifier-direct">Modifier mon profil</button>
+      <div class="profil-actions-compte"><button type="button" class="btn clair profil-action-modifier" id="profil-modifier-direct">Modifier mon profil</button><button type="button" class="btn clair" id="profil-completer">Compléter mon profil</button></div>
       <div id="profil-edition" hidden><section id="social-modifier"><h3>Modifier mon profil</h3><button type="button" class="btn clair" id="profil-retirer-photo">Retirer ma photo</button>
         <form id="social-profil">
           <label>Pseudo <input name="pseudo" required maxlength="24"></label>
           <label>Prénom <input name="prenom" maxlength="40"></label>
-          <label>Âge <input name="age" type="number" min="18" max="120"></label>
+          <label>Âge <input name="age" type="number" min="18" max="120" readonly></label><p class="meta">Modifie ta date de naissance dans « Compléter mon profil ».</p>
           <label>Arrondissement <input name="quartier" maxlength="60"></label>
           <label>Études ou métier <input name="statut" maxlength="60"></label>
           <label>Langues parlées <input name="langues" maxlength="100"></label>
@@ -1237,6 +1466,6 @@ chargerCatalogue();
   </div>
 </dialog>
 <dialog id="profil-panneau" aria-labelledby="profil-panneau-titre"><div class="profil-panneau-entete"><h2 id="profil-panneau-titre"></h2><button type="button" class="btn clair" id="profil-panneau-fermer" aria-label="Fermer">✕</button></div><div id="profil-panneau-contenu"></div><p id="profil-panneau-etat" role="status"></p></dialog>
-<script type="module" src="./social.js?v=rooms2"></script>
+<script type="module" src="./social.js?v=experience3"></script>
 </body>
 </html>
