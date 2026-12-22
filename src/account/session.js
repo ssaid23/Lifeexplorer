@@ -10,6 +10,8 @@ client.auth.onAuthStateChange((_event, session) => {
     if (user) window.lifeExplorerFavoris([]); else window.lifeExplorerFavorisLocaux();
     if (idPrecedent && fen.open) fen.close();
     document.querySelector("#mesRooms").replaceChildren();
+    if(typeof quitterDiscussion==="function")quitterDiscussion(true);
+    if(typeof inscriptionCompte!=="undefined"){inscriptionCompte=null;inscriptionCharge=false;onboardingForm.reset();}
     if (!user) {history.replaceChildren(); dialog.querySelector("#profil-a-venir").replaceChildren();}
     if (user) {
       const id = user.id;

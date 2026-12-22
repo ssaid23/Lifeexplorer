@@ -1,6 +1,13 @@
 <section id="rooms" hidden>
     <div class="tete"><h2>Mes rooms</h2></div>
-    <div id="mesRooms"></div>
+    <div class="rooms-workspace" id="rooms-workspace">
+  <aside class="rooms-sidebar">
+    <div class="rooms-sidebar-title"><h3>Discussions</h3><button class="btn clair" type="button" data-vue="evenements" aria-label="Découvrir des sorties">＋</button></div>
+    <div class="rooms-tabs" role="group" aria-label="Types de rooms"><button type="button" data-rooms-list="mes" aria-pressed="true">Mes rooms</button><button type="button" data-rooms-list="disponibles" aria-pressed="false">À rejoindre</button></div>
+    <div id="mesRooms" aria-live="polite"></div>
+  </aside>
+  <div class="rooms-conversation" id="room-conversation"><div class="room-vide"><span aria-hidden="true">✦</span><h3>Une sortie commence par une rencontre</h3><p>Choisis une discussion ou trouve une room à rejoindre.</p><button class="btn clair" data-vue="evenements">Découvrir les sorties</button></div></div>
+</div>
   </section>
 </main>
 <footer class="pied">Événements : Que faire à Paris, Ville de Paris (opendata.paris.fr). Mise à jour chaque nuit.</footer>

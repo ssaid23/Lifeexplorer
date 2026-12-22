@@ -129,15 +129,35 @@ async function recuperer(fetchPage = fetch) {
   return tous;
 }
 
+function lireSeances(occurrences) {
+  const seances = {};
+  if (typeof occurrences !== "string" || !occurrences.trim()) return null;
+  for (const segment of occurrences.split(";")) {
+    if (!segment.trim()) continue;
+    const match = segment.trim().match(/^(\d{4}-\d{2}-\d{2})T([0-2]\d:[0-5]\d)(?::[0-5]\d)?(?:Z|[+-]\d{2}:\d{2})_/);
+    if (!match || !Number.isFinite(Date.parse(match[1]+"T12:00Z")) || match[2]>"23:59") return null;
+    const [_,jour,heure]=match;
+    if (new Date(jour+"T12:00Z").toISOString().slice(0,10)!==jour) return null;
+    (seances[jour] ||= []).push(heure);
+  }
+  for(const d of Object.keys(seances)) seances[d]=[...new Set(seances[d])].sort();
+  return Object.keys(seances).length ? seances : null;
+}
+
 function convertir(r) {
   if (!r || !txt(r.title) || typeof r.date_start !== "string") return null;
   const start = Date.parse(r.date_start);
   const end = r.date_end ? Date.parse(r.date_end) : start;
-  if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) return null;
-  const jDebut = jourParis(r.date_start);
-  const jFin = r.date_end ? jourParis(r.date_end) : jDebut;
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return null;
+  const seancesBrutes=lireSeances(r.occurrences);
+  const jours=seancesBrutes ? Object.keys(seancesBrutes).sort() : [];
+  if(end<start && !jours.length) return null;
+  const jDebut = jours[0] || jourParis(r.date_start);
+  const jFin = jours.at(-1) || (r.date_end ? jourParis(r.date_end) : jDebut);
   if (jFin < debut || jDebut > fin) return null;
-  const h = heureParis(r.date_start);
+  const seances = seancesBrutes ? Object.fromEntries(Object.entries(seancesBrutes).filter(([d])=>d>=debut)) : null;
+  if(seances && !Object.keys(seances).some(d=>d<=fin)) return null;
+  const h = seances ? (seances[Object.keys(seances).sort()[0]][0] || "") : heureParis(r.date_start);
   const tags = Array.isArray(r.tags) ? r.tags.join(" ") : txt(r.tags);
   const categorie = (CATEGORIES.find(([, re]) => re.test(r.title)) || CATEGORIES.find(([, re]) => re.test(tags)) || CATEGORIES.find(([, re]) => re.test(txt(r.lead_text))) || ["Autres"])[0];
   const [emoji, c1, c2] = STYLE[categorie];
@@ -154,9 +174,9 @@ function convertir(r) {
   if (HORS_CIBLE.test(normal(r.title))) return null;
   const affiche = typeof r.cover_url === "string" ? r.cover_url : (r.cover_url && r.cover_url.url) || "";
   return {
-    id: "q" + String(r.id ?? r.title + jDebut).replace(/[^a-zA-Z0-9]/g, "-"),
+    id: "q" + String(r.id ?? r.title + jourParis(r.date_start)).replace(/[^a-zA-Z0-9]/g, "-"),
     titre: txt(r.title).slice(0, 150), categorie,
-    date: jDebut < debut ? debut : jDebut, fin: jFin,
+    date: seances ? Object.keys(seances).sort()[0] : jDebut < debut ? debut : jDebut, fin: jFin, date_origine:jDebut, ...(seances ? {seances} : {}),
     heure: h === "00:00" ? "" : h,
     lieu: txt(r.address_name) || "Lieu précisé sur la fiche",
     adresse: [r.address_street, cp, r.address_city].map(txt).filter(Boolean).join(", "),
@@ -203,7 +223,7 @@ async function importer({fetchPage = fetch, destination = "evenements.json", sim
   return liste;
 }
 
-module.exports = {convertir, recuperer, importer, pertinence, coordonnees};
+module.exports = {lireSeances, convertir, recuperer, importer, pertinence, coordonnees};
 if (require.main === module) {
   importer({simulation: process.argv.includes("--dry-run")}).catch(error => {
     console.error(error.message);

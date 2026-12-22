@@ -16,13 +16,16 @@
     "src/styles/responsive.css",
     "src/styles/profile-final.css",
     "src/styles/map-pulse-final.css",
+    "src/styles/experience.css",
     "src/html/navigation.html",
     "src/html/discovery.html",
     "src/html/favorites.html",
     "src/html/friends-notifications.html",
     "src/html/rooms-footer.html",
     "src/discovery/state.js",
+    "src/discovery/calendar-dates.js",
     "src/discovery/catalog.js",
+    "src/discovery/search.js",
     "src/discovery/event-detail.js",
     "src/discovery/rooms.js",
     "src/discovery/actions.js",
@@ -35,6 +38,7 @@
     "src/discovery/favorites-start.js",
     "src/html/account-shell.html",
     "src/html/auth.html",
+    "src/html/onboarding.html",
     "src/html/profile.html",
     "src/html/settings.html",
     "src/html/profile-tabs-footer.html"
@@ -63,6 +67,8 @@
     "src/account/avatar-remove.js",
     "src/account/activity-photos.js",
     "src/account/theme-tabs.js",
-    "src/account/rooms-online.js"
+    "src/account/rooms-online.js",
+    "src/account/rooms-workspace.js",
+    "src/account/onboarding.js"
   ]
 }

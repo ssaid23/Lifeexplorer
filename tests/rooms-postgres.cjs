@@ -6,13 +6,15 @@ const assert=require("node:assert/strict");
  const a="11111111-1111-4111-8111-111111111111",b="22222222-2222-4222-8222-222222222222",c="33333333-3333-4333-8333-333333333333";
  const id=async(v)=>{await db.exec("reset role; set role authenticated;");await db.query("select set_config('request.jwt.claim.sub',$1,false)",[v]);};
  const q=async(sql,params=[]) => (await db.query(sql,params)).rows;
- await db.exec("create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$; grant usage on schema auth to authenticated,anon; create table public.social_profiles(user_id uuid primary key references auth.users(id));");
- for(const u of [a,b,c]){await db.query("insert into auth.users values($1)",[u]);await db.query("insert into public.social_profiles values($1)",[u]);}
+ await db.exec("create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key, raw_user_meta_data jsonb); create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$; grant usage on schema auth to authenticated,anon; create table public.social_profiles(user_id uuid primary key references auth.users(id));");
+ for(const u of [a,b,c]){await db.query("insert into auth.users values($1, jsonb_build_object('lifeexplorer',jsonb_build_object('naissance','2000-01-01')))",[u]);await db.query("insert into public.social_profiles values($1)",[u]);}
  await db.exec(readFileSync("supabase/migrations/20261221120000_rooms.sql","utf8"));
+ await db.exec(readFileSync("supabase/migrations/20261222110000_rooms_realtime_profile.sql","utf8"));
  await id(a);
  const room=(await q("select public.create_room('q1',current_date+1,'Concert','Entrée principale',2) as id"))[0].id;
  assert.equal((await q("select * from public.room_details($1)",[room]))[0].meeting,"Entrée principale");
  await id(b);
+ assert.equal((await q("select * from public.available_rooms()"))[0].id,room);
  assert.equal((await q("select * from public.event_rooms('q1')"))[0].meeting,null);
  assert.equal((await q("select * from public.room_details($1)",[room])).length,0);
  await assert.rejects(q("select meeting from public.rooms where id=$1",[room]), /permission denied/);

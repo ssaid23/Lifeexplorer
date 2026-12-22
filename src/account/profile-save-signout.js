@@ -4,6 +4,7 @@ profile.addEventListener("submit", event => {
     if (!user) return openAccount();
     const fields = profile.elements;
     const infos = {...user.user_metadata?.lifeexplorer,...Object.fromEntries(champsPrives.map(champ => [champ, fields[champ].value.trim()])),interets:[...fields.interets.selectedOptions].map(x => x.value).join(", ")};
+    const age=ageDepuisDate(infos.naissance);if(age!==null)infos.age=String(age);
     if ((infos.photo && !imageHTTPS(infos.photo))) {
       show("Les images doivent utiliser un lien HTTPS.");
       return;

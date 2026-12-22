@@ -14,12 +14,12 @@
       </header>
       <section class="profil-bio"><h3>Biographie</h3><p id="social-bio"></p></section>
       <div id="profil-tags" class="profil-tags"></div>
-      <button type="button" class="btn clair profil-action-modifier" id="profil-modifier-direct">Modifier mon profil</button>
+      <div class="profil-actions-compte"><button type="button" class="btn clair profil-action-modifier" id="profil-modifier-direct">Modifier mon profil</button><button type="button" class="btn clair" id="profil-completer">Compléter mon profil</button></div>
       <div id="profil-edition" hidden><section id="social-modifier"><h3>Modifier mon profil</h3><button type="button" class="btn clair" id="profil-retirer-photo">Retirer ma photo</button>
         <form id="social-profil">
           <label>Pseudo <input name="pseudo" required maxlength="24"></label>
           <label>Prénom <input name="prenom" maxlength="40"></label>
-          <label>Âge <input name="age" type="number" min="18" max="120"></label>
+          <label>Âge <input name="age" type="number" min="18" max="120" readonly></label><p class="meta">Modifie ta date de naissance dans « Compléter mon profil ».</p>
           <label>Arrondissement <input name="quartier" maxlength="60"></label>
           <label>Études ou métier <input name="statut" maxlength="60"></label>
           <label>Langues parlées <input name="langues" maxlength="100"></label>
